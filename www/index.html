@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b2a9e">
+<title>Serviços Congregacionais</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Serviços">
+<style>
+  :root{
+    --azul:#5b2a9e; --azul-claro:#efe7fb; --verde:#1f8a4c; --verde-claro:#e6f4ec;
+    --vermelho:#c0392b; --vermelho-claro:#fbeae8; --ambar:#a8670b; --ambar-claro:#fdf3e1;
+    --texto:#1d2430; --sub:#5d6778; --borda:#d9dee7; --fundo:#f4f6fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px}
+  header{background:linear-gradient(135deg,#4a1d8a,#6d35c0);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.15rem;margin:0 0 10px;font-weight:700}
+  .titulolinha{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .trocamodo{flex-shrink:0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:5px 10px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+  #subApp{font-size:.8rem;opacity:.85;margin:-6px 0 10px}
+  .mesnav{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:10px;padding:4px}
+  .mesnav button{background:none;border:0;color:#fff;font-size:1.5rem;width:44px;height:40px;cursor:pointer;border-radius:8px}
+  .mesnav button:active{background:rgba(255,255,255,.2)}
+  .mesnav .titulo{text-align:center;font-weight:600}
+  .mesnav .titulo small{display:block;font-weight:400;opacity:.85;font-size:.78rem}
+  nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  nav button{flex:1 1 auto;background:none;border:0;color:#e4d8f7;padding:10px 3px;font-size:.84rem;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+  nav button.ativo{color:#fff;border-bottom-color:#fff;font-weight:600}
+  nav .alerta{background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:.72rem;margin-left:4px}
+  main{padding:14px 12px 110px}
+  .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .resumo div{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:8px;text-align:center}
+  .resumo b{display:block;font-size:1.3rem}
+  .resumo span{font-size:.75rem;color:var(--sub)}
+  .resumo .ruim b{color:var(--vermelho)}
+  .filtros{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .chip{border:1px solid var(--borda);background:#fff;border-radius:20px;padding:6px 14px;font-size:.88rem;cursor:pointer}
+  .chip.ativo{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .card{background:#fff;border:1px solid var(--borda);border-left:6px solid #c5ccd8;border-radius:12px;padding:12px;margin-bottom:10px}
+  .card.sim{border-left-color:var(--verde)} .card.nao{border-left-color:var(--vermelho)} .card.pendente{border-left-color:#e0a33a}
+  .card.nao.alerta-bg{background:#fff7f6}
+  .topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .num{background:var(--azul-claro);color:var(--azul);font-weight:700;border-radius:6px;padding:2px 7px;font-size:.85rem}
+  .nome{font-weight:600;flex:1;min-width:140px}
+  .mini{font-size:.88rem;color:var(--sub);margin-top:4px;line-height:1.45}
+  .mini b{color:var(--texto)}
+  .vermelho{color:var(--vermelho)!important;font-weight:600}
+  .tag{font-size:.75rem;font-weight:600;border-radius:6px;padding:3px 7px;background:var(--azul-claro);color:var(--azul)}
+  .tag.ok{background:var(--verde-claro);color:var(--verde)} .tag.falta{background:var(--vermelho-claro);color:var(--vermelho)} .tag.man{background:var(--ambar-claro);color:var(--ambar)}
+  select,input[type=text],input[type=number],input[type=date]{font:inherit;border:1px solid var(--borda);border-radius:8px;padding:8px 10px;background:#fff;color:var(--texto)}
+  select.tipo,select.priv{padding:7px 8px;font-size:.92rem;min-width:190px}
+  .linha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .linha label,.linha .lbl{font-size:.9rem;color:var(--sub)}
+  .seg{display:flex;border:1px solid var(--borda);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:8px 12px;font-size:.9rem;cursor:pointer;border-right:1px solid var(--borda)}
+  .seg button:last-child{border-right:0}
+  .seg button.on[data-v=sim]{background:var(--verde);color:#fff}
+  .seg button.on[data-v=nao]{background:var(--vermelho);color:#fff}
+  .seg button.on[data-v=pendente]{background:#e0a33a;color:#fff}
+  .seg.modo button{flex:1;padding:12px 8px;font-weight:600}
+  .seg.modo button.on{background:var(--azul);color:#fff}
+  .stepper{display:flex;align-items:center}
+  .stepper button{width:38px;height:38px;border:1px solid var(--borda);background:#fff;font-size:1.2rem;cursor:pointer}
+  .stepper button:first-child{border-radius:8px 0 0 8px} .stepper button:last-child{border-radius:0 8px 8px 0}
+  .stepper input{width:56px;text-align:center;border-radius:0;border-left:0;border-right:0;height:38px}
+  input.horas{width:90px;text-align:center}
+  input.obs{width:100%;margin-top:8px;font-size:.9rem}
+  .barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;text-align:center}
+  .btn.sec{background:var(--azul-claro);color:var(--azul)}
+  .btn.perigo{background:var(--vermelho-claro);color:var(--vermelho)}
+  .btn.verde{background:var(--verde);color:#fff}
+  .btn.full{width:100%}
+  .btn.peq{padding:8px 12px;font-size:.86rem}
+  .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .botoes .btn{flex:1 1 auto}
+  .painel{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px;margin-bottom:12px}
+  .painel h2{font-size:1rem;margin:0 0 10px}
+  .painel p{color:var(--sub);font-size:.9rem;margin:6px 0 10px}
+  .addlinha{display:flex;gap:8px}
+  .addlinha input{flex:1;min-width:0}
+  .addlinha .btn{flex-shrink:0}
+  .pub{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--borda);flex-wrap:wrap}
+  .pub:last-child{border-bottom:0}
+  .pub input[type=text]{flex:1;min-width:150px}
+  .pub label{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .pub input[type=checkbox]{width:20px;height:20px}
+  .pub .campos{display:flex;gap:12px;align-items:center;flex-wrap:wrap;width:100%;padding-left:34px}
+  .pub .campos select{padding:6px 8px;font-size:.9rem;margin-left:6px}
+  .pub .campos input[type=text]{min-width:0;flex:1 1 140px;font-size:.9rem;padding:6px 8px}
+  .hist{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--borda);cursor:pointer}
+  .hist:last-child{border-bottom:0}
+  .hist small{color:var(--sub)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--azul);font-size:.88rem;font-weight:600}
+  .visita{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--borda);font-size:.88rem}
+  .visita:last-child{border-bottom:0}
+  .visita button{background:none;border:0;color:var(--vermelho);font-size:1.1rem;cursor:pointer;padding:4px 8px}
+  .vazio{color:var(--sub);text-align:center;padding:20px}
+  .modal{position:fixed;inset:0;background:rgba(10,20,40,.6);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:16px}
+  .modal.aberto{display:flex}
+  .modal .caixa{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:14px}
+  .modal img{width:100%;border:1px solid var(--borda);border-radius:6px;display:block;margin:10px 0}
+  .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acoes .full2{grid-column:1/-1}
+  .aviso{background:var(--ambar-claro);color:var(--ambar);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:12px}
+  .form{display:flex;flex-direction:column;gap:12px}
+  .form label{display:flex;flex-direction:column;gap:5px;font-size:.88rem;color:var(--sub);font-weight:600}
+  .form input{font-weight:400}
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+  .grade label{font-size:.8rem}
+  .grade input{width:100%}
+  .grade .tit{grid-column:1/-1;font-weight:700;color:var(--texto);margin-top:6px;font-size:.9rem}
+  table.det{width:100%;border-collapse:collapse;font-size:.85rem}
+  table.det th,table.det td{border-bottom:1px solid var(--borda);padding:6px 4px;text-align:left}
+  table.det th{color:var(--sub);font-weight:600}
+  .escolha{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .escolha .btn{flex-direction:column;align-items:flex-start;text-align:left;padding:14px}
+  .escolha .btn small{font-weight:400;opacity:.85}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}
+  .ck{display:flex;gap:8px;align-items:center;font-size:.9rem;padding:8px;border:1px solid var(--borda);border-radius:8px;cursor:pointer}
+  .ck input{width:18px;height:18px;flex-shrink:0}
+  .rodape{text-align:center;color:var(--sub);font-size:.78rem;margin-top:20px}
+  .vazio{grid-column:1/-1}
+  /* Tablet e telas largas: aproveita a largura */
+  @media (min-width:720px){
+    .wrap{max-width:1100px}
+    body{font-size:17px}
+    header{padding:16px 24px 0}
+    main{padding:18px 24px 110px}
+    #lista,#listaPast,#listaCong{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+    #lista .card,#listaPast .card,#listaCong .card{margin-bottom:0}
+    .barra .wrap{max-width:560px}
+    .resumo{gap:12px}
+    .modal{align-items:center}
+    .checks{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (min-width:1100px){
+    #lista,#listaPast,#listaCong{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .semana{font-size:.8rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;margin:14px 2px 6px}
+  .reuniao{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borda);border-left:6px solid #c5ccd8;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .reuniao.ok{border-left-color:var(--verde)} .reuniao.cancel{border-left-color:#9aa6b8;background:#f7f8fb}
+  .reuniao .info{flex:1;min-width:0}
+  .reuniao .info b{display:block}
+  .reuniao .info small{color:var(--sub);font-size:.82rem}
+  .reuniao input{width:84px;text-align:center;font-weight:700}
+  .reuniao .x{background:none;border:1px solid var(--borda);border-radius:8px;padding:6px 8px;font-size:.78rem;color:var(--sub);cursor:pointer}
+  .dias{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dias label{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--sub);font-weight:600}
+  .escolha .btn[disabled]{opacity:.55;cursor:default}
+  .escolha .btn.atual{outline:3px solid #f1c40f}
+  .titulolinha{align-items:center}
+  .voltar{flex-shrink:0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;width:40px;height:36px;font-size:1.5rem;line-height:1;cursor:pointer;margin:0 6px 10px 0}
+  .titulolinha h1{flex:1}
+  .hero{padding:6px 0 22px}
+  .heroTop{display:flex;gap:12px;align-items:center}
+  .heroTop .logo{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .heroTop b{display:block;font-size:1.35rem;line-height:1.15}
+  .heroTop small{display:block;font-size:.85rem;opacity:.9;margin-top:3px}
+  .ola{margin-top:18px;font-size:1.35rem;font-weight:700}
+  .ola small{display:block;font-size:.92rem;font-weight:400;opacity:.9;margin-top:2px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .tile{position:relative;border:0;border-radius:16px;padding:20px 10px;min-height:118px;font:inherit;font-weight:700;font-size:1.05rem;color:var(--texto);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .tile .ic{font-size:2.2rem;line-height:1}
+  .tile small{font-weight:500;font-size:.75rem;color:var(--sub)}
+  .tile .badge{position:absolute;top:8px;right:8px;background:#e74c3c;color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem}
+  .tile[disabled]{opacity:.6;cursor:default}
+  .resLinha{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--borda);font-size:.95rem}
+  .resLinha:last-child{border-bottom:0}
+  .resLinha b{font-size:1.05rem}
+  .item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borda);border-left:6px solid var(--verde);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .item.baixo{border-left-color:var(--vermelho);background:#fff8f7}
+  .item.zero{border-left-color:#9aa6b8}
+  .item .info{flex:1;min-width:0}
+  .item .info b{display:block}
+  .item .info small{color:var(--sub);font-size:.8rem}
+  .item .qtd{font-size:1.45rem;font-weight:800;min-width:48px;text-align:center}
+  .item.baixo .qtd{color:var(--vermelho)}
+  .item .ac{display:flex;gap:6px}
+  .item .ac button{border:1px solid var(--borda);background:#fff;border-radius:9px;min-width:38px;height:38px;font-size:1.05rem;cursor:pointer}
+  .mov{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borda)}
+  .mov:last-child{border-bottom:0}
+  .mov .info{flex:1;min-width:0}
+  .mov .info small{color:var(--sub);font-size:.8rem;display:block}
+  .mov .q{font-weight:800;min-width:54px;text-align:right}
+  .mov .q.ent{color:var(--verde)} .mov .q.sai{color:var(--vermelho)} .mov .q.aj{color:var(--ambar)}
+  .mov button{background:none;border:0;color:var(--vermelho);font-size:1.05rem;cursor:pointer;padding:4px 6px}
+  .seg.st button.on[data-st=pendente]{background:#e0a33a;color:#fff}
+  .seg.st button.on[data-st=pedido]{background:var(--azul);color:#fff}
+  .seg.st button.on[data-st=entregue]{background:var(--verde);color:#fff}
+  .conta{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--borda)}
+  .conta .info{flex:1;min-width:0;font-size:.92rem}
+  .conta .info small{display:block;color:var(--sub)}
+  .conta input{width:76px;text-align:center}
+  .conta .dif{min-width:44px;text-align:right;font-weight:700;font-size:.9rem}
+  textarea.lista{width:100%;min-height:220px;font:inherit;font-size:.9rem;border:1px solid var(--borda);border-radius:8px;padding:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hero" id="hero" hidden>
+      <div class="heroTop">
+        <div class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></div>
+        <div><b>Serviços Congregacionais</b><small>Organização e apoio às atividades da congregação</small></div>
+      </div>
+      <div class="ola" id="ola"></div>
+    </div>
+    <div class="titulolinha">
+      <button id="btnModo" class="voltar" aria-label="Voltar ao início">‹</button>
+      <h1 id="tituloApp">Serviços Congregacionais</h1>
+    </div>
+    <div id="subApp" hidden></div>
+    <div class="mesnav">
+      <button id="mesAnt" aria-label="Mês anterior">‹</button>
+      <div class="titulo"><span id="mesLabel"></span><small id="mesSub"></small></div>
+      <button id="mesProx" aria-label="Próximo mês">›</button>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== MODO GRUPO ===== -->
+  <section id="aba-mes" hidden>
+    <div class="resumo">
+      <div><b id="rRelataram">0</b><span>relataram</span></div>
+      <div><b id="rPendentes">0</b><span>pendentes</span></div>
+      <div><b id="rEstudos">0</b><span>estudos</span></div>
+    </div>
+    <div class="filtros">
+      <button class="chip ativo" data-filtro="todos">Todos</button>
+      <button class="chip" data-filtro="pendente">Só pendentes</button>
+    </div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="aba-pubs" hidden>
+    <div class="painel">
+      <h2>Adicionar publicador</h2>
+      <div class="addlinha">
+        <input type="text" id="novoNome" placeholder="Nome do irmão ou irmã">
+        <button class="btn" id="btnAdd">Adicionar</button>
+      </div>
+      <button class="btn sec full" data-importar style="margin-top:8px">📥 Importar lista enviada pelo secretário</button>
+    </div>
+    <div class="painel">
+      <h2>Publicadores do grupo</h2>
+      <p>Altere o nome direto no campo. Escolha o privilégio. Marque “Pioneiro regular (fixo)” para que ele já venha como regular todo mês. “Pioneiro auxiliar” vale só para o mês indicado (o mesmo que está aberto na aba Relatório). Ao remover, os meses já preenchidos continuam no histórico.</p>
+      <div id="listaPubs"></div>
+    </div>
+  </section>
+
+  <section id="aba-past" hidden>
+    <div class="resumo">
+      <div class="ruim"><b id="pAtrasados">0</b><span>precisam de pastoreio</span></div>
+      <div><b id="pEmDia">0</b><span>em dia</span></div>
+      <div><b id="pLimite">6</b><span>meses (alerta)</span></div>
+    </div>
+    <div class="filtros">
+      <button class="chip ativo" data-fpast="todos">Todos</button>
+      <button class="chip" data-fpast="atrasados">Só os em vermelho</button>
+      <button class="chip" id="btnFamilias" style="margin-left:auto">👪 Famílias</button>
+    </div>
+    <div id="listaPast"></div>
+    <p class="mini" id="notaAnc" style="text-align:center"></p>
+  </section>
+
+  <section id="aba-hist" hidden>
+    <div class="painel">
+      <h2>Meses salvos</h2>
+      <div id="listaHist"></div>
+    </div>
+  </section>
+
+  <!-- ===== MODO SECRETÁRIO ===== -->
+  <section id="aba-cong" hidden>
+    <div class="resumo">
+      <div><b id="cGrupos">0/0</b><span>grupos com relatório</span></div>
+      <div><b id="cRelataram">0</b><span>relataram</span></div>
+      <div><b id="cPendentes">0</b><span>pendentes</span></div>
+    </div>
+    <button class="btn full" data-importar>📥 Importar arquivo(s) dos dirigentes</button>
+    <p class="mini" style="margin:8px 2px 12px">O dirigente toca em “Enviar ao secretário” no app dele e manda o arquivo (ex.: pelo WhatsApp). Ou toque em “Digitar” num grupo para lançar os números a partir do PDF.</p>
+    <div id="listaCong"></div>
+  </section>
+
+  <section id="aba-grupos" hidden>
+    <button class="btn full" id="btnNovoGrupo" style="margin-bottom:10px">+ Novo grupo</button>
+    <div class="aviso" id="gAviso" hidden></div>
+    <p class="mini" style="margin:0 2px 12px">Dica: use no nome do grupo o mesmo nome que o dirigente colocou no app dele (ex.: “Grupo 5”), para o arquivo importado cair no grupo certo.</p>
+    <div id="listaGrupos"></div>
+  </section>
+
+  <section id="aba-irmaos" hidden>
+    <div class="painel">
+      <h2>Adicionar irmão</h2>
+      <div class="addlinha">
+        <input type="text" id="novoIrmao" placeholder="Nome do irmão ou irmã">
+        <button class="btn" id="btnAddIrmao">Adicionar</button>
+      </div>
+      <button class="btn sec full" id="btnAddVarios" style="margin-top:8px">📋 Adicionar vários de uma vez</button>
+    </div>
+    <div class="painel">
+      <h2>Irmãos da congregação</h2>
+      <p id="iTotal"></p>
+      <input type="text" id="iBusca" placeholder="🔍 Buscar nome..." style="width:100%;margin-bottom:8px">
+      <div class="filtros">
+        <button class="chip ativo" data-firm="todos">Todos</button>
+        <button class="chip" data-firm="sem">Sem grupo</button>
+      </div>
+      <div id="listaIrmaos"></div>
+    </div>
+  </section>
+
+  <section id="aba-assist" hidden>
+    <div class="resumo">
+      <div><b id="aMeio">–</b><span>média meio de semana</span></div>
+      <div><b id="aFim">–</b><span>média fim de semana</span></div>
+      <div><b id="aLanc">0/0</b><span>reuniões lançadas</span></div>
+    </div>
+    <details class="painel" id="aDiasBox" style="margin-top:0">
+      <summary id="aDiasResumo"></summary>
+      <div class="dias" style="margin-top:12px">
+        <label>Meio de semana<select id="aDiaMeio"></select></label>
+        <label>Fim de semana<select id="aDiaFim"></select></label>
+      </div>
+      <p class="mini">Se numa semana a reunião mudou de dia (visita do superintendente, congresso), marque “Não houve” no dia normal e use “+ Reunião em outra data”.</p>
+    </details>
+    <div id="listaAssist"></div>
+    <button class="btn sec full" id="btnAssistExtra" style="margin-top:6px">+ Reunião em outra data</button>
+  </section>
+
+  <!-- ===== TELA INICIAL ===== -->
+  <section id="aba-inicio" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 8) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+  </section>
+
+  <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
+  <section id="aba-estoque" hidden>
+    <div class="resumo">
+      <div><b id="bTotal">0</b><span>itens em estoque</span></div>
+      <div class="ruim"><b id="bBaixo">0</b><span>estoque baixo</span></div>
+      <div><b id="bPend">0</b><span>pedidos pendentes</span></div>
+    </div>
+    <div class="botoes" style="margin:0 0 10px">
+      <button class="btn" id="btnNovaPub">+ Nova publicação</button>
+      <button class="btn sec" id="btnVariasPub">📋 Adicionar várias</button>
+    </div>
+    <input type="text" id="bBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
+    <div class="filtros" id="bFiltros"></div>
+    <div id="listaEstoque"></div>
+  </section>
+
+  <section id="aba-movs" hidden>
+    <div class="resumo">
+      <div><b id="mEnt">0</b><span>entradas no mês</span></div>
+      <div><b id="mSai">0</b><span>saídas no mês</span></div>
+      <div><b id="mQtd">0</b><span>movimentos</span></div>
+    </div>
+    <button class="btn full" id="btnNovoMov" style="margin-bottom:10px">+ Registrar entrada ou saída</button>
+    <div class="painel" id="listaMovs"></div>
+  </section>
+
+  <section id="aba-pedidos" hidden>
+    <div class="botoes" style="margin:0 0 10px">
+      <button class="btn" id="btnNovoPedido">+ Novo pedido</button>
+      <button class="btn sec" id="btnListaPedido">📋 Lista para o pedido</button>
+    </div>
+    <div class="filtros" id="pFiltros"></div>
+    <div id="listaPedidos"></div>
+  </section>
+
+  <section id="aba-invent" hidden>
+    <div id="inventBox"></div>
+  </section>
+
+  <!-- ===== CONFIG (todos os módulos) ===== -->
+  <section id="aba-config" hidden>
+    <div class="painel">
+      <h2>Geral</h2>
+      <div class="form">
+        <label>Seu nome (aparece na tela inicial)<input type="text" id="cfgUsuario" placeholder="Ex.: Ricardo"></label>
+      </div>
+      <p id="cfgModuloAtual" style="margin-top:12px"></p>
+      <button class="btn sec full" id="btnCfgModulo">‹ Voltar ao início (trocar de módulo)</button>
+    </div>
+
+    <div class="painel" id="cfgGrupoBox">
+      <h2>Configurações do grupo</h2>
+      <p>Essas informações aparecem no topo do relatório.</p>
+      <div class="form">
+        <label>Congregação<input type="text" id="cfgCongregacao" placeholder="Ex.: Congregação Central"></label>
+        <label>Nome do grupo<input type="text" id="nomeGrupo" placeholder="Ex.: Grupo 5"></label>
+        <label>Ancião responsável pelo grupo<input type="text" id="cfgAnciao" list="listaNomes" placeholder="Nome do ancião"></label>
+        <label>Servo ajudante do grupo<input type="text" id="cfgAjudante" list="listaNomes" placeholder="Nome do servo ajudante"></label>
+        <label>Alerta de pastoreio: ficar vermelho depois de quantos meses?<input type="number" id="cfgPastMeses" min="1" max="36" inputmode="numeric"></label>
+        <datalist id="listaNomes"></datalist>
+        <button class="btn full" id="btnSalvarGrupo">Salvar configurações</button>
+      </div>
+    </div>
+
+    <div class="painel" id="cfgSecBox">
+      <h2>Configurações da congregação</h2>
+      <div class="form">
+        <label>Congregação<input type="text" id="cfgCongSec" placeholder="Ex.: Congregação Central"></label>
+        <label>Secretário<input type="text" id="cfgSecretario" placeholder="Nome do secretário"></label>
+        <button class="btn full" id="btnSalvarSec">Salvar configurações</button>
+      </div>
+    </div>
+
+    <div class="painel" id="cfgPubBox">
+      <h2>Balcão de publicações</h2>
+      <p>Esses nomes aparecem no relatório do estoque e na lista para o pedido.</p>
+      <div class="form">
+        <label>Congregação<input type="text" id="cfgCongPub" placeholder="Ex.: Congregação Central"></label>
+        <label>Servo de publicações<input type="text" id="cfgRespPub" placeholder="Seu nome"></label>
+        <button class="btn full" id="btnSalvarPub">Salvar configurações</button>
+      </div>
+    </div>
+
+    <div class="painel" id="cfgCompartBox">
+      <h2>Compartilhar o grupo com outro irmão</h2>
+      <p>Para o ancião ou o servo do grupo ter o mesmo banco de dados: irmãos, meses já lançados, pastoreio e famílias. Quem receber importa em “Importar arquivo recebido”. <b>Nada do aparelho dele é apagado</b>: o app só acrescenta o que falta.</p>
+      <button class="btn verde full" id="btnGrupoCompleto">📤 Enviar grupo completo</button>
+    </div>
+    <div class="painel">
+      <h2>Arquivos e backup</h2>
+      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
+      <button class="btn full" data-importar>📥 Importar arquivo recebido</button>
+      <p style="margin-top:14px">Os dados ficam guardados só neste aparelho. Faça um backup de vez em quando e sempre antes de instalar uma versão nova: limpar os dados ou desinstalar o app apaga tudo.</p>
+      <button class="btn sec full" id="btnExportar">💾 Exportar backup</button>
+    </div>
+    <input type="file" id="arqUniversal" accept=".json,application/json" multiple hidden>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 8) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+  </section>
+</main>
+
+<div class="barra" id="barra">
+  <div class="wrap"><button class="btn full" id="btnGerar">📄 Gerar relatório do mês</button></div>
+</div>
+
+<!-- Prévia do relatório -->
+<div class="modal" id="modal">
+  <div class="caixa">
+    <div class="cab">
+      <b>Prévia do relatório</b>
+      <button class="btn sec peq" id="btnFechar">Fechar</button>
+    </div>
+    <div class="aviso" id="avisoPend" hidden></div>
+    <img id="previa" alt="Prévia do relatório">
+    <div class="acoes">
+      <button class="btn verde full2" id="btnEnviarSec">📤 Enviar ao secretário (arquivo de dados)</button>
+      <button class="btn" id="btnPDF">Baixar PDF</button>
+      <button class="btn" id="btnPNG">Baixar imagem</button>
+      <button class="btn sec" id="btnSharePDF" data-share>Compartilhar PDF</button>
+      <button class="btn sec" id="btnSharePNG" data-share>Compartilhar imagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- Janela genérica (formulários) -->
+<div class="modal" id="dlg"><div class="caixa" id="dlgCaixa"></div></div>
+
+<script>
+(function(){
+'use strict';
+const KEY = 'relatorioGrupo.v1';   // mesma chave da versão anterior: os dados continuam
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const TIPOS = {pub:'Publicador', aux:'Pioneiro auxiliar', reg:'Pioneiro regular'};
+const TIPOS_CURTO = {pub:'Publicador', aux:'Pion. auxiliar', reg:'Pion. regular'};
+const PART = {sim:'Sim', nao:'Não', pendente:'Pendente'};
+const PRIV = {pub:'Publicador', bat:'Publicador batizado', sm:'Servo ministerial', anc:'Ancião'};
+const PRIV_CURTO = {pub:'Publicador', bat:'Batizado', sm:'Servo min.', anc:'Ancião'};
+const ABAS = {
+  grupo: [['mes','Relatório'],['pubs','Irmãos'],['past','Pastoreio'],['hist','Histórico'],['config','Config']],
+  sec:   [['cong','Relatórios'],['assist','Assistência'],['grupos','Grupos'],['irmaos','Irmãos'],['config','Config']],
+  pub:   [['estoque','Estoque'],['movs','Movimentos'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
+};
+const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
+const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas', folheto:'Folhetos e convites', outro:'Outros'};
+// Módulos do app. "pronto:false" aparece na escolha como "em breve".
+const MODULOS = {
+  grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
+  sec:  {icone:'🗂️', nome:'Secretário', desc:'Relatórios de todos os grupos e assistência às reuniões', inicio:'cong', pronto:true},
+  pub:  {icone:'📚', nome:'Publicações', desc:'Estoque, pedidos dos irmãos e inventário', inicio:'estoque', pronto:true},
+  terr: {icone:'📍', nome:'Territórios', desc:'Controle dos territórios e mapas da congregação', inicio:'config', pronto:false}
+};
+const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DIAS_CURTO = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+// ---------- Dados ----------
+function novoDb(){
+  return { versao:2, modo:null, grupo:'', congregacao:'', anciao:'', ajudante:'', secretario:'',
+    seq:0, publicadores:[], meses:{}, pastoreio:{}, pastoreioMeses:6, familias:[], sec:{grupos:[], irmaos:[], apelidos:{}, assist:{}, diasReuniao:{meio:4, fim:0}}, usuario:'', balcao:novoBalcao() };
+}
+function novoBalcao(){ return {itens:[], movs:[], pedidos:[], inventarios:[], conf:null, responsavel:''}; 
+}
+function migrar(d){
+  const base = novoDb();
+  Object.keys(base).forEach(k=>{ if(d[k]===undefined || d[k]===null && k!=='modo') d[k]=base[k]; });
+  if(!d.modo) d.modo = 'grupo';
+  if(!d.sec || !Array.isArray(d.sec.grupos)) d.sec = {grupos:[]};
+  if(!Array.isArray(d.sec.irmaos)) d.sec.irmaos = [];
+  if(!d.sec.apelidos || typeof d.sec.apelidos!=='object') d.sec.apelidos = {};
+  d.sec.grupos.forEach(g=>{ if(!Array.isArray(g.membros)) g.membros=[]; if(g.local===undefined) g.local=''; });
+  if(!d.sec.assist || typeof d.sec.assist!=='object') d.sec.assist = {};
+  if(!d.sec.diasReuniao || typeof d.sec.diasReuniao!=='object') d.sec.diasReuniao = {meio:4, fim:0};
+  if(!d.balcao || typeof d.balcao!=='object') d.balcao = novoBalcao();
+  ['itens','movs','pedidos','inventarios'].forEach(k=>{ if(!Array.isArray(d.balcao[k])) d.balcao[k]=[]; });
+  if(d.balcao.conf===undefined) d.balcao.conf = null;
+  if(typeof d.usuario!=='string') d.usuario = '';
+  if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
+  if(!Array.isArray(d.familias)) d.familias = [];
+  d.versao = 2;
+  return d;
+}
+let primeiraVez = false;
+function carregar(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.publicadores)) return migrar(d); }catch(e){}
+  primeiraVez = true;
+  return novoDb();
+}
+function salvar(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('Atenção: não foi possível salvar. Exporte um backup.'); }
+}
+let db = carregar();
+
+const hoje = new Date();
+const chaveHoje = chaveMes(hoje);
+let cur = chaveHoje;
+let aba = 'inicio';   // o app sempre abre na tela inicial
+let filtro = 'todos', filtroPast = 'todos', filtroEst = 'todos', filtroPed = 'pendente';
+
+function chaveMes(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function nomeMes(k){ const [y,m]=k.split('-'); return MESES[+m-1]+' de '+y; }
+function mover(k,n){ let [y,m]=k.split('-').map(Number); m+=n; while(m>12){m-=12;y++} while(m<1){m+=12;y--} return y+'-'+String(m).padStart(2,'0'); }
+function pubPorId(id){ return db.publicadores.find(p=>p.id===id); }
+function privDe(k,id){ const e=db.meses[k]&&db.meses[k].dados[id]; const p=pubPorId(id); return (e&&e.priv)||(p&&p.privilegio)||'pub'; }
+function norm(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); }
+function ordenarNome(a,b){ return String(a.nome).localeCompare(String(b.nome),'pt',{numeric:true,sensitivity:'base'}); }
+function hojeISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtData(iso){ if(!iso) return ''; const [y,m,d]=iso.slice(0,10).split('-'); return d+'/'+m+'/'+y; }
+function novoId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// Lista de irmãos do mês: se o mês já foi preenchido, usa a lista salva; senão, os ativos.
+function idsDoMes(k){
+  const M = db.meses[k];
+  return M ? M.ids.filter(id=>pubPorId(id)) : db.publicadores.filter(p=>p.ativo).map(p=>p.id);
+}
+function entrada(k,id){
+  const M = db.meses[k];
+  if(M && M.dados[id]) return M.dados[id];
+  const p = pubPorId(id);
+  return {tipo: p && p.regular ? 'reg' : 'pub', priv: (p && p.privilegio) || 'pub', part:'pendente', horas:'', estudos:'', obs:''};
+}
+function garantirMes(k){
+  if(!db.meses[k]) db.meses[k] = {ids: idsDoMes(k), dados:{}};
+  return db.meses[k];
+}
+function editar(id, campos){
+  const M = garantirMes(cur);
+  const e = Object.assign({}, entrada(cur,id), campos);
+  if(e.tipo!=='pub' && Number(e.horas)>0 && e.part==='pendente') e.part='sim';
+  if(e.tipo==='pub') e.horas='';
+  M.dados[id] = e;
+  salvar();
+  return e;
+}
+// Resumo no formato do relatório da congregação (por categoria; só conta quem participou)
+function resumoDeLista(lista){
+  const r = {total:lista.length, relataram:0, pendentes:0, participaram:0, naoPart:0, estudos:0,
+             pubN:0, pubEst:0, aux:0, auxHoras:0, auxEst:0, reg:0, regHoras:0, regEst:0};
+  lista.forEach(e=>{
+    const est = Number(e.estudos)||0, h = Number(e.horas)||0;
+    if(e.part==='pendente'){ r.pendentes++; return; }
+    r.relataram++;
+    if(e.part==='nao'){ r.naoPart++; return; }
+    r.participaram++; r.estudos += est;
+    if(e.tipo==='aux'){ r.aux++; r.auxHoras+=h; r.auxEst+=est; }
+    else if(e.tipo==='reg'){ r.reg++; r.regHoras+=h; r.regEst+=est; }
+    else { r.pubN++; r.pubEst+=est; }
+  });
+  return r;
+}
+function resumoMes(k){ return resumoDeLista(idsDoMes(k).map(id=>entrada(k,id))); }
+function mesTemDados(k){
+  const M=db.meses[k]; if(!M) return false;
+  return Object.values(M.dados).some(e=>e.part!=='pendente'||e.horas||e.estudos||e.obs);
+}
+
+// ---------- Utilidades ----------
+const $ = s=>document.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nomeSeguro(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,''); }
+
+// ---------- Salvar / compartilhar (navegador e APK) ----------
+const CAP = window.Capacitor;
+const NATIVO = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const PL = NATIVO ? CAP.Plugins : {};
+const PODE_SHARE = NATIVO || !!(navigator.canShare && navigator.share);
+function blobParaBase64(blob){
+  return new Promise((ok,erro)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=erro; fr.readAsDataURL(blob); });
+}
+async function compartilhar(blob, nome){
+  try{
+    if(NATIVO){
+      const data = await blobParaBase64(blob);
+      const w = await PL.Filesystem.writeFile({path:nome, data, directory:'CACHE'});
+      await PL.Share.share({title:nome, files:[w.uri], dialogTitle:'Enviar'});
+      return;
+    }
+    const arq = new File([blob], nome, {type: blob.type || 'application/octet-stream'});
+    if(navigator.canShare && navigator.canShare({files:[arq]})) await navigator.share({files:[arq], title:nome});
+    else { alert('Este aparelho não permite compartilhar arquivos daqui. O arquivo será baixado.'); await baixar(blob, nome); }
+  }catch(e){
+    const msg = String(e && (e.message||e));
+    if(e && e.name==='AbortError' || /cancel/i.test(msg)) return;
+    alert('Não foi possível compartilhar. Use “Baixar”.\n('+msg+')');
+  }
+}
+async function baixar(blob, nome){
+  if(NATIVO){
+    try{
+      const data = await blobParaBase64(blob);
+      await PL.Filesystem.writeFile({path:'RelatorioGrupo/'+nome, data, directory:'DOCUMENTS', recursive:true});
+      alert('Arquivo salvo em:\nDocumentos › RelatorioGrupo › '+nome);
+    }catch(e){
+      if(confirm('Não foi possível salvar em Documentos.\nQuer abrir o menu de compartilhar para salvar em outro lugar?')) compartilhar(blob, nome);
+    }
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
+function lerArquivo(f){ return new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=erro; r.readAsText(f); }); }
+
+// ---------- Janela genérica ----------
+function abrirDlg(html){ const c=$('#dlgCaixa'); c.onclick=null; c.oninput=null; c.onchange=null; c.innerHTML = html; $('#dlg').classList.add('aberto'); }
+function fecharDlg(){ const c=$('#dlgCaixa'); $('#dlg').classList.remove('aberto'); c.innerHTML=''; c.onclick=null; c.oninput=null; c.onchange=null; }
+$('#dlg').addEventListener('click', e=>{ if(e.target.id==='dlg' && !primeiraVez && !dlgBloqueado) fecharDlg(); if(e.target.closest('[data-fechar]')) fecharDlg(); });
+
+// ---------- Render geral ----------
+function render(){
+  const ini = aba==='inicio';
+  $('#hero').hidden = !ini;
+  $('.titulolinha').hidden = ini;
+  $('#nav').hidden = ini;
+  if(ini){
+    $('#subApp').hidden = true; $('.mesnav').hidden = true; $('#barra').hidden = true;
+    TODAS_ABAS.forEach(a=>$('#aba-'+a).hidden = a!=='inicio');
+    renderInicio(); return;
+  }
+  const m = ABAS[db.modo] ? db.modo : 'grupo', sec = m==='sec';
+  $('#tituloApp').textContent = sec ? (db.congregacao || 'Congregação') : m==='pub' ? 'Publicações' : (db.grupo || 'Meu grupo');
+  const sub = sec ? 'Secretário' : (db.congregacao||'');
+  $('#subApp').textContent = sub; $('#subApp').hidden = !sub;
+  $('#mesLabel').textContent = nomeMes(cur);
+  $('#mesSub').textContent = cur===chaveHoje ? 'mês atual' : '';
+  // abas
+  const lista = ABAS[m];
+  if(!lista.some(a=>a[0]===aba)) aba = lista[0][0];
+  const alertas = {};
+  if(m==='grupo') alertas.past = pastoreioAtrasados().length;
+  if(m==='pub'){ alertas.estoque = itensBaixos().length; alertas.pedidos = db.balcao.pedidos.filter(x=>x.status==='pendente').length; }
+  $('#nav').innerHTML = lista.map(([k,t])=>`<button data-aba="${k}" class="${k===aba?'ativo':''}">${t}${alertas[k]?`<span class="alerta">${alertas[k]}</span>`:''}</button>`).join('');
+  TODAS_ABAS.forEach(a=>$('#aba-'+a).hidden = a!==aba);
+  const comMes = ['mes','cong','assist','movs'].includes(aba);
+  $('.mesnav').hidden = !comMes;
+  $('#barra').hidden = !(comMes || aba==='estoque');
+  $('#btnGerar').textContent = aba==='cong' ? '📄 Gerar relatório da congregação' : aba==='assist' ? '📄 Gerar relatório de assistência'
+    : (aba==='estoque'||aba==='movs') ? '📄 Gerar relatório do estoque' : '📄 Gerar relatório do mês';
+  ({mes:renderMes, pubs:renderPubs, past:renderPast, hist:renderHist, cong:renderCong, assist:renderAssist, grupos:renderGrupos,
+    irmaos:renderIrmaos, estoque:renderEstoque, movs:renderMovs, pedidos:renderPedidos, invent:renderInvent, config:renderConfig})[aba]();
+}
+
+// ---------- Tela inicial ----------
+const COR_TILE = {grupo:'#dce8fb', sec:'#ece4fb', pub:'#dff3e4', terr:'#fde7d6'};
+function renderInicio(){
+  const nome = (db.usuario||'').trim().split(' ')[0];
+  $('#ola').innerHTML = (nome ? 'Olá, '+esc(nome)+'!' : 'Olá!')+'<small>Como podemos servir à congregação hoje?</small>';
+  const badge = {grupo: pastoreioAtrasados().length, pub: itensBaixos().length};
+  $('#tiles').innerHTML = Object.entries(MODULOS).map(([k,m])=>`<button class="tile" data-mod="${k}" style="background:${COR_TILE[k]}" ${m.pronto?'':'disabled'}>
+      ${badge[k]?`<span class="badge">${badge[k]}</span>`:''}<span class="ic">${m.icone}</span>${m.nome}${m.pronto?'':'<small>em breve</small>'}</button>`).join('');
+  const nIrmaos = Math.max(db.sec.irmaos.length, db.publicadores.filter(p=>p.ativo).length);
+  const nGrupos = db.sec.grupos.length || (db.grupo ? 1 : 0);
+  const est = estoqueTotal(), nBaixo = itensBaixos().length, nPed = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
+  $('#resTit').textContent = 'Resumo — '+nomeMes(chaveHoje);
+  $('#resInicio').innerHTML = [
+    ['👥 Grupos de campo', nGrupos], ['🙂 Irmãos (total)', nIrmaos], ['📚 Publicações em estoque', est],
+    ['⚠️ Estoque baixo', nBaixo, nBaixo?'vermelho':''], ['🛒 Pedidos pendentes', nPed], ['📍 Territórios', 'em breve']
+  ].map(([t,v,c])=>`<div class="resLinha"><span>${t}</span><b class="${c||''}">${v}</b></div>`).join('');
+}
+$('#tiles').addEventListener('click', e=>{ const b=e.target.closest('[data-mod]'); if(!b||b.disabled) return; trocarModulo(b.dataset.mod); });
+
+// ---------- Escolha de módulo ----------
+function botoesModulos(){
+  return Object.entries(MODULOS).map(([k,m])=>`<button class="btn${m.pronto?'':' sec'}${db.modo===k&&!primeiraVez?' atual':''}" data-escolha="${k}" ${m.pronto?'':'disabled'}>${m.icone} ${m.nome}${m.pronto?'':' · em breve'}<small>${m.desc}</small></button>`).join('');
+}
+function trocarModulo(k){
+  if(!MODULOS[k] || !MODULOS[k].pronto) return;
+  db.modo = k; salvar(); aba = MODULOS[k].inicio; cur = chaveHoje; render(); window.scrollTo(0,0);
+}
+function abrirModulos(){
+  abrirDlg(`<div class="cab"><b>Escolha o módulo</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Os dados de cada módulo ficam guardados separados. Trocar não apaga nada.</p>
+    <div class="escolha">${botoesModulos()}</div>`);
+  $('#dlgCaixa').onclick = e=>{ const b=e.target.closest('[data-escolha]'); if(!b||b.disabled) return; fecharDlg(); if(b.dataset.escolha!==db.modo) trocarModulo(b.dataset.escolha); };
+}
+$('#btnModo').onclick = ()=>{ aba = 'inicio'; render(); window.scrollTo(0,0); };
+$('#nav').addEventListener('click', e=>{ const b=e.target.closest('button[data-aba]'); if(!b) return; aba=b.dataset.aba; render(); window.scrollTo(0,0); });
+$('#mesAnt').onclick = ()=>{ cur=mover(cur,-1); render(); window.scrollTo(0,0); };
+$('#mesProx').onclick = ()=>{ cur=mover(cur,1); render(); window.scrollTo(0,0); };
+
+// =====================================================================
+//  MODO GRUPO — Relatório do mês
+// =====================================================================
+function renderResumo(){
+  const r = resumoMes(cur);
+  $('#rRelataram').textContent = r.relataram+'/'+r.total;
+  $('#rPendentes').textContent = r.pendentes;
+  $('#rEstudos').textContent = r.estudos;
+}
+function cardHTML(id, i){
+  const p = pubPorId(id), e = entrada(cur,id);
+  const pion = e.tipo!=='pub';
+  return `<div class="card ${e.part}" data-id="${id}">
+    <div class="topo"><span class="num">${i+1}</span><span class="nome">${esc(p.nome)}</span></div>
+    <div class="linha">
+      <label>Privilégio</label>
+      <select class="priv" aria-label="Privilégio">
+        ${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${privDe(cur,id)===v?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="linha">
+      <label>Serviço no mês</label>
+      <select class="tipo" aria-label="Serviço no mês">
+        ${Object.entries(TIPOS).map(([v,t])=>`<option value="${v}" ${e.tipo===v?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="linha">
+      <span class="lbl">Participou no ministério?</span>
+      <div class="seg">${['sim','nao','pendente'].map(v=>`<button data-v="${v}" class="${e.part===v?'on':''}">${PART[v]}</button>`).join('')}</div>
+    </div>
+    <div class="linha" ${pion?'':'hidden'} data-bloco="horas">
+      <label>Horas no mês</label>
+      <input type="number" class="horas" inputmode="numeric" min="0" step="1" value="${esc(e.horas)}" placeholder="0">
+    </div>
+    <div class="linha">
+      <label>Estudos bíblicos</label>
+      <div class="stepper">
+        <button data-d="-1" aria-label="Menos">−</button>
+        <input type="number" class="estudos" inputmode="numeric" min="0" value="${esc(e.estudos)}" placeholder="0">
+        <button data-d="1" aria-label="Mais">+</button>
+      </div>
+    </div>
+    <input type="text" class="obs" placeholder="Observação (opcional)" value="${esc(e.obs)}">
+  </div>`;
+}
+function renderMes(){
+  const ids = idsDoMes(cur);
+  document.querySelectorAll('[data-filtro]').forEach(c=>c.classList.toggle('ativo', c.dataset.filtro===filtro));
+  const visiveis = ids.map((id,i)=>({id,i})).filter(o=> filtro==='todos' || entrada(cur,o.id).part==='pendente');
+  $('#lista').innerHTML = visiveis.length ? visiveis.map(o=>cardHTML(o.id,o.i)).join('')
+    : `<div class="vazio">${ids.length? 'Nenhum pendente. Todos já relataram! 🎉' : 'Nenhum publicador cadastrado ainda.<br><br><button class="btn" id="irPubs">Cadastrar na aba Irmãos</button>'}</div>`;
+  const ir = $('#irPubs'); if(ir) ir.onclick = ()=>{ aba='pubs'; render(); };
+  renderResumo();
+}
+function atualizarCard(card, e){
+  card.className = 'card '+e.part;
+  card.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.v===e.part));
+  card.querySelector('[data-bloco=horas]').hidden = e.tipo==='pub';
+  if(e.tipo==='pub') card.querySelector('.horas').value='';
+  renderResumo();
+}
+$('#lista').addEventListener('click', ev=>{
+  const card = ev.target.closest('.card'); if(!card) return;
+  const id = card.dataset.id;
+  const segBtn = ev.target.closest('.seg button');
+  if(segBtn){
+    const e = editar(id,{part:segBtn.dataset.v});
+    if(filtro==='pendente' && e.part!=='pendente'){ renderMes(); return; }
+    atualizarCard(card,e); return;
+  }
+  const step = ev.target.closest('.stepper button');
+  if(step){
+    const inp = card.querySelector('.estudos');
+    const v = Math.max(0,(Number(inp.value)||0)+Number(step.dataset.d));
+    inp.value = v===0 ? '' : v;
+    atualizarCard(card, editar(id,{estudos: inp.value}));
+  }
+});
+$('#lista').addEventListener('change', ev=>{
+  const card = ev.target.closest('.card'); if(!card) return;
+  if(ev.target.classList.contains('tipo')) atualizarCard(card, editar(card.dataset.id,{tipo:ev.target.value}));
+  if(ev.target.classList.contains('priv')){
+    const p = pubPorId(card.dataset.id); p.privilegio = ev.target.value;
+    mesesAfetados().forEach(k=>{ const e=db.meses[k].dados[p.id]; if(e) e.priv=p.privilegio; });
+    editar(p.id,{priv:p.privilegio});
+  }
+});
+$('#lista').addEventListener('input', ev=>{
+  const card = ev.target.closest('.card'); if(!card) return;
+  const id = card.dataset.id, t = ev.target;
+  if(t.classList.contains('horas')) atualizarCard(card, editar(id,{horas:t.value.replace(/[^\d]/g,'')}));
+  else if(t.classList.contains('estudos')) atualizarCard(card, editar(id,{estudos:t.value.replace(/[^\d]/g,'')}));
+  else if(t.classList.contains('obs')) editar(id,{obs:t.value});
+});
+document.querySelectorAll('[data-filtro]').forEach(c=>c.addEventListener('click',()=>{ filtro=c.dataset.filtro; renderMes(); }));
+
+// =====================================================================
+//  MODO GRUPO — Publicadores
+// =====================================================================
+function renderPubs(){
+  const ativos = db.publicadores.filter(p=>p.ativo);
+  $('#listaPubs').innerHTML = ativos.length ? ativos.map((p,i)=>`
+    <div class="pub" data-id="${p.id}">
+      <span class="num">${i+1}</span>
+      <input type="text" class="pnome" value="${esc(p.nome)}" aria-label="Nome">
+      <div class="campos">
+        <label>Privilégio
+          <select class="ppriv">${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${(p.privilegio||'pub')===v?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label><input type="checkbox" class="preg" ${p.regular?'checked':''}> Pioneiro regular (fixo)</label>
+        <label><input type="checkbox" class="paux" ${entrada(cur,p.id).tipo==='aux'?'checked':''} ${p.regular?'disabled':''}> Pioneiro auxiliar em ${nomeMes(cur)}</label>
+      </div>
+      <button class="btn perigo peq premover">Remover</button>
+    </div>`).join('') : '<div class="vazio">Nenhum publicador. Adicione acima.</div>';
+}
+function mesesAfetados(){ return Object.keys(db.meses).filter(k=>k>=chaveHoje); }
+$('#btnAdd').onclick = ()=>{
+  const nome = $('#novoNome').value.trim();
+  if(!nome){ $('#novoNome').focus(); return; }
+  if(db.publicadores.some(p=>p.ativo && norm(p.nome)===norm(nome)) && !confirm(nome+' já está na lista. Adicionar mesmo assim?')) return;
+  db.seq = (db.seq||db.publicadores.length)+1;
+  const p = {id:'p'+db.seq+'_'+Date.now().toString(36), nome, regular:false, privilegio:'pub', ativo:true};
+  db.publicadores.push(p);
+  mesesAfetados().forEach(k=>{ if(!db.meses[k].ids.includes(p.id)) db.meses[k].ids.push(p.id); });
+  salvar(); $('#novoNome').value=''; renderPubs(); $('#novoNome').focus();
+};
+$('#novoNome').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#btnAdd').click(); });
+$('#listaPubs').addEventListener('change', ev=>{
+  const row = ev.target.closest('.pub'); if(!row) return;
+  const p = pubPorId(row.dataset.id);
+  if(ev.target.classList.contains('pnome')){
+    const n = ev.target.value.trim();
+    if(n){ p.nome = n; salvar(); } else ev.target.value = p.nome;
+  }
+  if(ev.target.classList.contains('ppriv')){
+    p.privilegio = ev.target.value;
+    mesesAfetados().forEach(k=>{ const e=db.meses[k].dados[p.id]; if(e) e.priv=p.privilegio; });
+    salvar();
+  }
+  if(ev.target.classList.contains('paux')){
+    if(!idsDoMes(cur).includes(p.id)){ alert(p.nome+' não está na lista de '+nomeMes(cur)+'.'); ev.target.checked=false; return; }
+    editar(p.id,{tipo: ev.target.checked ? 'aux' : 'pub'});
+  }
+  if(ev.target.classList.contains('preg')){
+    p.regular = ev.target.checked;
+    mesesAfetados().forEach(k=>{
+      const e = db.meses[k].dados[p.id];
+      if(e){ if(p.regular) e.tipo='reg'; else if(e.tipo==='reg'){ e.tipo='pub'; e.horas=''; } }
+    });
+    salvar(); renderPubs();
+  }
+});
+$('#listaPubs').addEventListener('click', ev=>{
+  if(!ev.target.classList.contains('premover')) return;
+  const p = pubPorId(ev.target.closest('.pub').dataset.id);
+  if(!confirm('Remover '+p.nome+' do grupo?\n\nOs meses anteriores continuam no histórico.')) return;
+  p.ativo = false;
+  mesesAfetados().forEach(k=>{ const M=db.meses[k]; M.ids = M.ids.filter(id=>id!==p.id); delete M.dados[p.id]; });
+  salvar(); renderPubs();
+});
+
+// =====================================================================
+//  MODO GRUPO — Pastoreio
+// =====================================================================
+// Pastoreio é feito por "unidade": uma família (vários irmãos) ou um irmão sozinho.
+// As visitas ficam gravadas em cada irmão (mesmo id em todos os membros da família),
+// assim o histórico acompanha a pessoa mesmo se a família for desfeita.
+function limitePast(){ return Math.max(1, Number(db.pastoreioMeses)||6); }
+function familiaDe(pid){ return db.familias.find(f=>f.membros.includes(pid)); }
+function unidadesPastoreio(){
+  const ativos = db.publicadores.filter(p=>p.ativo);
+  const pos = id=>ativos.findIndex(p=>p.id===id);
+  const usados = new Set(), unidades = [];
+  db.familias.forEach(f=>{
+    const membros = f.membros.map(pubPorId).filter(p=>p && p.ativo);
+    membros.forEach(p=>usados.add(p.id));
+    // família só fica de fora se TODOS os membros forem anciãos
+    if(membros.some(p=>p.privilegio!=='anc'))
+      unidades.push({chave:'fam:'+f.id, fam:f, nome:f.nome, membros, ordem:Math.min(...membros.map(p=>pos(p.id)))});
+  });
+  ativos.forEach((p,i)=>{ if(!usados.has(p.id) && p.privilegio!=='anc') unidades.push({chave:'pub:'+p.id, fam:null, nome:p.nome, membros:[p], ordem:i}); });
+  return unidades.sort((a,b)=>a.ordem-b.ordem);
+}
+function unidadePorChave(ch){ return unidadesPastoreio().find(u=>u.chave===ch); }
+function visitasUnidade(u){
+  const m = new Map();
+  u.membros.forEach(p=>(db.pastoreio[p.id]||[]).forEach(v=>{ if(!m.has(v.id)) m.set(v.id,v); }));
+  return [...m.values()].sort((a,b)=>b.data.localeCompare(a.data));
+}
+function unidadeAtrasada(u){
+  const v = visitasUnidade(u)[0]; if(!v) return true;
+  const d = new Date(v.data+'T12:00:00'); d.setMonth(d.getMonth()+limitePast());
+  return d < hoje;
+}
+function pastoreioAtrasados(){ return unidadesPastoreio().filter(unidadeAtrasada); }
+function haQuanto(iso){
+  const dias = Math.floor((new Date(hojeISO()+'T12:00:00') - new Date(iso+'T12:00:00'))/86400000);
+  if(dias<0) return 'data futura';
+  if(dias===0) return 'hoje';
+  if(dias<60) return 'há '+dias+(dias===1?' dia':' dias');
+  return 'há '+Math.floor(dias/30.44)+' meses';
+}
+function renderPast(){
+  const unidades = unidadesPastoreio();
+  const atras = unidades.filter(unidadeAtrasada);
+  const ancSozinhos = db.publicadores.filter(p=>p.ativo && p.privilegio==='anc' && !familiaDe(p.id)).length;
+  $('#notaAnc').textContent = ancSozinhos ? 'Anciãos sem família cadastrada ('+ancSozinhos+') não aparecem no pastoreio.' : '';
+  $('#pAtrasados').textContent = atras.length;
+  $('#pEmDia').textContent = unidades.length - atras.length;
+  $('#pLimite').textContent = limitePast();
+  document.querySelectorAll('[data-fpast]').forEach(c=>c.classList.toggle('ativo', c.dataset.fpast===filtroPast));
+  const lista = filtroPast==='atrasados' ? atras : unidades;
+  if(!unidades.length){ $('#listaPast').innerHTML = '<div class="vazio">Nenhum irmão para pastoreio. Cadastre os publicadores na aba Irmãos.</div>'; return; }
+  if(!lista.length){ $('#listaPast').innerHTML = '<div class="vazio">Ninguém em vermelho. Todos com pastoreio em dia! 🎉</div>'; return; }
+  $('#listaPast').innerHTML = lista.map(un=>{
+    const vs = visitasUnidade(un), u = vs[0], atrasado = unidadeAtrasada(un);
+    return `<div class="card ${atrasado?'nao alerta-bg':'sim'}" data-u="${un.chave}">
+      <div class="topo"><span class="nome">${un.fam?'👪 ':''}${esc(un.nome)}</span>
+        <button class="btn peq" data-acao="registrar">+ Registrar</button></div>
+      ${un.fam ? `<div class="mini">${un.membros.map(p=>esc(p.nome)+(p.privilegio==='anc'?' <i>(ancião)</i>':'')).join(' · ')}
+        · <a href="#" data-acao="editfam">editar família</a></div>` : ''}
+      <div class="mini">${u
+        ? `Último pastoreio: <b class="${atrasado?'vermelho':''}">${fmtData(u.data)}</b> (${haQuanto(u.data)})<br>Feito por: <b>${esc(u.irmaos.filter(Boolean).join(' e '))}</b>${u.obs?`<br>Obs.: ${esc(u.obs)}`:''}`
+        : '<span class="vermelho">Nenhum pastoreio registrado</span>'}</div>
+      ${vs.length ? `<details><summary>Histórico (${vs.length})</summary>
+        ${vs.map(v=>`<div class="visita"><span><b>${fmtData(v.data)}</b> — ${esc(v.irmaos.filter(Boolean).join(' e '))}${v.obs?` · ${esc(v.obs)}`:''}</span>
+          <button data-apagar="${v.id}" aria-label="Apagar">✕</button></div>`).join('')}
+      </details>` : ''}
+    </div>`;
+  }).join('');
+}
+document.querySelectorAll('[data-fpast]').forEach(c=>c.addEventListener('click',()=>{ filtroPast=c.dataset.fpast; renderPast(); }));
+function sugestoesPastoreio(){
+  const nomes = [];
+  db.publicadores.filter(p=>p.ativo && (p.privilegio==='anc'||p.privilegio==='sm')).forEach(p=>nomes.push(p.nome));
+  if(db.anciao) nomes.push(db.anciao); if(db.ajudante) nomes.push(db.ajudante);
+  Object.values(db.pastoreio).forEach(vs=>vs.forEach(v=>v.irmaos.forEach(n=>n&&nomes.push(n))));
+  db.publicadores.filter(p=>p.ativo).forEach(p=>nomes.push(p.nome));
+  const vistos = new Set(); return nomes.filter(n=>{ const k=norm(n); if(vistos.has(k)) return false; vistos.add(k); return true; });
+}
+function abrirRegistroPastoreio(un){
+  abrirDlg(`<div class="cab"><b>Registrar pastoreio — ${un.fam?'👪 ':''}${esc(un.nome)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    ${un.fam?`<p class="mini">Vale para toda a família: ${un.membros.map(p=>esc(p.nome)).join(', ')}.</p>`:''}
+    <div class="form">
+      <label>Data do pastoreio<input type="date" id="pData" value="${hojeISO()}" max="${hojeISO()}"></label>
+      <label>1º irmão que fez<input type="text" id="pIrmao1" list="sugPast" placeholder="Escolha ou digite o nome"></label>
+      <label>2º irmão que fez<input type="text" id="pIrmao2" list="sugPast" placeholder="Escolha ou digite o nome"></label>
+      <label>Observação (opcional)<input type="text" id="pObs" placeholder="Ex.: visita em casa"></label>
+      <datalist id="sugPast">${sugestoesPastoreio().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <button class="btn full" id="pSalvar">Salvar pastoreio</button>
+    </div>`);
+  $('#pSalvar').onclick = ()=>{
+    const data = $('#pData').value, i1 = $('#pIrmao1').value.trim(), i2 = $('#pIrmao2').value.trim();
+    if(!data){ alert('Informe a data.'); return; }
+    if(data > hojeISO()){ alert('A data não pode ser no futuro.'); return; }
+    if(!i1 || !i2){ alert('Informe os dois irmãos que fizeram o pastoreio.'); return; }
+    const visita = {id:novoId('v'), data, irmaos:[i1,i2], obs:$('#pObs').value.trim()};
+    un.membros.forEach(p=>(db.pastoreio[p.id] = db.pastoreio[p.id]||[]).push(Object.assign({}, visita)));
+    salvar(); fecharDlg(); render();
+  };
+}
+$('#listaPast').addEventListener('click', ev=>{
+  const card = ev.target.closest('[data-u]'); if(!card) return;
+  const un = unidadePorChave(card.dataset.u); if(!un) return;
+  if(ev.target.closest('[data-acao=registrar]')) return abrirRegistroPastoreio(un);
+  if(ev.target.closest('[data-acao=editfam]')){ ev.preventDefault(); return abrirFamilia(un.fam); }
+  const ap = ev.target.closest('[data-apagar]');
+  if(ap){
+    const v = visitasUnidade(un).find(x=>x.id===ap.dataset.apagar);
+    if(v && confirm('Apagar o pastoreio de '+fmtData(v.data)+(un.fam?' (da família toda)':'')+'?')){
+      un.membros.forEach(p=>{ if(db.pastoreio[p.id]) db.pastoreio[p.id] = db.pastoreio[p.id].filter(x=>x.id!==v.id); });
+      salvar(); render();
+    }
+  }
+});
+
+// ---- Famílias ----
+$('#btnFamilias').onclick = ()=>listaFamilias();
+function listaFamilias(){
+  const fs = db.familias;
+  abrirDlg(`<div class="cab"><b>👪 Famílias</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Agrupe os irmãos que moram juntos. No pastoreio, a família aparece num cartão só. Nos relatórios cada um continua individual.</p>
+    ${fs.length ? fs.map(f=>`<div class="hist" data-fid="${f.id}"><div><b>${esc(f.nome)}</b><br>
+      <small>${f.membros.map(pubPorId).filter(p=>p&&p.ativo).map(p=>esc(p.nome)).join(', ')||'(sem membros ativos)'}</small></div><span>›</span></div>`).join('')
+      : '<div class="vazio">Nenhuma família cadastrada.</div>'}
+    <button class="btn full" id="fNova" style="margin-top:12px">+ Nova família</button>`);
+  $('#fNova').onclick = ()=>abrirFamilia(null);
+  document.querySelectorAll('#dlgCaixa [data-fid]').forEach(el=>el.onclick = ()=>abrirFamilia(db.familias.find(f=>f.id===el.dataset.fid)));
+}
+function abrirFamilia(fam){
+  const disponiveis = db.publicadores.filter(p=>p.ativo && (!familiaDe(p.id) || (fam && fam.membros.includes(p.id))));
+  abrirDlg(`<div class="cab"><b>${fam?'Editar família':'Nova família'}</b><button class="btn sec peq" id="fVoltar">Voltar</button></div>
+    <div class="form"><label>Nome da família<input type="text" id="fNome" value="${esc(fam?fam.nome:'')}" placeholder="Ex.: Família Pereira"></label></div>
+    <p class="mini">Marque quem faz parte (quem já está em outra família não aparece aqui):</p>
+    <div class="checks">${disponiveis.map(p=>`<label class="ck"><input type="checkbox" value="${p.id}" ${fam&&fam.membros.includes(p.id)?'checked':''}> ${esc(p.nome)}${p.privilegio==='anc'?' <i>(ancião)</i>':''}</label>`).join('') || '<div class="vazio">Todos já estão em alguma família.</div>'}</div>
+    <div class="botoes">
+      ${fam?'<button class="btn perigo" id="fExcluir">Desfazer família</button>':''}
+      <button class="btn" id="fSalvar">Salvar família</button>
+    </div>`);
+  $('#fVoltar').onclick = ()=>listaFamilias();
+  $('#fSalvar').onclick = ()=>{
+    const membros = [...document.querySelectorAll('#dlgCaixa .checks input:checked')].map(i=>i.value);
+    if(membros.length<2){ alert('Marque pelo menos 2 irmãos para formar uma família.'); return; }
+    let nome = $('#fNome').value.trim();
+    if(!nome) nome = 'Família de '+pubPorId(membros[0]).nome.split(' ')[0];
+    if(fam){ fam.nome = nome; fam.membros = membros; }
+    else db.familias.push({id:novoId('f'), nome, membros});
+    salvar(); render(); listaFamilias();
+  };
+  if(fam) $('#fExcluir').onclick = ()=>{
+    if(!confirm('Desfazer “'+fam.nome+'”?\n\nOs irmãos voltam a aparecer separados. O histórico de pastoreio de cada um continua guardado.')) return;
+    db.familias = db.familias.filter(f=>f!==fam); salvar(); render(); listaFamilias();
+  };
+}
+
+// =====================================================================
+//  MODO GRUPO — Histórico
+// =====================================================================
+function renderHist(){
+  const ks = Object.keys(db.meses).filter(mesTemDados).sort().reverse();
+  $('#listaHist').innerHTML = ks.length ? ks.map(k=>{
+    const r = resumoMes(k);
+    return `<div class="hist" data-k="${k}">
+      <div><b>${nomeMes(k)}</b><br><small>${r.relataram}/${r.total} relataram · ${r.pendentes} pendentes · ${r.estudos} estudos</small></div>
+      <span>›</span></div>`;
+  }).join('') : '<div class="vazio">Nenhum mês preenchido ainda.</div>';
+}
+$('#listaHist').addEventListener('click', ev=>{
+  const h = ev.target.closest('.hist'); if(!h) return;
+  cur = h.dataset.k; aba='mes'; render(); window.scrollTo(0,0);
+});
+
+// =====================================================================
+//  MODO SECRETÁRIO
+// =====================================================================
+function gruposOrdenados(){ return db.sec.grupos.slice().sort(ordenarNome); }
+function grupoPorId(gid){ return db.sec.grupos.find(g=>g.id===gid); }
+function relDe(g,k){ return g.meses && g.meses[k]; }
+function completarManual(m){
+  const n = x=>Math.max(0, Number(x)||0);
+  const r = {total:n(m.total), naoPart:n(m.naoPart), pubN:n(m.pubN), pubEst:n(m.pubEst),
+             aux:n(m.aux), auxHoras:n(m.auxHoras), auxEst:n(m.auxEst), reg:n(m.reg), regHoras:n(m.regHoras), regEst:n(m.regEst)};
+  r.participaram = r.pubN + r.aux + r.reg;
+  r.relataram = r.participaram + r.naoPart;
+  r.estudos = r.pubEst + r.auxEst + r.regEst;
+  if(r.total < r.relataram) r.total = r.relataram;
+  r.pendentes = r.total - r.relataram;
+  return r;
+}
+function resumoRel(rel){ return rel.fonte==='manual' ? completarManual(rel.manual||{}) : resumoDeLista(rel.pubs||[]); }
+function somar(lista){
+  const t = {total:0, relataram:0, pendentes:0, participaram:0, naoPart:0, estudos:0, pubN:0, pubEst:0, aux:0, auxHoras:0, auxEst:0, reg:0, regHoras:0, regEst:0};
+  lista.forEach(r=>Object.keys(t).forEach(k=>t[k]+= (r[k]||0)));
+  return t;
+}
+function renderCong(){
+  const gs = gruposOrdenados();
+  const rels = gs.map(g=>({g, rel:relDe(g,cur)}));
+  const com = rels.filter(x=>x.rel);
+  const tot = somar(com.map(x=>resumoRel(x.rel)));
+  $('#cGrupos').textContent = com.length+'/'+gs.length;
+  $('#cRelataram').textContent = tot.relataram;
+  $('#cPendentes').textContent = tot.pendentes;
+  if(!gs.length){
+    $('#listaCong').innerHTML = '<div class="vazio">Nenhum grupo ainda. Cadastre na aba “Grupos” ou importe o arquivo de um dirigente (o grupo é criado sozinho).</div>';
+    return;
+  }
+  $('#listaCong').innerHTML = rels.map(({g,rel})=>{
+    if(!rel) return `<div class="card nao" data-gid="${g.id}">
+      <div class="topo"><span class="nome">${esc(g.nome)}</span><span class="tag falta">Sem relatório</span></div>
+      ${membrosAtivos(g).length?`<div class="mini">${membrosAtivos(g).length} irmão(s) no grupo${g.anciao?' · Ancião: '+esc(g.anciao):''}</div>`:''}
+      <div class="botoes"><button class="btn sec peq" data-acao="digitar">✏️ Digitar</button></div></div>`;
+    const r = resumoRel(rel);
+    const tag = rel.fonte==='manual' ? `<span class="tag man">Digitado</span>` : `<span class="tag ok">Importado ${fmtData(rel.importadoEm)}</span>`;
+    return `<div class="card ${r.pendentes?'pendente':'sim'}" data-gid="${g.id}">
+      <div class="topo"><span class="nome">${esc(g.nome)}</span>${tag}</div>
+      <div class="mini">Relataram <b>${r.relataram}/${r.total}</b> · Pendentes <b class="${r.pendentes?'vermelho':''}">${r.pendentes}</b> · Não participaram <b>${r.naoPart}</b></div>
+      <div class="mini">Publicadores <b>${r.pubN}</b> (${r.pubEst} est.) · Auxiliares <b>${r.aux}</b> (${r.auxHoras} h) · Regulares <b>${r.reg}</b> (${r.regHoras} h)</div>
+      <div class="botoes">
+        ${rel.fonte!=='manual' ? `<button class="btn sec peq" data-acao="ver">👥 Ver irmãos</button>` : ''}
+        <button class="btn sec peq" data-acao="digitar">✏️ ${rel.fonte==='manual'?'Editar':'Digitar'}</button>
+        <button class="btn perigo peq" data-acao="limpar">Limpar</button>
+      </div></div>`;
+  }).join('');
+}
+$('#listaCong').addEventListener('click', ev=>{
+  const card = ev.target.closest('[data-gid]'); if(!card) return;
+  const g = grupoPorId(card.dataset.gid);
+  const ac = ev.target.closest('[data-acao]'); if(!ac) return;
+  if(ac.dataset.acao==='digitar') abrirManual(g);
+  if(ac.dataset.acao==='ver') verIrmaos(g);
+  if(ac.dataset.acao==='limpar' && confirm('Apagar o relatório de '+g.nome+' de '+nomeMes(cur)+'?')){ delete g.meses[cur]; salvar(); render(); }
+});
+function verIrmaos(g){
+  const rel = relDe(g,cur);
+  const lista = rel.pubs||[];
+  abrirDlg(`<div class="cab"><b>${esc(g.nome)} — ${nomeMes(cur)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="mini" style="margin-bottom:8px">Importado em ${fmtData(rel.importadoEm)}${rel.anciao?` · Ancião: ${esc(rel.anciao)}`:''}${rel.ajudante?` · Ajudante: ${esc(rel.ajudante)}`:''}</div>
+    <div style="overflow-x:auto"><table class="det"><tr><th>Nome</th><th>Serviço</th><th>Part.</th><th>Horas</th><th>Est.</th></tr>
+    ${lista.map(e=>`<tr><td>${esc(e.nome)}</td><td>${TIPOS_CURTO[e.tipo]||''}</td>
+      <td class="${e.part==='pendente'?'vermelho':''}">${PART[e.part]||''}</td><td>${e.tipo==='pub'?'—':esc(e.horas||'0')}</td><td>${esc(e.estudos||'0')}</td></tr>`).join('')}
+    </table></div>`);
+}
+function abrirManual(g){
+  const rel = relDe(g,cur);
+  if(rel && rel.fonte!=='manual' && !confirm('Este grupo já tem o relatório importado do app.\nDigitar vai SUBSTITUIR os dados importados. Continuar?')) return;
+  const m = (rel && rel.fonte==='manual') ? rel.manual : {total: membrosAtivos(g).length || ''};
+  const campo = (id,rot)=>`<label>${rot}<input type="number" min="0" inputmode="numeric" data-m="${id}" value="${esc(m[id]||'')}" placeholder="0"></label>`;
+  abrirDlg(`<div class="cab"><b>Digitar — ${esc(g.nome)} — ${nomeMes(cur)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Copie os números do PDF que o dirigente mandou.</p>
+    <div class="grade">
+      <div class="tit">Grupo</div>
+      ${campo('total','Total de publicadores')}${campo('naoPart','Não participaram')}<div></div>
+      <div class="tit">Publicadores (que participaram)</div>
+      ${campo('pubN','Quantidade')}${campo('pubEst','Estudos')}<div></div>
+      <div class="tit">Pioneiros auxiliares</div>
+      ${campo('aux','Quantidade')}${campo('auxHoras','Horas')}${campo('auxEst','Estudos')}
+      <div class="tit">Pioneiros regulares</div>
+      ${campo('reg','Quantidade')}${campo('regHoras','Horas')}${campo('regEst','Estudos')}
+    </div>
+    <div class="aviso" id="mCalc" style="margin-top:12px"></div>
+    <button class="btn full" id="mSalvar">Salvar</button>`);
+  const ler = ()=>{ const o={}; document.querySelectorAll('[data-m]').forEach(i=>o[i.dataset.m]=i.value.replace(/[^\d]/g,'')); return o; };
+  const calc = ()=>{ const r=completarManual(ler()); $('#mCalc').textContent = `Relataram: ${r.relataram} · Pendentes (não relataram): ${r.pendentes} · Total de estudos: ${r.estudos}`; };
+  $('#dlgCaixa').oninput = calc; calc();
+  $('#mSalvar').onclick = ()=>{
+    g.meses = g.meses||{};
+    g.meses[cur] = {fonte:'manual', manual:ler(), digitadoEm:hojeISO()};
+    salvar(); fecharDlg(); render();
+  };
+}
+// ---- Grupos (com membros) e Irmãos da congregação ----
+function irmaosSec(){ return db.sec.irmaos.filter(i=>i.ativo!==false).slice().sort(ordenarNome); }
+function irmaoSec(id){ return db.sec.irmaos.find(i=>i.id===id); }
+function grupoDoIrmao(id){ return db.sec.grupos.find(g=>(g.membros||[]).includes(id)); }
+function membrosAtivos(g){ return (g.membros||[]).map(irmaoSec).filter(i=>i && i.ativo!==false); }
+function sugestoesResp(){
+  const pri = irmaosSec().filter(i=>i.privilegio==='anc'||i.privilegio==='sm').map(i=>i.nome);
+  return [...new Set([...pri, ...irmaosSec().map(i=>i.nome)])];
+}
+function renderGrupos(){
+  const gs = gruposOrdenados();
+  const semGrupo = irmaosSec().filter(i=>!grupoDoIrmao(i.id)).length;
+  $('#gAviso').hidden = !semGrupo || !db.sec.irmaos.length;
+  $('#gAviso').textContent = semGrupo+' irmão(s) ainda sem grupo. Toque em “Gerenciar” num grupo para incluir.';
+  $('#listaGrupos').innerHTML = gs.length ? gs.map(g=>{
+    const n = membrosAtivos(g).length;
+    return `<div class="card sim" data-gid="${g.id}">
+      <div class="topo"><span class="nome">${esc(g.nome)}</span><button class="btn peq" data-acao="gerenciar">Gerenciar</button></div>
+      <div class="mini">${g.local?`📍 Reúne-se em: <b>${esc(g.local)}</b><br>`:''}
+        👤 Ancião: <b>${esc(g.anciao||'—')}</b> · Ajudante: <b>${esc(g.ajudante||'—')}</b><br>
+        👥 <b>${n}</b> irmão(s) no grupo</div>
+    </div>`;
+  }).join('') : '<div class="vazio">Nenhum grupo. Cadastre os irmãos na aba Irmãos e depois toque em “+ Novo grupo”.</div>';
+}
+function criarGrupo(nome){ const g = {id:novoId('g'), nome, local:'', anciao:'', ajudante:'', membros:[], meses:{}}; db.sec.grupos.push(g); return g; }
+$('#btnNovoGrupo').onclick = ()=>abrirGrupoSec(null);
+$('#listaGrupos').addEventListener('click', ev=>{
+  const c = ev.target.closest('[data-gid]'); if(!c) return;
+  abrirGrupoSec(grupoPorId(c.dataset.gid));
+});
+function abrirGrupoSec(g){
+  const disp = irmaosSec().filter(i=>{ const gg=grupoDoIrmao(i.id); return !gg || gg===g; });
+  const marcado = id=> g && (g.membros||[]).includes(id);
+  disp.sort((a,b)=> (marcado(b.id)?1:0)-(marcado(a.id)?1:0) || ordenarNome(a,b));
+  abrirDlg(`<div class="cab"><b>${g?'Gerenciar '+esc(g.nome):'Novo grupo'}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Nome do grupo<input type="text" id="gNome" value="${esc(g?g.nome:'')}" placeholder="Ex.: Grupo 5 ou Grupo da casa do irmão João"></label>
+      <label>Reúne-se na casa de<input type="text" id="gLocal" value="${esc(g?g.local||'':'')}" placeholder="Ex.: Casa do irmão João"></label>
+      <label>Ancião responsável<input type="text" id="gAnciao" list="sugResp" value="${esc(g?g.anciao||'':'')}" placeholder="Escolha ou digite"></label>
+      <label>Servo ajudante<input type="text" id="gAjudante" list="sugResp" value="${esc(g?g.ajudante||'':'')}" placeholder="Escolha ou digite"></label>
+      <datalist id="sugResp">${sugestoesResp().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    </div>
+    <p class="mini" style="margin-top:14px"><b>Irmãos do grupo: <span id="gQtd">0</span> selecionado(s)</b><br>Só aparecem os que ainda não estão em outro grupo.</p>
+    <input type="text" id="gBusca" placeholder="🔍 Buscar nome..." style="width:100%;margin-bottom:6px">
+    <div class="checks" id="gChecks">${disp.map(i=>`<label class="ck" data-n="${esc(norm(i.nome))}"><input type="checkbox" value="${i.id}" ${marcado(i.id)?'checked':''}> ${esc(i.nome)}${i.privilegio==='anc'?' <i>(ancião)</i>':i.privilegio==='sm'?' <i>(servo)</i>':''}</label>`).join('')
+      || '<div class="vazio">Nenhum irmão disponível. Cadastre na aba Irmãos.</div>'}</div>
+    <div class="botoes">
+      ${g?'<button class="btn perigo" id="gExcluir">Excluir grupo</button>':''}
+      ${g?'<button class="btn verde" id="gEnviar">📤 Enviar lista ao dirigente</button>':''}
+      <button class="btn" id="gSalvar">Salvar grupo</button>
+    </div>`);
+  const conta = ()=>{ $('#gQtd').textContent = document.querySelectorAll('#gChecks input:checked').length; };
+  $('#dlgCaixa').onchange = conta; conta();
+  $('#gBusca').oninput = ()=>{ const q = norm($('#gBusca').value); document.querySelectorAll('#gChecks .ck').forEach(l=>l.hidden = q && !l.dataset.n.includes(q)); };
+  $('#gSalvar').onclick = ()=>{
+    const nome = $('#gNome').value.trim();
+    if(!nome){ alert('Informe o nome do grupo.'); $('#gNome').focus(); return; }
+    if(db.sec.grupos.some(x=>x!==g && norm(x.nome)===norm(nome))){ alert('Já existe um grupo com esse nome.'); return; }
+    const alvo = g || criarGrupo(nome);
+    alvo.nome = nome; alvo.local = $('#gLocal').value.trim();
+    alvo.anciao = $('#gAnciao').value.trim(); alvo.ajudante = $('#gAjudante').value.trim();
+    alvo.membros = [...document.querySelectorAll('#gChecks input:checked')].map(i=>i.value);
+    salvar(); fecharDlg(); render();
+  };
+  if(g) $('#gEnviar').onclick = ()=>{ $('#gSalvar').click(); if($('#dlg').classList.contains('aberto')) return; enviarListaGrupo(g); };
+  if(g) $('#gExcluir').onclick = ()=>{
+    if(!confirm('Excluir '+g.nome+'?\n\nOs irmãos ficam “sem grupo” e os relatórios desse grupo (todos os meses) serão apagados deste app.')) return;
+    db.sec.grupos = db.sec.grupos.filter(x=>x!==g); salvar(); fecharDlg(); render();
+  };
+}
+
+// Irmãos da congregação (modo secretário)
+let filtroIrm = 'todos';
+function renderIrmaos(){
+  const todos = irmaosSec();
+  const q = norm($('#iBusca').value);
+  document.querySelectorAll('[data-firm]').forEach(c=>c.classList.toggle('ativo', c.dataset.firm===filtroIrm));
+  const lista = todos.filter(i=>(!q || norm(i.nome).includes(q)) && (filtroIrm==='todos' || !grupoDoIrmao(i.id)));
+  $('#iTotal').textContent = todos.length+' irmão(s) na congregação · '+todos.filter(i=>!grupoDoIrmao(i.id)).length+' sem grupo';
+  $('#listaIrmaos').innerHTML = lista.length ? lista.map(i=>{ const g = grupoDoIrmao(i.id);
+    return `<div class="pub" data-iid="${i.id}">
+      <input type="text" class="inome" value="${esc(i.nome)}" aria-label="Nome">
+      <button class="btn perigo peq iremover">Remover</button>
+      <div class="campos">
+        <label>Privilégio <select class="ipriv">${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${(i.privilegio||'pub')===v?'selected':''}>${t}</option>`).join('')}</select></label>
+        <span class="tag ${g?'':'falta'}">${g?esc(g.nome):'Sem grupo'}</span>
+      </div></div>`; }).join('')
+    : `<div class="vazio">${todos.length?'Nenhum irmão encontrado.':'Nenhum irmão cadastrado. Adicione acima.'}</div>`;
+}
+function addIrmaos(nomes){
+  let n=0; const existentes = new Set(irmaosSec().map(i=>norm(i.nome)));
+  nomes.map(x=>x.replace(/^\s*\d+\s*[-.)]?\s*/,'').trim()).filter(Boolean).forEach(nome=>{
+    if(existentes.has(norm(nome))) return;
+    existentes.add(norm(nome)); db.sec.irmaos.push({id:novoId('i'), nome, privilegio:'pub', ativo:true}); n++;
+  });
+  salvar(); return n;
+}
+$('#btnAddIrmao').onclick = ()=>{
+  const nome = $('#novoIrmao').value.trim(); if(!nome){ $('#novoIrmao').focus(); return; }
+  if(!addIrmaos([nome])) alert(nome+' já está cadastrado.');
+  $('#novoIrmao').value=''; renderIrmaos(); $('#novoIrmao').focus();
+};
+$('#novoIrmao').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#btnAddIrmao').click(); });
+$('#btnAddVarios').onclick = ()=>{
+  abrirDlg(`<div class="cab"><b>Adicionar vários irmãos</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Cole ou digite um nome por linha. Números no começo (ex.: “1 - João Silva”) são ignorados e nomes repetidos não entram de novo.</p>
+    <textarea id="vNomes" rows="12" style="width:100%;font:inherit;border:1px solid var(--borda);border-radius:8px;padding:10px"></textarea>
+    <button class="btn full" id="vSalvar" style="margin-top:10px">Adicionar</button>`);
+  $('#vSalvar').onclick = ()=>{ const n = addIrmaos($('#vNomes').value.split(/\r?\n/)); fecharDlg(); renderIrmaos(); alert(n+' irmão(s) adicionado(s).'); };
+};
+$('#iBusca').oninput = renderIrmaos;
+document.querySelectorAll('[data-firm]').forEach(c=>c.addEventListener('click',()=>{ filtroIrm=c.dataset.firm; renderIrmaos(); }));
+$('#listaIrmaos').addEventListener('change', ev=>{
+  const row = ev.target.closest('[data-iid]'); if(!row) return;
+  const i = irmaoSec(row.dataset.iid);
+  if(ev.target.classList.contains('inome')){ const v=ev.target.value.trim(); if(v){ i.nome=v; salvar(); } else ev.target.value=i.nome; }
+  if(ev.target.classList.contains('ipriv')){ i.privilegio = ev.target.value; salvar(); }
+});
+$('#listaIrmaos').addEventListener('click', ev=>{
+  if(!ev.target.classList.contains('iremover')) return;
+  const i = irmaoSec(ev.target.closest('[data-iid]').dataset.iid);
+  if(!confirm('Remover '+i.nome+' da congregação?\n\nEle também sai do grupo.')) return;
+  db.sec.irmaos = db.sec.irmaos.filter(x=>x!==i);
+  db.sec.grupos.forEach(g=>{ g.membros = (g.membros||[]).filter(id=>id!==i.id); });
+  salvar(); renderIrmaos();
+});
+
+// =====================================================================
+//  CONFIG
+// =====================================================================
+function renderConfig(){
+  const sec = db.modo==='sec';
+  const mAt = MODULOS[db.modo]||MODULOS.grupo; $('#cfgModuloAtual').innerHTML = 'Módulo em uso: '+mAt.icone+' <b>'+mAt.nome+'</b>';
+  $('#cfgUsuario').value = db.usuario||'';
+  $('#cfgPubBox').hidden = db.modo!=='pub'; $('#cfgCongPub').value = db.congregacao||''; $('#cfgRespPub').value = db.balcao.responsavel||'';
+  $('#cfgGrupoBox').hidden = db.modo!=='grupo'; $('#cfgSecBox').hidden = !sec; $('#cfgCompartBox').hidden = db.modo!=='grupo';
+  $('#nomeGrupo').value = db.grupo||''; $('#cfgCongregacao').value = db.congregacao||'';
+  $('#cfgAnciao').value = db.anciao||''; $('#cfgAjudante').value = db.ajudante||'';
+  $('#cfgPastMeses').value = limitePast();
+  $('#listaNomes').innerHTML = db.publicadores.filter(p=>p.ativo).map(p=>`<option value="${esc(p.nome)}">`).join('');
+  $('#cfgCongSec').value = db.congregacao||''; $('#cfgSecretario').value = db.secretario||'';
+}
+$('#btnCfgModulo').onclick = ()=>{ aba = 'inicio'; render(); window.scrollTo(0,0); };
+$('#cfgUsuario').addEventListener('change', ()=>{ db.usuario = $('#cfgUsuario').value.trim(); salvar(); });
+$('#btnSalvarPub').onclick = ()=>{
+  db.congregacao = $('#cfgCongPub').value.trim(); db.balcao.responsavel = $('#cfgRespPub').value.trim();
+  salvar(); render(); alert('Configurações salvas.');
+};
+$('#btnSalvarGrupo').onclick = ()=>{
+  const n = $('#nomeGrupo').value.trim();
+  if(!n){ alert('Informe o nome do grupo.'); $('#nomeGrupo').focus(); return; }
+  db.grupo = n;
+  db.congregacao = $('#cfgCongregacao').value.trim();
+  db.anciao = $('#cfgAnciao').value.trim();
+  db.ajudante = $('#cfgAjudante').value.trim();
+  db.pastoreioMeses = Math.min(36, Math.max(1, Number($('#cfgPastMeses').value)||6));
+  salvar(); render(); alert('Configurações salvas.');
+};
+$('#btnSalvarSec').onclick = ()=>{
+  db.congregacao = $('#cfgCongSec').value.trim();
+  db.secretario = $('#cfgSecretario').value.trim();
+  salvar(); render(); alert('Configurações salvas.');
+};
+// =====================================================================
+//  TROCA DE ARQUIVOS ENTRE APPS
+//  Tipos: 'relatorio-grupo' (dirigente → secretário), 'grupo-lista' (secretário → dirigente),
+//         'grupo-completo' (dirigente → outro dirigente), backup (tudo)
+//  Cada irmão do secretário tem um código (id). Ele vai na lista para o dirigente (secId)
+//  e volta no relatório, assim o secretário reconhece o irmão mesmo com o nome escrito diferente.
+// =====================================================================
+let dlgBloqueado = false;   // impede fechar a janela de revisão clicando fora
+function lev(a,b){ const m=a.length,n=b.length; if(!m||!n) return m||n; let p=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function parecidos(nome, cands){
+  const n = norm(nome), p = n.split(' ')[0];
+  return cands.map(c=>{ const m = norm(c.nome); let s = 0;
+      if(m===n) s=10; else if(m.includes(n)||n.includes(m)) s=6; else if(lev(m,n)<=2) s=5; else if(m.split(' ')[0]===p) s=3;
+      return {c,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.c);
+}
+function nomesLista(arr){ return arr.length ? arr.map(esc).join(', ') : '—'; }
+
+// ---------- Importador universal ----------
+async function importarArquivos(arqs){
+  const msgs = [];
+  for(const f of arqs){
+    let d;
+    try{ d = JSON.parse(await lerArquivo(f)); }catch(e){ msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue; }
+    try{
+      if(d && d.tipo==='relatorio-grupo'){
+        if(!db.modo){ db.modo='sec'; aba='cong'; primeiraVez=false; }
+        if(db.modo!=='sec'){
+          if(!confirm('“'+f.name+'” é um relatório para o SECRETÁRIO.\nMudar para o modo secretário e importar?')) continue;
+          db.modo='sec'; aba='cong'; primeiraVez=false; salvar(); render();
+        }
+        msgs.push(await importarRelatorioSec(d));
+      } else if(d && d.tipo==='grupo-lista'){
+        if(!db.modo){ db.modo='grupo'; aba='pubs'; primeiraVez=false; }
+        if(db.modo!=='grupo'){
+          if(!confirm('“'+f.name+'” é a lista de irmãos para o DIRIGENTE do grupo.\nMudar para o modo dirigente e importar?')) continue;
+          db.modo='grupo'; aba='pubs'; primeiraVez=false; salvar(); render();
+        }
+        msgs.push(await importarListaGrupo(d));
+      } else if(d && d.tipo==='grupo-completo'){
+        msgs.push(importarGrupoCompleto(d));
+      } else if(d && Array.isArray(d.publicadores) && typeof d.meses==='object'){
+        msgs.push(await importarBackup(d, f.name));
+      } else msgs.push('✗ '+f.name+': não é um arquivo deste app');
+    }catch(e){ msgs.push('✗ '+f.name+': '+(e.message||'erro')); }
+  }
+  dlgBloqueado = false; fecharDlg(); salvar(); render();
+  const txt = msgs.filter(Boolean).join('\n\n');
+  if(txt) alert(txt);
+}
+$('#arqUniversal').onchange = async ev=>{ const a = Array.from(ev.target.files||[]); ev.target.value=''; if(a.length) await importarArquivos(a); };
+document.querySelectorAll('[data-importar]').forEach(b=>b.addEventListener('click', ()=>$('#arqUniversal').click()));
+
+// ---------- SECRETÁRIO: importa relatório do dirigente ----------
+async function importarRelatorioSec(d){
+  if(!d.mes || !Array.isArray(d.pubs)) throw new Error('arquivo de relatório incompleto');
+  const nomeG = (d.grupo||'').trim() || 'Grupo sem nome';
+  if(!confereCongregacao(d.congregacao, 'O relatório do “'+nomeG+'” ('+nomeMes(d.mes)+')')) return '– '+nomeG+': não importado (congregação diferente)';
+  let g = db.sec.grupos.find(x=>norm(x.nome)===norm(nomeG));
+  if(!g){
+    if(!confirm('O grupo “'+nomeG+'” ainda não está cadastrado.\nCadastrar agora e importar?')) return '– '+nomeG+': não importado';
+    g = criarGrupo(nomeG);
+  }
+  if(g.meses[d.mes] && !confirm(g.nome+' já tem relatório de '+nomeMes(d.mes)+'.\nSubstituir pelo arquivo novo?')) return '– '+g.nome+' ('+nomeMes(d.mes)+'): mantido o anterior';
+  db.sec.apelidos = db.sec.apelidos || {};
+  // 1) reconhecer cada irmão
+  const res = d.pubs.map(p=>{
+    let i = p.secId && irmaoSec(p.secId);
+    if(!i && db.sec.apelidos[norm(p.nome)]) i = irmaoSec(db.sec.apelidos[norm(p.nome)]);
+    if(!i) i = irmaosSec().find(x=>norm(x.nome)===norm(p.nome));
+    return {p, i: i || null};
+  });
+  const pend = res.filter(r=>!r.i);
+  // 2) revisão (pergunta os não reconhecidos e mostra o que vai mudar)
+  const ok = await revisarSec(g, d, res, pend);
+  if(!ok) return '– '+g.nome+' ('+nomeMes(d.mes)+'): importação cancelada';
+  // 3) aplicar: grupo passa a ter esses irmãos
+  const movidos = [], novos = [];
+  res.forEach(r=>{
+    if(!r.i) return;
+    const outro = grupoDoIrmao(r.i.id);
+    if(outro && outro!==g){ outro.membros = outro.membros.filter(id=>id!==r.i.id); movidos.push(r.i.nome+' (saiu do '+outro.nome+')'); }
+    if(!g.membros.includes(r.i.id)){ g.membros.push(r.i.id); if(!outro) novos.push(r.i.nome); }
+    r.p.irmaoId = r.i.id;
+  });
+  g.meses[d.mes] = {fonte:'importado', importadoEm:hojeISO(), geradoEm:d.geradoEm||'', anciao:d.anciao||'', ajudante:d.ajudante||'', pubs:d.pubs};
+  if(!g.anciao && d.anciao) g.anciao = d.anciao;
+  if(!g.ajudante && d.ajudante) g.ajudante = d.ajudante;
+  if(!db.congregacao && d.congregacao) db.congregacao = d.congregacao;
+  cur = d.mes; salvar();
+  let m = '✓ '+g.nome+' — '+nomeMes(d.mes)+' ('+d.pubs.length+' irmãos)';
+  if(novos.length) m += '\n   Incluídos no grupo: '+novos.join(', ');
+  if(movidos.length) m += '\n   Mudaram de grupo: '+movidos.join(', ');
+  return m;
+}
+function revisarSec(g, d, res, pend){
+  const reconhecidos = res.filter(r=>r.i);
+  const vaoEntrar = reconhecidos.filter(r=>!g.membros.includes(r.i.id));
+  const ausentes = membrosAtivos(g).filter(i=>!reconhecidos.some(r=>r.i.id===i.id));
+  if(!pend.length && !vaoEntrar.length) return Promise.resolve(true);   // tudo bate: importa direto
+  const todos = irmaosSec();
+  const opcoes = p=>{
+    const sug = parecidos(p.nome, todos);
+    const resto = todos.filter(i=>!sug.includes(i));
+    const op = i=>{ const gg = grupoDoIrmao(i.id); return `<option value="${i.id}">É: ${esc(i.nome)}${gg?' ('+esc(gg.nome)+')':' (sem grupo)'}</option>`; };
+    return `<option value="__novo" ${sug.length?'':'selected'}>➕ Cadastrar como irmão novo</option>
+      ${sug.map((i,k)=>op(i).replace('<option', k===0?'<option selected':'<option')).join('')}
+      ${resto.length?'<option disabled>──────────</option>'+resto.map(op).join(''):''}
+      <option value="__ign">Ignorar (não incluir no grupo)</option>`;
+  };
+  return new Promise(resolve=>{
+    dlgBloqueado = true;
+    abrirDlg(`<div class="cab"><b>Importar ${esc(g.nome)} — ${nomeMes(d.mes)}</b></div>
+      ${pend.length?`<div class="aviso">${pend.length} nome(s) do arquivo não foram reconhecidos. Diga quem é cada um — o app guarda a resposta para as próximas importações.</div>
+        ${pend.map((r,k)=>`<div class="linha" style="border-bottom:1px dashed var(--borda);padding-bottom:8px"><b>${esc(r.p.nome)}</b>
+          <select data-pend="${k}" style="min-width:220px;max-width:100%">${opcoes(r.p)}</select></div>`).join('')}`:''}
+      <div class="mini" style="margin-top:12px">
+        Reconhecidos: <b>${reconhecidos.length}</b> de ${res.length}<br>
+        ${vaoEntrar.length?`Vão entrar no ${esc(g.nome)}: <b>${nomesLista(vaoEntrar.map(r=>r.i.nome+(grupoDoIrmao(r.i.id)?' (sai do '+grupoDoIrmao(r.i.id).nome+')':'')))}</b><br>`:''}
+        ${ausentes.length?`Estão no ${esc(g.nome)} mas não vieram no arquivo: ${nomesLista(ausentes.map(i=>i.nome))} <i>(continuam no grupo)</i>`:''}
+      </div>
+      <div class="botoes"><button class="btn sec" id="rCancelar">Cancelar</button><button class="btn" id="rOk">Confirmar importação</button></div>`);
+    $('#rCancelar').onclick = ()=>{ dlgBloqueado=false; fecharDlg(); resolve(false); };
+    $('#rOk').onclick = ()=>{
+      document.querySelectorAll('[data-pend]').forEach(sel=>{
+        const r = pend[+sel.dataset.pend], v = sel.value;
+        if(v==='__ign') return;
+        if(v==='__novo'){
+          const novo = {id:novoId('i'), nome:r.p.nome.trim(), privilegio:r.p.priv||'pub', ativo:true};
+          db.sec.irmaos.push(novo); r.i = novo;
+        } else r.i = irmaoSec(v);
+        db.sec.apelidos[norm(r.p.nome)] = r.i.id;   // lembra para a próxima vez
+      });
+      dlgBloqueado=false; fecharDlg(); resolve(true);
+    };
+  });
+}
+
+// ---------- SECRETÁRIO → DIRIGENTE: lista do grupo ----------
+function pacoteListaGrupo(g){
+  return {tipo:'grupo-lista', versao:1, geradoEm:hojeISO(), congregacao:db.congregacao||'',
+    grupo:g.nome, local:g.local||'', anciao:g.anciao||'', ajudante:g.ajudante||'',
+    irmaos: membrosAtivos(g).sort(ordenarNome).map(i=>({secId:i.id, nome:i.nome, privilegio:i.privilegio||'pub'}))};
+}
+function enviarListaGrupo(g){
+  if(!membrosAtivos(g).length){ alert('Este grupo ainda não tem irmãos.'); return; }
+  const blob = new Blob([JSON.stringify(pacoteListaGrupo(g))], {type:'application/json'});
+  const nome = nomeSeguro(g.nome)+'-lista-de-irmaos.json';
+  if(PODE_SHARE) compartilhar(blob, nome); else baixar(blob, nome);
+}
+
+// ---------- DIRIGENTE: importa lista do secretário ----------
+async function importarListaGrupo(d){
+  if(!Array.isArray(d.irmaos)) throw new Error('lista incompleta');
+  if(!confereCongregacao(d.congregacao, 'A lista do “'+(d.grupo||'grupo')+'”')) return '– Lista não importada (congregação diferente)';
+  const meus = db.publicadores.filter(p=>p.ativo);
+  const res = d.irmaos.map(x=>{
+    let p = meus.find(m=>m.secId && m.secId===x.secId) || meus.find(m=>!m.secId && norm(m.nome)===norm(x.nome));
+    return {x, p: p||null};
+  });
+  const pend = res.filter(r=>!r.p);
+  const semVinculo = ()=>meus.filter(m=>!m.secId && !res.some(r=>r.p===m));
+  const ausentes = meus.filter(m=>!res.some(r=>r.p===m));
+  const ok = await new Promise(resolve=>{
+    const opcoes = x=>{ const cands = semVinculo(); const sug = parecidos(x.nome, cands);
+      return `<option value="__novo" ${sug.length?'':'selected'}>➕ Adicionar como irmão novo</option>
+        ${sug.map((p,k)=>`<option value="${p.id}" ${k===0?'selected':''}>É: ${esc(p.nome)}</option>`).join('')}
+        ${cands.filter(p=>!sug.includes(p)).map(p=>`<option value="${p.id}">É: ${esc(p.nome)}</option>`).join('')}`; };
+    dlgBloqueado = true;
+    abrirDlg(`<div class="cab"><b>Lista do ${esc(d.grupo||'grupo')} — enviada pelo secretário</b></div>
+      <p class="mini">${d.irmaos.length} irmão(s)${d.local?' · Reúne-se em: '+esc(d.local):''}${d.anciao?' · Ancião: '+esc(d.anciao):''}${d.ajudante?' · Ajudante: '+esc(d.ajudante):''}</p>
+      ${meus.length && pend.length?`<div class="aviso">Estes nomes da lista não foram encontrados no seu app. Se for alguém que você já tem com nome diferente, escolha quem é:</div>
+        ${pend.map((r,k)=>`<div class="linha" style="border-bottom:1px dashed var(--borda);padding-bottom:8px"><b>${esc(r.x.nome)}</b>
+          <select data-pl="${k}" style="min-width:200px;max-width:100%">${opcoes(r.x)}</select></div>`).join('')}`:''}
+      ${!meus.length?`<p class="mini">Os ${d.irmaos.length} irmãos serão cadastrados no seu app.</p>`:''}
+      ${ausentes.length && meus.length?`<p class="mini">No seu app mas não na lista: ${nomesLista(ausentes.map(p=>p.nome))} <i>(continuam; remova na aba Irmãos se saíram do grupo)</i></p>`:''}
+      <label class="ck" style="margin-top:10px"><input type="checkbox" id="lCfg" checked> Usar o nome do grupo, congregação, ancião e ajudante da lista</label>
+      <div class="botoes"><button class="btn sec" id="lCancelar">Cancelar</button><button class="btn" id="lOk">Importar lista</button></div>`);
+    $('#lCancelar').onclick = ()=>{ dlgBloqueado=false; fecharDlg(); resolve(false); };
+    $('#lOk').onclick = ()=>{
+      document.querySelectorAll('[data-pl]').forEach(sel=>{ const r = pend[+sel.dataset.pl]; if(sel.value!=='__novo') r.p = pubPorId(sel.value); });
+      if($('#lCfg').checked){
+        if(d.grupo) db.grupo = d.grupo; if(d.congregacao) db.congregacao = d.congregacao;
+        db.anciao = d.anciao||db.anciao; db.ajudante = d.ajudante||db.ajudante;
+      }
+      dlgBloqueado=false; fecharDlg(); resolve(true);
+    };
+  });
+  if(!ok) return '– Lista não importada';
+  let novos = 0;
+  res.forEach(r=>{
+    if(r.p){ r.p.secId = r.x.secId; if(!r.p.privilegio || r.p.privilegio==='pub') r.p.privilegio = r.x.privilegio||'pub'; return; }
+    db.seq = (db.seq||db.publicadores.length)+1;
+    const p = {id:'p'+db.seq+'_'+Date.now().toString(36)+novos, nome:r.x.nome, secId:r.x.secId, regular:false, privilegio:r.x.privilegio||'pub', ativo:true};
+    db.publicadores.push(p); novos++;
+    mesesAfetados().forEach(k=>{ if(!db.meses[k].ids.includes(p.id)) db.meses[k].ids.push(p.id); });
+  });
+  salvar(); aba='pubs';
+  return '✓ Lista do '+(d.grupo||'grupo')+' importada: '+novos+' novo(s), '+(res.length-novos)+' já existiam (agora ligados ao secretário)';
+}
+
+// ---------- DIRIGENTE → DIRIGENTE: grupo completo ----------
+const CAMPOS_GRUPO = ['grupo','congregacao','anciao','ajudante','seq','publicadores','meses','pastoreio','pastoreioMeses','familias'];
+function pacoteGrupoCompleto(){
+  const dados = {}; CAMPOS_GRUPO.forEach(k=>dados[k]=db[k]);
+  return {tipo:'grupo-completo', versao:1, geradoEm:hojeISO(), grupo:db.grupo||'', dados};
+}
+$('#btnGrupoCompleto').onclick = ()=>{
+  if(!db.publicadores.length){ alert('Ainda não há irmãos cadastrados para compartilhar.'); return; }
+  const blob = new Blob([JSON.stringify(pacoteGrupoCompleto())], {type:'application/json'});
+  const nome = nomeSeguro((db.grupo||'grupo')+' completo '+hojeISO())+'.json';
+  if(PODE_SHARE) compartilhar(blob, nome); else baixar(blob, nome);
+};
+// ---------- Juntar dados (nunca apaga; só acrescenta o que falta) ----------
+function temDados(e){ return !!(e && (e.part!=='pendente' || e.horas || e.estudos || e.obs)); }
+function mesclarGrupo(d){
+  const st = {novos:0, meses:0, lancamentos:0, conflitos:0, visitas:0, familias:0};
+  const mapa = {};
+  (d.publicadores||[]).forEach(p=>{
+    let l = (p.secId && db.publicadores.find(x=>x.secId===p.secId)) || db.publicadores.find(x=>norm(x.nome)===norm(p.nome));
+    if(!l){ l = Object.assign({}, p, {id:novoId('p')}); db.publicadores.push(l); if(p.ativo!==false) st.novos++; }
+    else {
+      if(!l.secId && p.secId) l.secId = p.secId;
+      if((!l.privilegio || l.privilegio==='pub') && p.privilegio) l.privilegio = p.privilegio;
+      if(!l.regular && p.regular) l.regular = true;
+    }
+    mapa[p.id] = l.id;
+  });
+  Object.entries(d.meses||{}).forEach(([k,M])=>{
+    if(!db.meses[k]){ db.meses[k] = {ids: idsDoMes(k), dados:{}}; st.meses++; }
+    const L = db.meses[k];
+    (M.ids||[]).forEach(id=>{ const lid = mapa[id]; if(lid && !L.ids.includes(lid)) L.ids.push(lid); });
+    Object.entries(M.dados||{}).forEach(([id,e])=>{
+      const lid = mapa[id]; if(!lid || !temDados(e)) return;
+      const le = L.dados[lid];
+      if(!temDados(le)){ L.dados[lid] = Object.assign({}, e); st.lancamentos++; }
+      else if(JSON.stringify([le.tipo,le.part,le.horas,le.estudos]) !== JSON.stringify([e.tipo,e.part,e.horas,e.estudos])) st.conflitos++;
+    });
+  });
+  const novasVisitas = new Set();
+  Object.entries(d.pastoreio||{}).forEach(([id,vs])=>{
+    const lid = mapa[id]; if(!lid) return;
+    const arr = db.pastoreio[lid] = db.pastoreio[lid] || [];
+    (vs||[]).forEach(v=>{
+      const igual = arr.some(x=>x.id===v.id || (x.data===v.data && norm(x.irmaos.join('|'))===norm(v.irmaos.join('|'))));
+      if(!igual){ arr.push(Object.assign({}, v)); novasVisitas.add(v.id); }
+    });
+  });
+  st.visitas = novasVisitas.size;
+  (d.familias||[]).forEach(f=>{
+    const membros = [...new Set((f.membros||[]).map(id=>mapa[id]).filter(Boolean))];
+    if(membros.length<2 || membros.some(id=>familiaDe(id))) return;
+    db.familias.push({id:novoId('f'), nome:f.nome, membros}); st.familias++;
+  });
+  ['grupo','congregacao','anciao','ajudante'].forEach(k=>{ if(!db[k] && d[k]) db[k] = d[k]; });
+  return st;
+}
+function mesclarSec(sec){
+  const st = {irmaos:0, grupos:0, relatorios:0};
+  if(!sec) return st;
+  const mapa = {};
+  (sec.irmaos||[]).forEach(i=>{
+    let l = db.sec.irmaos.find(x=>x.id===i.id) || db.sec.irmaos.find(x=>norm(x.nome)===norm(i.nome));
+    if(!l){ l = Object.assign({}, i); db.sec.irmaos.push(l); st.irmaos++; }
+    mapa[i.id] = l.id;
+  });
+  (sec.grupos||[]).forEach(g=>{
+    let l = db.sec.grupos.find(x=>norm(x.nome)===norm(g.nome));
+    if(!l){ l = criarGrupo(g.nome); st.grupos++; }
+    ['local','anciao','ajudante'].forEach(k=>{ if(!l[k] && g[k]) l[k] = g[k]; });
+    (g.membros||[]).forEach(id=>{ const lid = mapa[id]; if(lid && !grupoDoIrmao(lid)) l.membros.push(lid); });
+    Object.entries(g.meses||{}).forEach(([k,rel])=>{
+      if(l.meses[k]) return;
+      const copia = JSON.parse(JSON.stringify(rel));
+      (copia.pubs||[]).forEach(p=>{ if(p.irmaoId && mapa[p.irmaoId]) p.irmaoId = mapa[p.irmaoId]; });
+      l.meses[k] = copia; st.relatorios++;
+    });
+  });
+  Object.entries(sec.apelidos||{}).forEach(([k,id])=>{ if(!db.sec.apelidos[k] && mapa[id]) db.sec.apelidos[k] = mapa[id]; });
+  return st;
+}
+function textoGrupo(st){
+  const p = [];
+  if(st.novos) p.push(st.novos+' irmão(s) novo(s)');
+  if(st.meses) p.push(st.meses+' mês(es) novo(s)');
+  if(st.lancamentos) p.push(st.lancamentos+' lançamento(s) preenchido(s)');
+  if(st.visitas) p.push(st.visitas+' pastoreio(s)');
+  if(st.familias) p.push(st.familias+' família(s)');
+  let t = p.length ? 'Acrescentado: '+p.join(', ') : 'Nada novo: este aparelho já tinha tudo.';
+  if(st.conflitos) t += '\n   '+st.conflitos+' lançamento(s) estavam diferentes e foram mantidos como estavam neste aparelho.';
+  return t;
+}
+function confereCongregacao(arqCong, oQue){
+  const loc = db.congregacao;
+  if(!arqCong || !loc || norm(arqCong)===norm(loc)) return true;
+  return confirm('⚠️ ATENÇÃO — CONGREGAÇÃO DIFERENTE\n\n'+oQue+' é da congregação “'+arqCong+'”.\nEste aplicativo está configurado para a congregação “'+loc+'”.\n\n'
+    +'Os irmãos desse arquivo estão registrados em “'+arqCong+'”. Deseja realmente importar para “'+loc+'”?');
+}
+function escolherModoBackup(nome){
+  return new Promise(resolve=>{
+    dlgBloqueado = true;
+    abrirDlg(`<div class="cab"><b>Importar backup</b></div>
+      <p class="mini">“${esc(nome)}”</p>
+      <div class="escolha">
+        <button class="btn" data-bk="juntar">➕ Juntar com os dados deste aparelho<small>Recomendado. Só acrescenta o que falta, não apaga nada.</small></button>
+        <button class="btn perigo" data-bk="substituir">♻️ Substituir tudo (restaurar)<small>Apaga os dados deste aparelho e deixa igual ao backup.</small></button>
+        <button class="btn sec" data-bk="cancelar">Cancelar</button>
+      </div>`);
+    $('#dlgCaixa').onclick = e=>{ const b = e.target.closest('[data-bk]'); if(!b) return; dlgBloqueado=false; fecharDlg(); resolve(b.dataset.bk); };
+  });
+}
+async function importarBackup(d, nome){
+  if(!confereCongregacao(d.congregacao, 'Este backup')) return '– Backup não importado';
+  const modo = await escolherModoBackup(nome);
+  if(modo==='cancelar') return '– Backup não importado';
+  if(modo==='substituir'){
+    if(!confirm('Tem certeza? TODOS os dados deste aparelho serão apagados e trocados pelo backup.')) return '– Backup não importado';
+    db = migrar(d); primeiraVez = false; cur = chaveHoje; aba = 'inicio'; salvar();
+    return '✓ Backup restaurado (dados substituídos)';
+  }
+  const dd = migrar(JSON.parse(JSON.stringify(d)));
+  const sg = mesclarGrupo(dd), ss = mesclarSec(dd.sec), sa = mesclarAssist(dd.sec && dd.sec.assist), sb = mesclarBalcao(dd.balcao);
+  if(!db.usuario && dd.usuario) db.usuario = dd.usuario;
+  if(!db.modo) db.modo = dd.modo || 'grupo';
+  if(!db.secretario && dd.secretario) db.secretario = dd.secretario;
+  primeiraVez = false; aba = 'inicio'; salvar();
+  let t = '✓ Backup juntado com este aparelho\n   Grupo — '+textoGrupo(sg);
+  if(ss.irmaos||ss.grupos||ss.relatorios) t += '\n   Secretário — '+ss.irmaos+' irmão(s), '+ss.grupos+' grupo(s), '+ss.relatorios+' relatório(s) acrescentado(s)';
+  if(sa) t += '\n   Assistência — '+sa+' reunião(ões) acrescentada(s)';
+  if(sb.itens||sb.movs||sb.pedidos) t += '\n   Publicações — '+sb.itens+' publicação(ões), '+sb.movs+' movimento(s), '+sb.pedidos+' pedido(s) acrescentado(s)';
+  return t;
+}
+function importarGrupoCompleto(d){
+  if(!d.dados || !Array.isArray(d.dados.publicadores)) throw new Error('arquivo de grupo incompleto');
+  if(!confereCongregacao(d.dados.congregacao, 'O grupo “'+(d.grupo||'')+'”')) return '– Grupo completo não importado';
+  const nMeses = Object.keys(d.dados.meses||{}).length;
+  if(!confirm('Importar o grupo “'+(d.grupo||'')+'” ('+d.dados.publicadores.filter(p=>p.ativo!==false).length+' irmãos, '+nMeses+' mês(es) de histórico, pastoreio e famílias)?\n\nNada deste aparelho será apagado: só será acrescentado o que falta.')) return '– Grupo completo não importado';
+  const st = mesclarGrupo(d.dados);
+  if(!db.modo){ db.modo = 'grupo'; }
+  primeiraVez = false; if(db.modo==='grupo'){ aba = 'mes'; cur = chaveHoje; } salvar();
+  return '✓ Grupo “'+(d.grupo||'')+'” importado\n   '+textoGrupo(st)+(db.modo==='sec'?'\n   (Os dados aparecem no modo dirigente.)':'');
+}
+
+$('#btnExportar').onclick = ()=>{
+  const nome = 'backup-servicos-congregacionais-'+hojeISO()+'.json';
+  baixar(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}), nome);
+};
+
+// =====================================================================
+//  MÓDULO PUBLICAÇÕES (balcão)
+//  db.balcao.itens   = [{id, nome, codigo, cat, minimo, ativo}]
+//  db.balcao.movs    = [{id, data, itemId, tipo:'entrada'|'saida'|'ajuste', qtd, obs}]  (ajuste: qtd com sinal)
+//  db.balcao.pedidos = [{id, data, irmao, itemId, nome, qtd, status:'pendente'|'pedido'|'entregue', obs, movId}]
+//  db.balcao.inventarios = [{id, data, itens:[{itemId, nome, sistema, contado}]}];  conf = conferência em andamento
+//  O estoque não é guardado: é sempre a soma das entradas, saídas e ajustes (assim nunca fica "desencontrado").
+// =====================================================================
+function saldos(){ const s = {}; db.balcao.movs.forEach(m=>{ s[m.itemId] = (s[m.itemId]||0) + (m.tipo==='saida' ? -m.qtd : m.qtd); }); return s; }
+function itensAtivos(){ return db.balcao.itens.filter(i=>i.ativo!==false).sort(ordenarNome); }
+function itensBaixos(){ const s = saldos(); return itensAtivos().filter(i=>(Number(i.minimo)||0)>0 && (s[i.id]||0) < Number(i.minimo)); }
+function estoqueTotal(){ const s = saldos(); return itensAtivos().reduce((t,i)=>t+Math.max(0,s[i.id]||0),0); }
+function itemPorId(id){ return db.balcao.itens.find(i=>i.id===id); }
+function itemPorNome(n){ const k = norm(n); return db.balcao.itens.find(i=>norm(i.nome)===k || (i.codigo && norm(i.codigo)===k)); }
+function inteiro(v){ const n = Math.round(Number(v)); return isFinite(n) ? n : 0; }
+function addMov(itemId, tipo, qtd, obs, data){
+  const m = {id:novoId('m'), data:data||hojeISO(), itemId, tipo, qtd, obs:obs||''};
+  db.balcao.movs.push(m); salvar(); return m;
+}
+function opcoesItens(sel){ return itensAtivos().map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.nome)}${i.codigo?' ('+esc(i.codigo)+')':''}</option>`).join(''); }
+function opcoesCat(sel){ return Object.entries(CATS).map(([k,t])=>`<option value="${k}" ${k===sel?'selected':''}>${t}</option>`).join(''); }
+
+// ---------- Estoque ----------
+function renderEstoque(){
+  const s = saldos(), baixos = itensBaixos();
+  $('#bTotal').textContent = estoqueTotal();
+  $('#bBaixo').textContent = baixos.length;
+  $('#bPend').textContent = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
+  const cats = [...new Set(itensAtivos().map(i=>i.cat||'outro'))];
+  $('#bFiltros').innerHTML = [['todos','Todos'],['baixo','Estoque baixo'+(baixos.length?' ('+baixos.length+')':'')]].concat(cats.map(c=>[c,CATS[c]||'Outros']))
+    .map(([k,t])=>`<button class="chip ${filtroEst===k?'ativo':''}" data-fest="${k}">${t}</button>`).join('');
+  const busca = norm($('#bBusca').value);
+  let lista = itensAtivos();
+  if(filtroEst==='baixo') lista = baixos;
+  else if(filtroEst!=='todos') lista = lista.filter(i=>(i.cat||'outro')===filtroEst);
+  if(busca) lista = lista.filter(i=>norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
+  if(!db.balcao.itens.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br>Toque em “+ Nova publicação” ou “Adicionar várias”.</div>'; return; }
+  if(!lista.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nada encontrado.</div>'; return; }
+  $('#listaEstoque').innerHTML = lista.map(i=>{
+    const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
+    return `<div class="item ${baixo?'baixo':q<=0?'zero':''}" data-item="${i.id}">
+      <div class="qtd">${q}</div>
+      <div class="info"><b>${esc(i.nome)}</b><small>${i.codigo?esc(i.codigo)+' · ':''}${CATS[i.cat]||'Outros'}${min?' · mínimo '+min:''}${baixo?' · <span class="vermelho">repor '+(min-q)+'</span>':''}</small></div>
+      <div class="ac"><button data-acao="saida" title="Saída">−</button><button data-acao="entrada" title="Entrada">+</button><button data-acao="editar" title="Editar">✎</button></div>
+    </div>`; }).join('');
+}
+$('#bBusca').addEventListener('input', renderEstoque);
+$('#bFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fest]'); if(!b) return; filtroEst=b.dataset.fest; renderEstoque(); });
+$('#listaEstoque').addEventListener('click', e=>{
+  const b = e.target.closest('[data-acao]'); if(!b) return;
+  const id = b.closest('[data-item]').dataset.item;
+  if(b.dataset.acao==='editar') editarItem(id); else dlgMov(id, b.dataset.acao);
+});
+function editarItem(id){
+  const i = id ? itemPorId(id) : {nome:'', codigo:'', cat:'livro', minimo:''};
+  const temMov = id && db.balcao.movs.some(m=>m.itemId===id);
+  abrirDlg(`<div class="cab"><b>${id?'Editar publicação':'Nova publicação'}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Nome<input type="text" id="iNome" value="${esc(i.nome)}" placeholder="Ex.: Bíblia de letra grande"></label>
+      <label>Código / sigla (opcional)<input type="text" id="iCod" value="${esc(i.codigo||'')}" placeholder="Ex.: lff"></label>
+      <label>Tipo<select id="iCat">${opcoesCat(i.cat||'outro')}</select></label>
+      <label>Estoque mínimo (avisa quando ficar abaixo; 0 = sem aviso)<input type="number" id="iMin" inputmode="numeric" min="0" value="${esc(i.minimo||'')}"></label>
+      ${id?'':'<label>Quantidade que já tem agora<input type="number" id="iIni" inputmode="numeric" min="0" placeholder="0"></label>'}
+      <button class="btn full" id="iOk">Salvar</button>
+      ${id?`<button class="btn perigo full" id="iDel">${temMov?'Desativar (sai da lista, histórico fica)':'Apagar publicação'}</button>`:''}
+    </div>`);
+  $('#dlgCaixa').onclick = e=>{
+    if(e.target.id==='iOk'){
+      const nome = $('#iNome').value.trim(); if(!nome){ alert('Informe o nome.'); return; }
+      const outro = itemPorNome(nome); if(outro && outro.id!==id && outro.ativo!==false){ alert('Já existe “'+outro.nome+'”.'); return; }
+      const dados = {nome, codigo:$('#iCod').value.trim(), cat:$('#iCat').value, minimo:Math.max(0,inteiro($('#iMin').value))};
+      if(id) Object.assign(i, dados);
+      else {
+        const novo = Object.assign({id:novoId('p'), ativo:true}, dados); db.balcao.itens.push(novo);
+        const ini = Math.max(0,inteiro($('#iIni').value)); if(ini) db.balcao.movs.push({id:novoId('m'), data:hojeISO(), itemId:novo.id, tipo:'ajuste', qtd:ini, obs:'Estoque inicial'});
+      }
+      salvar(); fecharDlg(); render();
+    }
+    if(e.target.id==='iDel'){
+      if(temMov){ if(!confirm('Desativar “'+i.nome+'”? Ele some da lista, mas o histórico de entradas e saídas continua.')) return; i.ativo = false; }
+      else { if(!confirm('Apagar “'+i.nome+'”?')) return; db.balcao.itens = db.balcao.itens.filter(x=>x.id!==id); }
+      salvar(); fecharDlg(); render();
+    }
+  };
+}
+$('#btnNovaPub').onclick = ()=>editarItem(null);
+$('#btnVariasPub').onclick = ()=>{
+  abrirDlg(`<div class="cab"><b>Adicionar várias publicações</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Uma por linha. Se quiser, coloque a quantidade atual depois de um ponto e vírgula. Ex.:<br><i>Bíblia de letra grande; 4</i></p>
+    <div class="form">
+      <label>Tipo de todas<select id="vCat">${opcoesCat('livro')}</select></label>
+      <textarea class="lista" id="vTxt" placeholder="Uma publicação por linha"></textarea>
+      <button class="btn full" id="vOk">Adicionar</button>
+    </div>`);
+  $('#dlgCaixa').onclick = e=>{
+    if(e.target.id!=='vOk') return;
+    let n = 0, rep = 0;
+    $('#vTxt').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
+      const [nome, q] = l.split(';').map(x=>x.trim());
+      if(!nome) return;
+      if(itemPorNome(nome)){ rep++; return; }
+      const it = {id:novoId('p'), nome, codigo:'', cat:$('#vCat').value, minimo:0, ativo:true};
+      db.balcao.itens.push(it); n++;
+      const ini = Math.max(0,inteiro(q)); if(ini) db.balcao.movs.push({id:novoId('m'), data:hojeISO(), itemId:it.id, tipo:'ajuste', qtd:ini, obs:'Estoque inicial'});
+    });
+    salvar(); fecharDlg(); render();
+    alert(n+' publicação(ões) adicionada(s).'+(rep?'\n'+rep+' já existia(m) e foi(foram) ignorada(s).':''));
+  };
+};
+function dlgMov(itemId, tipo){
+  if(!itensAtivos().length){ alert('Cadastre uma publicação primeiro (aba Estoque).'); return; }
+  const s = saldos();
+  abrirDlg(`<div class="cab"><b>Entrada ou saída</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <div class="seg modo" id="mvTipo"><button data-t="entrada" class="${tipo!=='saida'?'on':''}">+ Entrada</button><button data-t="saida" class="${tipo==='saida'?'on':''}">− Saída</button></div>
+      <label>Publicação<select id="mvItem">${opcoesItens(itemId)}</select></label>
+      <p class="mini" id="mvSaldo"></p>
+      <label>Quantidade<input type="number" id="mvQtd" inputmode="numeric" min="1" value="1"></label>
+      <label>Data<input type="date" id="mvData" value="${hojeISO()}"></label>
+      <label>Observação (opcional)<input type="text" id="mvObs" placeholder="Ex.: recebido da filial / balcão / carrinho"></label>
+      <button class="btn full" id="mvOk">Registrar</button>
+    </div>`);
+  let t = tipo==='saida' ? 'saida' : 'entrada';
+  const mostra = ()=>{ $('#mvSaldo').textContent = 'Estoque atual: '+(saldos()[$('#mvItem').value]||0); };
+  mostra(); $('#mvItem').onchange = mostra;
+  $('#dlgCaixa').onclick = e=>{
+    const b = e.target.closest('[data-t]');
+    if(b){ t = b.dataset.t; document.querySelectorAll('#mvTipo button').forEach(x=>x.classList.toggle('on', x===b)); }
+    if(e.target.id==='mvOk'){
+      const q = inteiro($('#mvQtd').value), id = $('#mvItem').value, atual = s[id]||0;
+      if(q<=0){ alert('Informe a quantidade.'); return; }
+      if(t==='saida' && q>atual && !confirm('O estoque de “'+itemPorId(id).nome+'” é '+atual+'. Registrar saída de '+q+' mesmo assim? (vai ficar negativo)')) return;
+      addMov(id, t, q, $('#mvObs').value.trim(), $('#mvData').value||hojeISO());
+      fecharDlg(); render();
+    }
+  };
+}
+
+// ---------- Movimentos do mês ----------
+function renderMovs(){
+  const ms = db.balcao.movs.filter(m=>m.data.startsWith(cur+'-')).sort((a,b)=>b.data.localeCompare(a.data));
+  let ent = 0, sai = 0; ms.forEach(m=>{ if(m.tipo==='entrada') ent+=m.qtd; else if(m.tipo==='saida') sai+=m.qtd; });
+  $('#mEnt').textContent = ent; $('#mSai').textContent = sai; $('#mQtd').textContent = ms.length;
+  $('#listaMovs').innerHTML = ms.length ? ms.map(m=>{
+    const it = itemPorId(m.itemId) || {nome:'(publicação apagada)'};
+    const cls = m.tipo==='entrada'?'ent':m.tipo==='saida'?'sai':'aj';
+    const q = m.tipo==='entrada' ? '+'+m.qtd : m.tipo==='saida' ? '−'+m.qtd : (m.qtd>=0?'+':'−')+Math.abs(m.qtd);
+    return `<div class="mov" data-mov="${m.id}"><div class="info"><b>${esc(it.nome)}</b>
+      <small>${fmtData(m.data)} · ${m.tipo==='entrada'?'Entrada':m.tipo==='saida'?'Saída':'Ajuste'}${m.obs?' · '+esc(m.obs):''}</small></div>
+      <div class="q ${cls}">${q}</div><button data-delmov title="Apagar">🗑</button></div>`; }).join('')
+    : '<div class="vazio">Nenhuma entrada ou saída em '+nomeMes(cur)+'.</div>';
+}
+$('#btnNovoMov').onclick = ()=>dlgMov(null,'entrada');
+$('#listaMovs').addEventListener('click', e=>{
+  if(!e.target.closest('[data-delmov]')) return;
+  const id = e.target.closest('[data-mov]').dataset.mov, m = db.balcao.movs.find(x=>x.id===id);
+  const ped = db.balcao.pedidos.find(p=>p.movId===id);
+  if(!confirm('Apagar este movimento? O estoque será recalculado.'+(ped?'\n\nEle é a entrega do pedido de '+ped.irmao+'; o pedido volta para “Pedido feito”.':''))) return;
+  db.balcao.movs = db.balcao.movs.filter(x=>x!==m);
+  if(ped){ ped.status='pedido'; ped.movId=''; }
+  salvar(); render();
+});
+
+// ---------- Pedidos dos irmãos ----------
+const ST_PED = {pendente:'Pendente', pedido:'Pedido feito', entregue:'Entregue'};
+function nomesIrmaos(){ return [...new Set(db.sec.irmaos.map(i=>i.nome).concat(db.publicadores.filter(p=>p.ativo).map(p=>p.nome)))].sort((a,b)=>a.localeCompare(b,'pt')); }
+function renderPedidos(){
+  const P = db.balcao.pedidos, c = {pendente:0, pedido:0, entregue:0}; P.forEach(x=>c[x.status]++);
+  $('#pFiltros').innerHTML = [['pendente','Pendentes ('+c.pendente+')'],['pedido','Pedido feito ('+c.pedido+')'],['entregue','Entregues'],['todos','Todos']]
+    .map(([k,t])=>`<button class="chip ${filtroPed===k?'ativo':''}" data-fped="${k}">${t}</button>`).join('');
+  const lista = P.filter(x=>filtroPed==='todos'||x.status===filtroPed).sort((a,b)=>b.data.localeCompare(a.data));
+  $('#listaPedidos').innerHTML = lista.length ? lista.map(x=>`<div class="card ${x.status==='entregue'?'sim':x.status==='pedido'?'':'pendente'}" data-ped="${x.id}">
+      <div class="topo"><span class="nome">${esc(x.irmao)}</span><span class="tag">${fmtData(x.data)}</span></div>
+      <div class="mini"><b>${esc(x.nome)}</b> × ${x.qtd}${x.itemId?'':' <span class="tag man">fora do estoque</span>'}${x.obs?'<br>'+esc(x.obs):''}</div>
+      <div class="linha"><div class="seg st">${Object.entries(ST_PED).map(([k,t])=>`<button data-st="${k}" class="${x.status===k?'on':''}">${t}</button>`).join('')}</div>
+        <button class="btn perigo peq" data-delped>Apagar</button></div>
+    </div>`).join('') : '<div class="vazio">Nenhum pedido aqui.</div>';
+}
+$('#pFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fped]'); if(!b) return; filtroPed=b.dataset.fped; renderPedidos(); });
+$('#listaPedidos').addEventListener('click', e=>{
+  const card = e.target.closest('[data-ped]'); if(!card) return;
+  const x = db.balcao.pedidos.find(p=>p.id===card.dataset.ped);
+  if(e.target.closest('[data-delped]')){
+    if(!confirm('Apagar o pedido de '+x.irmao+'?'+(x.movId?'\nA saída do estoque ligada a ele também será apagada.':''))) return;
+    if(x.movId) db.balcao.movs = db.balcao.movs.filter(m=>m.id!==x.movId);
+    db.balcao.pedidos = db.balcao.pedidos.filter(p=>p!==x); salvar(); render(); return;
+  }
+  const b = e.target.closest('[data-st]'); if(!b || b.dataset.st===x.status) return;
+  const novo = b.dataset.st;
+  if(novo==='entregue' && x.itemId && !x.movId){
+    const q = saldos()[x.itemId]||0;
+    if(confirm('Dar baixa de '+x.qtd+' “'+x.nome+'” no estoque?\n(estoque atual: '+q+')\n\nOK = sim · Cancelar = só marcar como entregue'))
+      x.movId = addMov(x.itemId,'saida',x.qtd,'Pedido de '+x.irmao).id;
+  }
+  if(novo!=='entregue' && x.movId){
+    if(confirm('Este pedido já tinha dado baixa no estoque. Desfazer a baixa?')){ db.balcao.movs = db.balcao.movs.filter(m=>m.id!==x.movId); x.movId=''; }
+  }
+  x.status = novo; salvar(); render();
+});
+$('#btnNovoPedido').onclick = ()=>{
+  abrirDlg(`<div class="cab"><b>Novo pedido</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Irmão ou irmã<input type="text" id="pdIrmao" list="pdNomes" placeholder="Nome"></label>
+      <datalist id="pdNomes">${nomesIrmaos().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <label>Publicação (escolha da lista ou digite outra)<input type="text" id="pdPub" list="pdPubs" placeholder="Ex.: Bíblia de letra grande"></label>
+      <datalist id="pdPubs">${itensAtivos().map(i=>`<option value="${esc(i.nome)}">`).join('')}</datalist>
+      <label>Quantidade<input type="number" id="pdQtd" inputmode="numeric" min="1" value="1"></label>
+      <label>Observação (opcional)<input type="text" id="pdObs" placeholder="Ex.: idioma, tamanho, cor"></label>
+      <button class="btn full" id="pdOk">Salvar pedido</button>
+    </div>`);
+  $('#dlgCaixa').onclick = e=>{
+    if(e.target.id!=='pdOk') return;
+    const irmao = $('#pdIrmao').value.trim(), nome = $('#pdPub').value.trim(), qtd = inteiro($('#pdQtd').value);
+    if(!irmao || !nome || qtd<=0){ alert('Preencha o irmão, a publicação e a quantidade.'); return; }
+    const it = itemPorNome(nome);
+    db.balcao.pedidos.push({id:novoId('r'), data:hojeISO(), irmao, itemId: it?it.id:'', nome: it?it.nome:nome, qtd, status:'pendente', obs:$('#pdObs').value.trim(), movId:''});
+    filtroPed = 'pendente'; salvar(); fecharDlg(); render();
+  };
+};
+// Lista para fazer o pedido (repor estoque + pedidos dos irmãos)
+function textoListaPedido(){
+  const s = saldos(), L = [];
+  L.push('PEDIDO DE PUBLICAÇÕES'+(db.congregacao?' — '+db.congregacao:''));
+  L.push('Data: '+fmtData(hojeISO())+(db.balcao.responsavel?' · '+db.balcao.responsavel:''));
+  const rep = itensBaixos();
+  if(rep.length){ L.push('', 'REPOR ESTOQUE (abaixo do mínimo):'); rep.forEach(i=>L.push('• '+i.nome+(i.codigo?' ('+i.codigo+')':'')+': '+(Number(i.minimo)-(s[i.id]||0)))); }
+  const pend = db.balcao.pedidos.filter(x=>x.status==='pendente');
+  if(pend.length){
+    L.push('', 'PEDIDOS DOS IRMÃOS:');
+    const porPub = {}; pend.forEach(x=>{ (porPub[x.nome] = porPub[x.nome] || []).push(x); });
+    Object.keys(porPub).sort((a,b)=>a.localeCompare(b,'pt')).forEach(n=>{
+      const xs = porPub[n], tot = xs.reduce((t,x)=>t+x.qtd,0);
+      L.push('• '+n+': '+tot+'  ('+xs.map(x=>x.irmao+(x.qtd>1?' ×'+x.qtd:'')+(x.obs?' – '+x.obs:'')).join('; ')+')');
+    });
+  }
+  if(!rep.length && !pend.length) L.push('', 'Nada para pedir: nenhum item abaixo do mínimo e nenhum pedido pendente.');
+  return L.join('\n');
+}
+async function compartilharTexto(txt){
+  try{
+    if(NATIVO){ await PL.Share.share({title:'Pedido de publicações', text:txt, dialogTitle:'Enviar'}); return; }
+    if(navigator.share){ await navigator.share({text:txt}); return; }
+  }catch(e){ if(e && e.name==='AbortError' || /cancel/i.test(String(e&&e.message||e))) return; }
+  copiarTexto(txt);
+}
+async function copiarTexto(txt){
+  try{ await navigator.clipboard.writeText(txt); alert('Texto copiado.'); }
+  catch(e){ const t=$('#lpTxt'); if(t){ t.select(); document.execCommand('copy'); alert('Texto copiado.'); } }
+}
+$('#btnListaPedido').onclick = ()=>{
+  const nPend = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
+  abrirDlg(`<div class="cab"><b>Lista para o pedido</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Junta o que está abaixo do estoque mínimo e os pedidos pendentes dos irmãos. Pode editar o texto antes de enviar.</p>
+    <textarea class="lista" id="lpTxt">${esc(textoListaPedido())}</textarea>
+    <div class="botoes"><button class="btn" id="lpShare">📤 Compartilhar</button><button class="btn sec" id="lpCopiar">Copiar</button></div>
+    ${nPend?`<button class="btn verde full" id="lpFeito" style="margin-top:10px">✓ Já fiz o pedido: marcar os ${nPend} pendente(s) como “Pedido feito”</button>`:''}`);
+  $('#dlgCaixa').onclick = e=>{
+    if(e.target.id==='lpShare') compartilharTexto($('#lpTxt').value);
+    if(e.target.id==='lpCopiar') copiarTexto($('#lpTxt').value);
+    if(e.target.id==='lpFeito'){ db.balcao.pedidos.forEach(x=>{ if(x.status==='pendente') x.status='pedido'; }); salvar(); fecharDlg(); filtroPed='pedido'; render(); }
+  };
+};
+
+// ---------- Conferência (inventário) ----------
+function renderInvent(){
+  const C = db.balcao.conf, s = saldos();
+  if(!C){
+    const hist = db.balcao.inventarios.slice().sort((a,b)=>b.data.localeCompare(a.data));
+    $('#inventBox').innerHTML = `<div class="painel"><h2>Conferência do estoque</h2>
+        <p>Conte o que tem nas prateleiras e digite as quantidades. No final o app mostra as diferenças e acerta o estoque. Pode parar e continuar depois.</p>
+        <button class="btn full" id="btnIniConf" ${itensAtivos().length?'':'disabled'}>📋 Iniciar conferência</button></div>
+      <div class="painel"><h2>Conferências anteriores</h2>${hist.length ? hist.map(h=>{ const d = h.itens.filter(x=>x.contado!==x.sistema);
+        return `<details><summary>${fmtData(h.data)} · ${h.itens.length} itens · ${d.length} com diferença</summary>
+          ${d.length?`<table class="det"><tr><th>Publicação</th><th>Sistema</th><th>Contado</th><th>Dif.</th></tr>${d.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.sistema}</td><td>${x.contado}</td><td>${x.contado-x.sistema>0?'+':''}${x.contado-x.sistema}</td></tr>`).join('')}</table>`:'<p class="mini">Tudo conferiu.</p>'}</details>`; }).join('')
+        : '<p class="mini">Nenhuma ainda.</p>'}</div>`;
+    return;
+  }
+  const itens = itensAtivos(), feitos = itens.filter(i=>C.contagens[i.id]!==undefined && C.contagens[i.id]!=='').length;
+  $('#inventBox').innerHTML = `<div class="aviso">Conferência iniciada em ${fmtData(C.data)} · ${feitos} de ${itens.length} contados</div>
+    <div class="painel">${itens.map(i=>{ const v = C.contagens[i.id], q = s[i.id]||0, tem = v!==undefined && v!=='';
+      const d = tem ? Number(v)-q : 0;
+      return `<div class="conta" data-ci="${i.id}"><div class="info">${esc(i.nome)}<small>no sistema: ${q}</small></div>
+        <input type="number" inputmode="numeric" min="0" placeholder="contei" value="${tem?esc(v):''}" data-contei>
+        <div class="dif ${d<0?'vermelho':''}" style="${d>0?'color:var(--verde)':''}">${tem?(d>0?'+':'')+d:''}</div></div>`; }).join('')}</div>
+    <div class="botoes"><button class="btn verde" id="btnFimConf">✓ Concluir e acertar estoque</button><button class="btn perigo" id="btnCancConf">Cancelar conferência</button></div>`;
+}
+$('#inventBox').addEventListener('click', e=>{
+  if(e.target.id==='btnIniConf'){ db.balcao.conf = {data:hojeISO(), contagens:{}}; salvar(); renderInvent(); }
+  if(e.target.id==='btnCancConf'){ if(!confirm('Cancelar a conferência? As contagens digitadas serão perdidas.')) return; db.balcao.conf = null; salvar(); renderInvent(); }
+  if(e.target.id==='btnFimConf'){
+    const C = db.balcao.conf, s = saldos(), itens = itensAtivos().filter(i=>C.contagens[i.id]!==undefined && C.contagens[i.id]!=='');
+    if(!itens.length){ alert('Digite a quantidade contada de pelo menos uma publicação.'); return; }
+    const reg = itens.map(i=>({itemId:i.id, nome:i.nome, sistema:s[i.id]||0, contado:inteiro(C.contagens[i.id])}));
+    const dif = reg.filter(x=>x.contado!==x.sistema);
+    const falta = itensAtivos().length - itens.length;
+    if(!confirm('Concluir a conferência?\n\n'+reg.length+' publicação(ões) contada(s), '+dif.length+' com diferença.'+(falta?'\n'+falta+' não foram contadas e ficam como estão.':'')+'\n\nO estoque das que têm diferença será acertado para o que você contou.')) return;
+    dif.forEach(x=>db.balcao.movs.push({id:novoId('m'), data:hojeISO(), itemId:x.itemId, tipo:'ajuste', qtd:x.contado-x.sistema, obs:'Conferência de '+fmtData(hojeISO())}));
+    db.balcao.inventarios.push({id:novoId('i'), data:hojeISO(), itens:reg});
+    db.balcao.conf = null; salvar(); render();
+    alert('Conferência concluída. '+dif.length+' acerto(s) feito(s) no estoque.');
+  }
+});
+$('#inventBox').addEventListener('change', e=>{
+  const inp = e.target.closest('[data-contei]'); if(!inp) return;
+  const id = inp.closest('[data-ci]').dataset.ci, v = inp.value.trim();
+  db.balcao.conf.contagens[id] = v==='' ? '' : String(Math.max(0,inteiro(v))); salvar(); renderInvent();
+});
+
+function mesclarBalcao(o){
+  const st = {itens:0, movs:0, pedidos:0};
+  if(!o || typeof o!=='object') return st;
+  const B = db.balcao, tem = (arr,id)=>arr.some(x=>x.id===id);
+  (o.itens||[]).forEach(x=>{ if(x && x.id && !tem(B.itens,x.id)){ B.itens.push(Object.assign({},x)); st.itens++; } });
+  (o.movs||[]).forEach(x=>{ if(x && x.id && !tem(B.movs,x.id)){ B.movs.push(Object.assign({},x)); st.movs++; } });
+  (o.pedidos||[]).forEach(x=>{ if(x && x.id && !tem(B.pedidos,x.id)){ B.pedidos.push(Object.assign({},x)); st.pedidos++; } });
+  (o.inventarios||[]).forEach(x=>{ if(x && x.id && !tem(B.inventarios,x.id)) B.inventarios.push(Object.assign({},x)); });
+  if(!B.responsavel && o.responsavel) B.responsavel = o.responsavel;
+  return st;
+}
+
+function desenharRelatorioEstoque(){
+  const s = saldos(), itens = itensAtivos();
+  const ms = db.balcao.movs.filter(m=>m.data.startsWith(cur+'-'));
+  const ent = {}, sai = {}; ms.forEach(m=>{ if(m.tipo==='entrada') ent[m.itemId]=(ent[m.itemId]||0)+m.qtd; if(m.tipo==='saida') sai[m.itemId]=(sai[m.itemId]||0)+m.qtd; });
+  const W=1240, M=60, ROW=44;
+  const cols = [['Publicação',400,'left'],['Tipo',170,'left'],['Mínimo',110,'center'],['Entradas',130,'center'],['Saídas',120,'center'],['Estoque',190,'center']];
+  const topoTabela = 230, alturaTabela = ROW*(itens.length+1);
+  const H = Math.max(1754, topoTabela + alturaTabela + 330);
+  const [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',700), M, 96);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Publicações — estoque em '+fmtData(hojeISO()), M, 146);
+  ctx.textAlign='right'; ctx.font='20px '+F; ctx.fillStyle='#5d6778';
+  if(db.balcao.responsavel){ ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430'; const n=cortar(ctx,db.balcao.responsavel,300); ctx.fillText(n, W-M, 70);
+    const wn=ctx.measureText(n).width; ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Servo de publicações: ', W-M-wn, 70); }
+  ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Entradas e saídas de '+nomeMes(cur), W-M, 146);
+  ctx.textAlign='left'; ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,186); ctx.lineTo(W-M,186); ctx.stroke();
+  let y = topoTabela; ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW);
+  ctx.font='bold 20px '+F; ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+  const xs=[]; let x=M; cols.forEach(c=>{ xs.push(x); x+=c[1]; });
+  cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.fillText(t, al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+  y += ROW;
+  itens.forEach((i,k)=>{
+    const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
+    if(baixo){ ctx.fillStyle='#fbeae8'; ctx.fillRect(M,y,W-2*M,ROW); } else if(k%2===1){ ctx.fillStyle='#f4f1fa'; ctx.fillRect(M,y,W-2*M,ROW); }
+    const v = [i.nome+(i.codigo?' ('+i.codigo+')':''), CATS[i.cat]||'Outros', min||'—', ent[i.id]||0, sai[i.id]||0, q+(baixo?'  ⚠ repor '+(min-q):'')];
+    cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===0||c===5?'600 ':'')+'20px '+F;
+      ctx.fillStyle = c===5&&baixo ? '#c0392b' : c===1 ? '#5d6778' : '#1d2430';
+      ctx.fillText(cortar(ctx,String(v[c]),w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+    ctx.strokeStyle='#d9dee7'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    y += ROW;
+  });
+  ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, y-topoTabela);
+  y += 44; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo', M, y);
+  const tE = Object.values(ent).reduce((a,b)=>a+b,0), tS = Object.values(sai).reduce((a,b)=>a+b,0), nb = itensBaixos().length;
+  caixasTotais(ctx, [['Publicações cadastradas', itens.length], ['Total em estoque', estoqueTotal()],
+    ['Entradas no mês', tE], ['Saídas no mês', tS],
+    ['Com estoque baixo', nb, nb?'#c0392b':null], ['Pedidos dos irmãos pendentes', db.balcao.pedidos.filter(p=>p.status==='pendente').length]], y+16, M, W);
+  rodape(ctx,H,M);
+  return cv;
+}
+
+// =====================================================================
+//  MÓDULO SECRETÁRIO — Assistência às reuniões
+//  db.sec.assist = { 'AAAA-MM-DD': {tipo:'meio'|'fim', n:'45', cancel:false, extra:false} }
+//  As datas do mês saem dos dias configurados; datas "extra" e já lançadas também aparecem.
+// =====================================================================
+function isoDe(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dataDe(iso){ const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d); }
+function reunioesDoMes(k){
+  const [y,m] = k.split('-').map(Number), dr = db.sec.diasReuniao, A = db.sec.assist, lista = {};
+  for(let d=new Date(y,m-1,1); d.getMonth()===m-1; d.setDate(d.getDate()+1)){
+    const w = d.getDay(), iso = isoDe(d);
+    if(w===dr.meio) lista[iso] = 'meio';
+    else if(w===dr.fim) lista[iso] = 'fim';
+  }
+  // datas já lançadas (dia antigo ou data extra) continuam aparecendo
+  Object.keys(A).filter(iso=>iso.startsWith(k+'-')).forEach(iso=>{
+    const r = A[iso]; if(r.extra || r.n!=='' || r.cancel) lista[iso] = r.tipo || lista[iso] || 'meio';
+  });
+  return Object.keys(lista).sort().map(iso=>{
+    const r = A[iso] || {};
+    return {iso, tipo: r.tipo || lista[iso], n: r.n==null ? '' : String(r.n), cancel: !!r.cancel, extra: !!r.extra};
+  });
+}
+function resumoAssist(k){
+  const rs = reunioesDoMes(k), out = {meio:{q:0,t:0}, fim:{q:0,t:0}, lanc:0, total:0};
+  rs.forEach(r=>{ if(r.cancel) return; out.total++; const n = Number(r.n);
+    if(r.n!=='' && n>=0){ out.lanc++; out[r.tipo].q++; out[r.tipo].t += n; } });
+  out.meio.media = out.meio.q ? Math.round(out.meio.t/out.meio.q) : null;
+  out.fim.media  = out.fim.q  ? Math.round(out.fim.t/out.fim.q)  : null;
+  return out;
+}
+function inicioSemana(iso){ const d = dataDe(iso); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return d; }
+function renderAssist(){
+  const dr = db.sec.diasReuniao;
+  const opc = sel=>DIAS.map((t,i)=>`<option value="${i}" ${i===sel?'selected':''}>${t}</option>`).join('');
+  $('#aDiaMeio').innerHTML = opc(dr.meio); $('#aDiaFim').innerHTML = opc(dr.fim);
+  $('#aDiasResumo').textContent = '📅 Dias das reuniões: '+DIAS[dr.meio]+' e '+DIAS[dr.fim]+' (tocar para mudar)';
+  const r = resumoAssist(cur);
+  $('#aMeio').textContent = r.meio.media==null ? '–' : r.meio.media;
+  $('#aFim').textContent  = r.fim.media==null ? '–' : r.fim.media;
+  $('#aLanc').textContent = r.lanc+'/'+r.total;
+  const rs = reunioesDoMes(cur);
+  if(!rs.length){ $('#listaAssist').innerHTML = '<div class="vazio">Nenhuma reunião neste mês.</div>'; return; }
+  let html = '', semAtual = '';
+  rs.forEach(x=>{
+    const ini = inicioSemana(x.iso), fim = new Date(ini); fim.setDate(fim.getDate()+6);
+    const chave = isoDe(ini);
+    if(chave!==semAtual){ semAtual = chave; html += `<div class="semana">Semana de ${fmtData(isoDe(ini)).slice(0,5)} a ${fmtData(isoDe(fim)).slice(0,5)}</div>`; }
+    const d = dataDe(x.iso), cls = x.cancel ? 'cancel' : (x.n!=='' ? 'ok' : '');
+    html += `<div class="reuniao ${cls}" data-iso="${x.iso}">
+      <div class="info"><b>${DIAS_CURTO[d.getDay()]} ${fmtData(x.iso).slice(0,5)}</b>
+        <small>${x.tipo==='meio'?'Meio de semana':'Fim de semana'}${x.extra?' · outra data':''}${x.cancel?' · não houve reunião':''}</small></div>
+      ${x.cancel ? '' : `<input type="number" inputmode="numeric" min="0" max="9999" placeholder="nº" value="${esc(x.n)}" data-assist aria-label="Assistência">`}
+      <button class="x" data-cancel>${x.cancel?'Desfazer':'Não houve'}</button>
+      ${x.extra?'<button class="x" data-apagar title="Apagar esta data">🗑</button>':''}
+    </div>`;
+  });
+  $('#listaAssist').innerHTML = html;
+}
+function gravarAssist(iso, campos){
+  const atual = db.sec.assist[iso] || {};
+  const tipoPadrao = (reunioesDoMes(iso.slice(0,7)).find(r=>r.iso===iso)||{}).tipo || 'meio';
+  db.sec.assist[iso] = Object.assign({tipo: atual.tipo || tipoPadrao, n:'', cancel:false, extra:false}, atual, campos);
+  const r = db.sec.assist[iso];
+  if(!r.extra && !r.cancel && r.n==='') delete db.sec.assist[iso];   // nada lançado: não guarda
+  salvar();
+}
+$('#listaAssist').addEventListener('change', e=>{
+  const inp = e.target.closest('[data-assist]'); if(!inp) return;
+  const iso = inp.closest('[data-iso]').dataset.iso;
+  let v = inp.value.trim(); if(v!=='' && !(Number(v)>=0)) v='';
+  gravarAssist(iso, {n: v===''?'':String(Math.round(Number(v)))});
+  renderAssist();
+});
+$('#listaAssist').addEventListener('click', e=>{
+  const linha = e.target.closest('[data-iso]'); if(!linha) return;
+  const iso = linha.dataset.iso, r = db.sec.assist[iso] || {};
+  if(e.target.closest('[data-cancel]')){
+    if(!r.cancel && r.n && !confirm('Marcar que não houve reunião? O número lançado ('+r.n+') será apagado.')) return;
+    gravarAssist(iso, r.cancel ? {cancel:false} : {cancel:true, n:''}); renderAssist();
+  }
+  if(e.target.closest('[data-apagar]')){
+    if(!confirm('Apagar a reunião de '+fmtData(iso)+'?')) return;
+    delete db.sec.assist[iso]; salvar(); renderAssist();
+  }
+});
+['#aDiaMeio','#aDiaFim'].forEach(id=>$(id).addEventListener('change', ()=>{
+  const meio = Number($('#aDiaMeio').value), fim = Number($('#aDiaFim').value);
+  if(meio===fim){ alert('Escolha dias diferentes para as duas reuniões.'); renderAssist(); return; }
+  db.sec.diasReuniao = {meio, fim}; salvar(); renderAssist();
+}));
+$('#btnAssistExtra').onclick = ()=>{
+  const [y,m] = cur.split('-');
+  abrirDlg(`<div class="cab"><b>Reunião em outra data</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Data<input type="date" id="exData" value="${cur}-01" min="${cur}-01" max="${isoDe(new Date(+y, +m, 0))}"></label>
+      <div class="seg modo" id="exTipo"><button data-t="meio" class="on">Meio de semana</button><button data-t="fim">Fim de semana</button></div>
+      <label>Assistência (pode deixar em branco e lançar depois)<input type="number" id="exN" inputmode="numeric" min="0"></label>
+      <button class="btn full" id="exOk">Adicionar</button>
+    </div>`);
+  let tipo = 'meio';
+  $('#dlgCaixa').onclick = e=>{
+    const t = e.target.closest('[data-t]');
+    if(t){ tipo = t.dataset.t; document.querySelectorAll('#exTipo button').forEach(b=>b.classList.toggle('on', b===t)); }
+    if(e.target.id==='exOk'){
+      const iso = $('#exData').value;
+      if(!iso || !iso.startsWith(cur+'-')){ alert('Escolha uma data dentro de '+nomeMes(cur)+'.'); return; }
+      const n = $('#exN').value.trim();
+      db.sec.assist[iso] = Object.assign({}, db.sec.assist[iso]||{}, {tipo, extra:true, cancel:false, n: n===''?'':String(Math.max(0,Math.round(Number(n)||0)))});
+      salvar(); fecharDlg(); renderAssist();
+    }
+  };
+};
+function mesclarAssist(origem){
+  let n = 0; if(!origem || typeof origem!=='object') return 0;
+  Object.entries(origem).forEach(([iso,r])=>{ if(!db.sec.assist[iso] && /^\d{4}-\d\d-\d\d$/.test(iso)){ db.sec.assist[iso] = Object.assign({}, r); n++; } });
+  return n;
+}
+
+function desenharRelatorioAssist(){
+  const rs = reunioesDoMes(cur), r = resumoAssist(cur);
+  const W=1240, M=60, ROW=46;
+  const cols = [['Semana',300,'left'],['Data',230,'left'],['Reunião',300,'left'],['Assistência',290,'center']];
+  const topoTabela = 230, alturaTabela = ROW*(rs.length+1);
+  const H = Math.max(1754, topoTabela + alturaTabela + 380);
+  const [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',700), M, 96);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Assistência às reuniões — '+nomeMes(cur), M, 146);
+  if(db.secretario){ ctx.textAlign='right';
+    ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430'; const n=cortar(ctx,db.secretario,300); ctx.fillText(n, W-M, 70);
+    const wn=ctx.measureText(n).width; ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Secretário: ', W-M-wn, 70); ctx.textAlign='left'; }
+  ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,186); ctx.lineTo(W-M,186); ctx.stroke();
+  let y = topoTabela;
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW);
+  ctx.font='bold 20px '+F; ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+  const xs=[]; let x=M; cols.forEach(c=>{ xs.push(x); x+=c[1]; });
+  cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.fillText(t, al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+  y += ROW;
+  let semAnt = '';
+  rs.forEach((q,i)=>{
+    if(i%2===1){ ctx.fillStyle='#f2f5fa'; ctx.fillRect(M,y,W-2*M,ROW); }
+    const ini = inicioSemana(q.iso), fimS = new Date(ini); fimS.setDate(fimS.getDate()+6);
+    const sem = fmtData(isoDe(ini)).slice(0,5)+' a '+fmtData(isoDe(fimS)).slice(0,5);
+    const d = dataDe(q.iso);
+    const vals = [sem===semAnt?'':sem, DIAS_CURTO[d.getDay()]+' '+fmtData(q.iso).slice(0,5), q.tipo==='meio'?'Meio de semana':'Fim de semana',
+      q.cancel ? 'Não houve' : (q.n===''?'—':q.n)];
+    semAnt = sem;
+    cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===3&&!q.cancel?'bold ':'')+'21px '+F;
+      ctx.fillStyle = c===3 ? (q.cancel?'#8a93a3':q.n===''?'#a8670b':'#1d2430') : c===0 ? '#5d6778' : '#1d2430';
+      ctx.fillText(cortar(ctx,vals[c],w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+    ctx.strokeStyle='#d9dee7'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    y += ROW;
+  });
+  ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, y-topoTabela);
+  y += 44; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo do mês', M, y);
+  caixasTotais(ctx, [
+    ['Reuniões de meio de semana', r.meio.q], ['Reuniões de fim de semana', r.fim.q],
+    ['Total — meio de semana', r.meio.t], ['Total — fim de semana', r.fim.t],
+    ['Média — meio de semana', r.meio.media==null?'–':r.meio.media, '#5b2a9e'], ['Média — fim de semana', r.fim.media==null?'–':r.fim.media, '#5b2a9e']
+  ], y+16, M, W);
+  rodape(ctx,H,M);
+  return cv;
+}
+
+// =====================================================================
+//  RELATÓRIOS (canvas → PDF / imagem)
+// =====================================================================
+const F = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function cortar(ctx, txt, max){
+  txt = String(txt==null?'':txt);
+  if(ctx.measureText(txt).width<=max) return txt;
+  while(txt.length && ctx.measureText(txt+'…').width>max) txt = txt.slice(0,-1);
+  return txt+'…';
+}
+function novoCanvas(H){ const cv=document.createElement('canvas'); cv.width=1240; cv.height=H; const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,1240,H); return [cv,ctx]; }
+function rodape(ctx,H,M){
+  const d=new Date();
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.font='18px '+F; ctx.fillStyle='#8a93a3';
+  ctx.fillText('Gerado em '+fmtData(hojeISO())+' · Serviços Congregacionais', M, H-40);
+}
+function caixasTotais(ctx, itens, y, M, W){
+  const colW = (W-2*M)/2;
+  itens.forEach((t,i)=>{
+    const cx = M + (i%2)*colW, cy = y + Math.floor(i/2)*48;
+    ctx.fillStyle='#f2f5fa'; ctx.fillRect(cx, cy, colW-12, 40);
+    ctx.font='21px '+F; ctx.fillStyle='#5d6778'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(t[0], cx+14, cy+20);
+    ctx.font='bold 22px '+F; ctx.fillStyle = t[2] || '#1d2430'; ctx.textAlign='right';
+    ctx.fillText(String(t[1]), cx+colW-28, cy+20);
+  });
+  return y + Math.ceil(itens.length/2)*48;
+}
+
+function desenharRelatorioGrupo(){
+  const ids = idsDoMes(cur), r = resumoMes(cur);
+  const W=1240, M=60, ROW=46;
+  const cols = [['Nº',50,'center'],['Nome',280,'left'],['Privilégio',145,'left'],['Serviço',170,'left'],['Participou',130,'center'],
+    ['Horas',85,'center'],['Estudos',100,'center'],['Observação',160,'left']];
+  const topoTabela = 250, alturaTabela = ROW*(ids.length+1);
+  const H = Math.max(1754, topoTabela + alturaTabela + 330);
+  const [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  if(db.congregacao){ ctx.font='600 24px '+F; ctx.fillStyle='#5d6778'; ctx.fillText(cortar(ctx,db.congregacao,620), M, 62); }
+  ctx.font='bold 46px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.grupo||'Grupo',620), M, 116);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Relatório de '+nomeMes(cur), M, 162);
+  ctx.textAlign='right';
+  const linhasDir = [];
+  if(db.anciao) linhasDir.push(['Ancião responsável: ', db.anciao]);
+  if(db.ajudante) linhasDir.push(['Servo ajudante: ', db.ajudante]);
+  linhasDir.forEach((l,i)=>{
+    const yy = 70 + i*34;
+    ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430';
+    const nome = cortar(ctx, l[1], 300); ctx.fillText(nome, W-M, yy);
+    const wn = ctx.measureText(nome).width;
+    ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText(l[0], W-M-wn, yy);
+  });
+  ctx.font='20px '+F; ctx.fillStyle='#5d6778';
+  ctx.fillText(r.relataram+' de '+r.total+' relataram'+(r.pendentes? ' · '+r.pendentes+' pendente(s)':''), W-M, 162);
+  ctx.textAlign='left';
+  ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,200); ctx.lineTo(W-M,200); ctx.stroke();
+
+  let y = topoTabela;
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW);
+  ctx.font='bold 20px '+F; ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+  let x=M;
+  cols.forEach(([t,w,al])=>{ ctx.textAlign=al; ctx.fillText(t, al==='center'? x+w/2 : x+10, y+ROW/2); x+=w; });
+  y+=ROW;
+  ids.forEach((id,i)=>{
+    const p=pubPorId(id), e=entrada(cur,id);
+    if(i%2===1){ ctx.fillStyle='#f2f5fa'; ctx.fillRect(M,y,W-2*M,ROW); }
+    const vals = [String(i+1), p.nome, PRIV_CURTO[privDe(cur,id)], TIPOS_CURTO[e.tipo], PART[e.part],
+      e.tipo==='pub' ? '—' : (e.horas||'0'), e.estudos ? e.estudos : '0', e.obs||''];
+    x=M;
+    cols.forEach(([t,w,al],c)=>{
+      ctx.textAlign=al; ctx.font=(c===1?'600 ':'')+'21px '+F; ctx.fillStyle='#1d2430';
+      if(c===2) ctx.fillStyle = {pub:'#5d6778', bat:'#5d6778', sm:'#5b3a9a', anc:'#1f6475'}[privDe(cur,id)];
+      if(c===3 && e.tipo!=='pub') ctx.fillStyle='#5b2a9e';
+      if(c===4){ ctx.fillStyle = e.part==='sim'?'#1f8a4c':e.part==='nao'?'#c0392b':'#a8670b'; ctx.font='bold 21px '+F; }
+      ctx.fillText(cortar(ctx, vals[c], w-20), al==='center'? x+w/2 : x+10, y+ROW/2);
+      x+=w;
+    });
+    ctx.strokeStyle='#d9dee7'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    y+=ROW;
+  });
+  ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, alturaTabela);
+
+  y += 40;
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Totais do mês', M, y);
+  caixasTotais(ctx, [
+    ['Participaram no ministério', r.participaram], ['Não participaram', r.naoPart],
+    ['Pendentes (não relataram)', r.pendentes, r.pendentes?'#c0392b':null], ['Estudos bíblicos', r.estudos],
+    ['Pioneiros auxiliares', r.aux+(r.aux? '  ('+r.auxHoras+' h)':'')], ['Pioneiros regulares', r.reg+(r.reg? '  ('+r.regHoras+' h)':'')]
+  ], y+16, M, W);
+  rodape(ctx,H,M);
+  return cv;
+}
+
+function desenharRelatorioCongregacao(){
+  const gs = gruposOrdenados();
+  const linhas = gs.map(g=>{ const rel=relDe(g,cur); return {g, rel, r: rel?resumoRel(rel):null}; });
+  const tot = somar(linhas.filter(l=>l.r).map(l=>l.r));
+  const semRel = linhas.filter(l=>!l.r).map(l=>l.g.nome);
+  const W=1240, M=60, ROW=46;
+  const cols = [['Grupo',270,'left'],['Relataram',120,'center'],['Pend.',80,'center'],
+    ['Qtd',85,'center'],['Est.',75,'center'],
+    ['Qtd',80,'center'],['Horas',90,'center'],['Est.',75,'center'],
+    ['Qtd',80,'center'],['Horas',90,'center'],['Est.',75,'center']];
+  const topoTabela = 240;
+  const alturaTabela = ROW*(linhas.length+3);
+  const H = Math.max(1754, topoTabela + alturaTabela + 520);
+  const [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',700), M, 96);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Relatório da congregação — '+nomeMes(cur), M, 146);
+  ctx.textAlign='right'; ctx.font='20px '+F; ctx.fillStyle='#5d6778';
+  if(db.secretario){
+    ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430'; const n=cortar(ctx,db.secretario,300); ctx.fillText(n, W-M, 70);
+    const wn=ctx.measureText(n).width; ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Secretário: ', W-M-wn, 70);
+  }
+  ctx.fillText((gs.length-semRel.length)+' de '+gs.length+' grupos com relatório', W-M, 146);
+  ctx.textAlign='left';
+  ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,186); ctx.lineTo(W-M,186); ctx.stroke();
+
+  // Cabeçalho em 2 níveis
+  let y = topoTabela;
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW*2);
+  ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+  const xs=[]; let x=M; cols.forEach(c=>{ xs.push(x); x+=c[1]; });
+  const grupoCab = [[3,4,'Publicadores'],[5,7,'Pion. auxiliares'],[8,10,'Pion. regulares']];
+  ctx.font='bold 19px '+F; ctx.textAlign='center';
+  grupoCab.forEach(([a,b,t])=>{ const x0=xs[a], x1=xs[b]+cols[b][1]; ctx.fillText(t,(x0+x1)/2,y+ROW/2);
+    ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0+6,y+ROW); ctx.lineTo(x1-6,y+ROW); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0+.5,y+6); ctx.lineTo(x0+.5,y+ROW*2-6); ctx.stroke(); });
+  cols.forEach(([t,w,al],c)=>{
+    const yy = c<3 ? y+ROW : y+ROW*1.5;
+    ctx.textAlign=al; ctx.font='bold 19px '+F; ctx.fillText(t, al==='center'? xs[c]+w/2 : xs[c]+10, yy);
+  });
+  y += ROW*2;
+  const linhaValores = (rotulo, r)=> r ? [rotulo, r.relataram+'/'+r.total, r.pendentes, r.pubN, r.pubEst, r.aux, r.auxHoras, r.auxEst, r.reg, r.regHoras, r.regEst] : null;
+  linhas.forEach((l,i)=>{
+    if(i%2===1){ ctx.fillStyle='#f2f5fa'; ctx.fillRect(M,y,W-2*M,ROW); }
+    if(!l.r){
+      ctx.textAlign='left'; ctx.font='600 21px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,l.g.nome,250), xs[0]+10, y+ROW/2);
+      ctx.font='bold 20px '+F; ctx.fillStyle='#c0392b'; ctx.fillText('Sem relatório neste mês', xs[1]+10, y+ROW/2);
+    } else {
+      const v = linhaValores(l.g.nome, l.r);
+      cols.forEach(([t,w,al],c)=>{
+        ctx.textAlign=al; ctx.font=(c===0?'600 ':'')+'21px '+F;
+        ctx.fillStyle = (c===2 && l.r.pendentes) ? '#c0392b' : '#1d2430';
+        ctx.fillText(cortar(ctx,v[c],w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2);
+      });
+    }
+    ctx.strokeStyle='#d9dee7'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    y += ROW;
+  });
+  // linha de total
+  ctx.fillStyle='#dfe7f3'; ctx.fillRect(M,y,W-2*M,ROW);
+  const vt = linhaValores('TOTAL', tot);
+  cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430';
+    ctx.fillText(String(vt[c]), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+  y += ROW;
+  ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, y-topoTabela);
+
+  y += 44;
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo da congregação', M, y);
+  y = caixasTotais(ctx, [
+    ['Publicadores que participaram', tot.pubN], ['Estudos (publicadores)', tot.pubEst],
+    ['Pioneiros auxiliares', tot.aux], ['Horas (auxiliares)', tot.auxHoras],
+    ['Estudos (auxiliares)', tot.auxEst], ['Pioneiros regulares', tot.reg],
+    ['Horas (regulares)', tot.regHoras], ['Estudos (regulares)', tot.regEst],
+    ['Total que participou', tot.participaram], ['Total de estudos', tot.estudos],
+    ['Não participaram', tot.naoPart], ['Pendentes (não relataram)', tot.pendentes, tot.pendentes?'#c0392b':null]
+  ], y+16, M, W);
+  if(semRel.length){
+    y += 34; ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.font='bold 21px '+F; ctx.fillStyle='#c0392b';
+    ctx.fillText(cortar(ctx,'Grupos sem relatório: '+semRel.join(', '), W-2*M), M, y);
+  }
+  rodape(ctx,H,M);
+  return cv;
+}
+
+// PDF mínimo (1 página com a imagem JPEG do relatório) — funciona sem internet
+function gerarPDF(cv){
+  const b64 = cv.toDataURL('image/jpeg',0.92).split(',')[1];
+  const bin = atob(b64), img = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) img[i]=bin.charCodeAt(i);
+  const PW = 595.28, PH = +(PW*cv.height/cv.width).toFixed(2);
+  const enc = new TextEncoder(), partes=[], offs=[]; let tam=0;
+  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; partes.push(b); tam+=b.length; };
+  const obj = (n,s)=>{ offs[n]=tam; add(n+' 0 obj\n'+s+'\nendobj\n'); };
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offs[4]=tam;
+  add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');
+  add(img); add('\nendstream\nendobj\n');
+  const c = 'q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+  obj(5,'<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+  const xref = tam;
+  let x = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i=1;i<=5;i++) x += String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(partes,{type:'application/pdf'});
+}
+function canvasParaPNG(cv){ return new Promise(res=>cv.toBlob(res,'image/png')); }
+
+let cvAtual = null, baseAtual = '';
+$('#btnGerar').onclick = ()=>{
+  if(aba==='estoque' || aba==='movs'){
+    if(!itensAtivos().length){ alert('Cadastre as publicações primeiro.'); return; }
+    cvAtual = desenharRelatorioEstoque();
+    baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Estoque publicacoes '+nomeMes(cur));
+    $('#previa').src = cvAtual.toDataURL('image/png');
+    const nb = itensBaixos().length;
+    $('#avisoPend').hidden = !nb; $('#avisoPend').textContent = nb ? nb+' publicação(ões) abaixo do estoque mínimo.' : '';
+    $('#btnEnviarSec').hidden = true;
+    document.querySelectorAll('[data-share]').forEach(b=>b.hidden=!PODE_SHARE);
+    $('#modal').classList.add('aberto');
+    return;
+  }
+  if(aba==='assist'){
+    const r = resumoAssist(cur);
+    if(!r.lanc){ alert('Lance a assistência de pelo menos uma reunião.'); return; }
+    cvAtual = desenharRelatorioAssist();
+    baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Assistencia '+nomeMes(cur));
+    $('#previa').src = cvAtual.toDataURL('image/png');
+    const falta = r.total - r.lanc;
+    $('#avisoPend').hidden = !falta; $('#avisoPend').textContent = falta ? falta+' reunião(ões) ainda sem número lançado.' : '';
+    $('#btnEnviarSec').hidden = true;
+    document.querySelectorAll('[data-share]').forEach(b=>b.hidden=!PODE_SHARE);
+    $('#modal').classList.add('aberto');
+    return;
+  }
+  const cong = aba==='cong';
+  if(cong && !db.sec.grupos.length){ alert('Cadastre ou importe pelo menos um grupo.'); return; }
+  if(!cong && !idsDoMes(cur).length){ alert('Cadastre os publicadores primeiro.'); return; }
+  cvAtual = cong ? desenharRelatorioCongregacao() : desenharRelatorioGrupo();
+  baseAtual = nomeSeguro(cong ? ((db.congregacao||'Congregacao')+' Relatorio '+nomeMes(cur)) : ((db.grupo||'Grupo')+' Relatorio '+nomeMes(cur)));
+  $('#previa').src = cvAtual.toDataURL('image/png');
+  let aviso = '';
+  if(cong){
+    const sem = db.sec.grupos.filter(g=>!relDe(g,cur)).length;
+    const pend = somar(db.sec.grupos.filter(g=>relDe(g,cur)).map(g=>resumoRel(relDe(g,cur)))).pendentes;
+    if(sem) aviso += sem+' grupo(s) sem relatório neste mês. ';
+    if(pend) aviso += pend+' publicador(es) pendente(s).';
+  } else {
+    const r = resumoMes(cur); if(r.pendentes) aviso = 'Atenção: '+r.pendentes+' publicador(es) ainda estão como “Pendente”.';
+  }
+  $('#avisoPend').hidden = !aviso; $('#avisoPend').textContent = aviso.trim();
+  $('#btnEnviarSec').hidden = cong;
+  document.querySelectorAll('[data-share]').forEach(b=>b.hidden=!PODE_SHARE);
+  $('#modal').classList.add('aberto');
+};
+$('#btnFechar').onclick = ()=>$('#modal').classList.remove('aberto');
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') $('#modal').classList.remove('aberto'); });
+$('#btnPDF').onclick = ()=>baixar(gerarPDF(cvAtual), baseAtual+'.pdf');
+$('#btnPNG').onclick = async ()=>baixar(await canvasParaPNG(cvAtual), baseAtual+'.png');
+$('#btnSharePDF').onclick = ()=>compartilhar(gerarPDF(cvAtual), baseAtual+'.pdf');
+$('#btnSharePNG').onclick = async ()=>compartilhar(await canvasParaPNG(cvAtual), baseAtual+'.png');
+
+// Arquivo de dados para o secretário
+function pacoteSecretario(){
+  return {
+    tipo:'relatorio-grupo', versao:1, mes:cur, geradoEm:hojeISO(),
+    congregacao:db.congregacao||'', grupo:db.grupo||'', anciao:db.anciao||'', ajudante:db.ajudante||'',
+    pubs: idsDoMes(cur).map(id=>{ const p=pubPorId(id), e=entrada(cur,id);
+      return {nome:p.nome, secId:p.secId||'', priv:privDe(cur,id), tipo:e.tipo, part:e.part, horas:e.tipo==='pub'?'':(e.horas||''), estudos:e.estudos||'', obs:e.obs||''}; })
+  };
+}
+$('#btnEnviarSec').onclick = ()=>{
+  if(!db.grupo){ alert('Antes, coloque o nome do grupo em Config. (ex.: “Grupo 5”). O secretário usa esse nome para saber de qual grupo é o arquivo.'); return; }
+  const blob = new Blob([JSON.stringify(pacoteSecretario())], {type:'application/json'});
+  const nome = nomeSeguro(db.grupo+' '+nomeMes(cur))+'-para-secretario.json';
+  if(PODE_SHARE) compartilhar(blob, nome); else baixar(blob, nome);
+};
+
+// =====================================================================
+//  Primeira abertura
+// =====================================================================
+function boasVindas(){
+  abrirDlg(`<div class="cab"><b>Bem-vindo ao Serviços Congregacionais</b></div>
+    <p class="mini">Qual módulo você vai usar? Dá para trocar depois no botão “⇄ Módulos”, no topo.</p>
+    <div class="escolha">
+      ${botoesModulos()}
+      <button class="btn sec" data-escolha="backup">📂 Recebi um arquivo (lista do secretário, grupo ou backup)</button>
+    </div>`);
+  $('#dlgCaixa').onclick = e=>{
+    const b = e.target.closest('[data-escolha]'); if(!b || b.disabled) return;
+    if(b.dataset.escolha==='backup'){ $('#arqUniversal').click(); return; }
+    db.modo = b.dataset.escolha; primeiraVez = false; salvar(); fecharDlg();
+    if(db.modo==='pub'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e o seu. Depois cadastre as publicações na aba Estoque.'), 50); return; }
+    aba = 'config'; render();
+    setTimeout(()=>alert(db.modo==='sec'
+      ? 'Coloque o nome da congregação e do secretário. Depois cadastre os grupos (aba Grupos) ou importe os arquivos dos dirigentes.'
+      : 'Coloque o nome do grupo e da congregação. Depois cadastre os publicadores na aba Publicadores.'), 50);
+  };
+}
+
+render();
+if(primeiraVez) boasVindas();
+// PWA: funciona sem internet depois da primeira abertura (só no navegador; no APK não precisa)
+if(!NATIVO && 'serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+})();
+</script>
+</body>
+</html>
