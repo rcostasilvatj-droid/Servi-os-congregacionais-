@@ -384,6 +384,7 @@
       <button class="btn" id="btnNovaPub">+ Nova publicação</button>
       <button class="btn sec" id="btnVariasPub">📋 Adicionar várias</button>
     </div>
+    <button class="btn sec full" data-edicoes style="margin:-2px 0 10px">📰 Sentinela, Despertai! e apostila por edição</button>
     <input type="text" id="bBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
     <div class="filtros" id="bFiltros"></div>
     <div id="listaEstoque"></div>
@@ -459,6 +460,7 @@
         <label>Servo de publicações<input type="text" id="cfgRespPub" placeholder="Seu nome"></label>
         <button class="btn full" id="btnSalvarPub">Salvar configurações</button>
         <button class="btn sec full" data-catalogo>📚 Acrescentar as publicações da lista padrão que faltam</button>
+        <button class="btn sec full" data-edicoes>📰 Acrescentar A Sentinela, Despertai! e apostila por edição</button>
       </div>
     </div>
 
@@ -526,7 +528,7 @@ const ABAS = {
   pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
 };
 const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
-const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas e apostila', folheto:'Folhetos e convites', outro:'Outros'};
+const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', sentinela:'A Sentinela', despertai:'Despertai!', revista:'Apostila e outras revistas', folheto:'Folhetos e convites', outro:'Outros'};
 // Lista padrão (códigos conferidos no jw.org em dez/2026). Cada congregação pode editar, apagar ou acrescentar.
 // [nome, código, tipo, periodicidade, uso] — uso: 'publico' (para oferecer às pessoas), 'congregacao' (uso dos irmãos) ou 'ambos'
 const CATALOGO = [
@@ -534,14 +536,12 @@ const CATALOGO = [
   ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro','','publico'],
   ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch','','publico'],
   ['Aprenda com a Sabedoria de Jesus','wfg','broch','','publico'],
-  ['A Sentinela (edição para o público)','w','revista','','publico'], ['Despertai!','g','revista','','publico'],
   ['Convite para reuniões congregacionais','inv','folheto','','publico'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto','','publico'],
   ['Como Ter Uma Família Feliz?','t-fam','folheto','','publico'], ['Quem É o Verdadeiro Deus?','t-god','folheto','','publico'],
   ['Alguém Ouve Nossas Orações?','t-pry','folheto','','publico'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto','','publico'],
   ['Como o Reino de Deus Vai Resolver Nossos Problemas?','t-kng','folheto','','publico'], ['A Dor e a Tristeza Vão Acabar Algum Dia?','t-sfr','folheto','','publico'],
   ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto','','publico'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto','','publico'],
   ['A Última Semana de Jesus na Terra','fnw','folheto','','publico'],
-  ['A Sentinela (edição de estudo)','w','revista','','congregacao'], ['Apostila Vida e Ministério','mwb','revista','bimestral','congregacao'],
   ['Cante de Coração para Jeová (cânticos)','sjj','livro','','congregacao'],
   ['Ame as Pessoas — Faça Discípulos','lmd','broch','','congregacao'], ['Melhore Sua Leitura e Seu Ensino','','broch','','congregacao'],
   ['Examine as Escrituras Diariamente — 2027','es27','broch','','congregacao'],
@@ -550,10 +550,60 @@ const CATALOGO = [
   ['Ande Corajosamente com Deus','wcg','livro','','congregacao'], ['Princípios Bíblicos para a Vida Cristã','scl','livro','','congregacao'],
   ['Organizados para Fazer a Vontade de Jeová','od','livro','','congregacao']
 ];
+// Edições para o público de A Sentinela e Despertai! (conferidas no wol.jw.org em dez/2026).
+// 2015: mensais; 2016–2017: 6 por ano; 2018–2021: 3 por ano; depois: 1 por ano (A Sentinela não teve edição para o público em 2024).
+const EDICOES = {
+  wp: {nome:'A Sentinela (público)', cat:'sentinela', uso:'publico', anos:{2015:'m1',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2025:1,2026:1}},
+  g:  {nome:'Despertai!',            cat:'despertai', uso:'publico', anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2024:1,2025:1,2026:1}},
+  // Edição de estudo: 2015 saía dia 15 de cada mês; de 2016 em diante, uma por mês. Os meses novos são criados sozinhos.
+  w:  {nome:'A Sentinela (estudo)',  cat:'sentinela', uso:'congregacao', anos:{2015:'m15'}, mensalDesde:2016},
+  // Apostila: uma edição a cada 2 meses (Jan–Fev, Mar–Abr…), a partir de 2026; as próximas são criadas sozinhas.
+  mwb:{nome:'Apostila Vida e Ministério', cat:'revista', uso:'congregacao', anos:{}, bimestralDesde:2026}
+};
+const MES3 = MESES.map(m=>m.slice(0,3).toLowerCase());
+// lista todas as edições até o mês "ate" (AAAA-MM), inclusive
+function listaEdicoes(ate){
+  ate = ate || mover(chaveHoje,2);
+  const [ya,ma] = ate.split('-').map(Number), out = [];
+  const add = (cod,r,ano,k,nome,codigo)=>out.push({nome, codigo, cat:r.cat, uso:r.uso, ord:cod+' '+ano+' '+String(k).padStart(2,'0')});
+  Object.entries(EDICOES).forEach(([cod,r])=>{
+    Object.entries(r.anos).forEach(([ano,q])=>{
+      const yy = String(ano).slice(2);
+      if(typeof q==='string') MES3.forEach((m,k)=>add(cod,r,ano,k+1, cod+' '+(q==='m1'?'1.º ':q==='m15'?'15 ':'')+m+' · '+ano, cod+yy+'.'+String(k+1).padStart(2,'0')));
+      else for(let n=1;n<=q;n++) add(cod,r,ano,n, cod+' N.º '+n+' · '+ano, cod+yy+'.'+n);
+    });
+    if(r.mensalDesde) for(let y=r.mensalDesde; y<=ya; y++) for(let k=1;k<=12 && (y<ya||k<=ma);k++)
+      add(cod,r,y,k, cod+' '+MES3[k-1]+' · '+y, cod+String(y).slice(2)+'.'+String(k).padStart(2,'0'));
+    if(r.bimestralDesde) for(let y=r.bimestralDesde; y<=ya; y++) for(let k=1;k<=11 && (y<ya||k<=ma);k+=2)
+      add(cod,r,y,k, cod+' '+MES3[k-1]+'–'+MES3[k]+' · '+y, cod+String(y).slice(2)+'.'+String(k).padStart(2,'0'));
+  });
+  return out;
+}
+function novaEdicao(e){ db.balcao.itens.push({id:novoId('p'), nome:e.nome, codigo:e.codigo, ord:e.ord, cat:e.cat, minimo:0, ativo:true, periodo:'', uso:e.uso||'publico'}); }
+function carregarEdicoes(){
+  let n = 0;
+  listaEdicoes().forEach(e=>{ if(db.balcao.itens.some(i=>norm(i.nome)===norm(e.nome))) return; novaEdicao(e); n++; });
+  salvar(); return n;
+}
+// Quem já usa as edições recebe sozinho as novas (Sentinela de estudo e apostila) quando chega o mês delas.
+// Só cria edições do mês que está sendo visto em diante: as antigas que a pessoa apagou não voltam.
+function edicoesNovasDoMes(){
+  if(!db.balcao.itens.some(i=>i.ord)) return;
+  const de = cur<chaveHoje ? cur : chaveHoje, ate = mover(cur>chaveHoje?cur:chaveHoje, 2);
+  let n = 0;
+  listaEdicoes(ate).forEach(e=>{
+    const [, ano, k] = e.ord.split(' ');
+    if(ano+'-'+k < de) return;
+    if(!EDICOES[e.ord.split(' ')[0]].mensalDesde && !EDICOES[e.ord.split(' ')[0]].bimestralDesde) return;
+    if(db.balcao.itens.some(i=>norm(i.nome)===norm(e.nome))) return;
+    novaEdicao(e); n++;
+  });
+  if(n) salvar();
+}
 const USOS = {publico:'Para o público', congregacao:'Uso da congregação', ambos:'Público e congregação'};
 const USO_CURTO = {publico:'Público', congregacao:'Uso', ambos:'Ambos'};
 function usoPadrao(nome){ const c = CATALOGO.find(x=>norm(x[0])===norm(nome)); return c ? c[4] : 'publico'; }
-const ORDEM_CAT = ['biblia','livro','broch','revista','folheto','outro'];
+const ORDEM_CAT = ['biblia','livro','broch','sentinela','despertai','revista','folheto','outro'];
 // Módulos do app. "pronto:false" aparece na escolha como "em breve".
 const MODULOS = {
   grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
@@ -584,7 +634,13 @@ function migrar(d){
   if(!d.balcao || typeof d.balcao!=='object') d.balcao = novoBalcao();
   ['itens','movs','pedidos','inventarios'].forEach(k=>{ if(!Array.isArray(d.balcao[k])) d.balcao[k]=[]; });
   if(d.balcao.conf===undefined) d.balcao.conf = null;
-  d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome); });
+  d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome);
+    if(i.cat==='revista'){ const n = norm(i.nome); if(n.startsWith('a sentinela')) i.cat = 'sentinela'; else if(n.startsWith('despertai')) i.cat = 'despertai'; } });
+  // Sentinela (público) e Despertai! agora são uma publicação por edição: o item "genérico" sem nenhum lançamento é retirado
+  d.balcao.itens = d.balcao.itens.filter(i=>{
+    const generico = ['a sentinela (edicao para o publico)','despertai!','a sentinela (edicao de estudo)','apostila vida e ministerio'].includes(norm(i.nome));
+    return !(generico && !d.balcao.movs.some(m=>m.itemId===i.id) && !d.balcao.pedidos.some(x=>x.itemId===i.id));
+  });
   if(typeof d.usuario!=='string') d.usuario = '';
   if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
   if(!Array.isArray(d.familias)) d.familias = [];
@@ -1741,7 +1797,7 @@ $('#btnExportar').onclick = ()=>{
 //  O estoque não é guardado: é sempre a soma das entradas, saídas e ajustes (assim nunca fica "desencontrado").
 // =====================================================================
 function saldos(){ const s = {}; db.balcao.movs.forEach(m=>{ s[m.itemId] = (s[m.itemId]||0) + (m.tipo==='saida' ? -m.qtd : m.qtd); }); return s; }
-function itensAtivos(){ return db.balcao.itens.filter(i=>i.ativo!==false).sort(ordenarNome); }
+function itensAtivos(){ const k = i=>i.ord || i.nome; return db.balcao.itens.filter(i=>i.ativo!==false).sort((a,b)=>String(k(a)).localeCompare(String(k(b)),'pt',{numeric:true,sensitivity:'base'})); }
 function itensBaixos(){ const s = saldos(); return itensAtivos().filter(i=>(Number(i.minimo)||0)>0 && (s[i.id]||0) < Number(i.minimo)); }
 function estoqueTotal(){ const s = saldos(); return itensAtivos().reduce((t,i)=>t+Math.max(0,s[i.id]||0),0); }
 function itemPorId(id){ return db.balcao.itens.find(i=>i.id===id); }
@@ -1757,7 +1813,10 @@ function opcoesCat(sel){ return Object.entries(CATS).map(([k,t])=>`<option value
 // ---------- Estoque ----------
 function renderEstoque(){
   const s = saldos(), baixos = itensBaixos();
+  edicoesNovasDoMes();
   $('#bTotal').textContent = estoqueTotal();
+  const temTodas = listaEdicoes().every(e=>db.balcao.itens.some(i=>norm(i.nome)===norm(e.nome)));
+  document.querySelector('#aba-estoque [data-edicoes]').hidden = temTodas || !db.balcao.itens.length;
   $('#bBaixo').textContent = baixos.length;
   $('#bPend').textContent = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
   const cats = [...new Set(itensAtivos().map(i=>i.cat||'outro'))];
@@ -1878,7 +1937,7 @@ function dlgMov(itemId, tipo){
 // Apostila: sai de 2 em 2 meses (Jan–Fev, Mar–Abr, ... Nov–Dez)
 function edicaoBimestral(k){ const [y,m]=k.split('-').map(Number), i=m%2 ? m-1 : m-2; return MESES[i]+'–'+MESES[i+1]+' de '+y; }
 function carregarCatalogo(){
-  let n = 0;
+  let n = carregarEdicoes();
   CATALOGO.forEach(([nome,codigo,cat,per,uso])=>{
     if(db.balcao.itens.some(i=>norm(i.nome)===norm(nome))) return;
     db.balcao.itens.push({id:novoId('p'), nome, codigo, cat, minimo:0, ativo:true, periodo:per||'', uso:uso||'publico'}); n++;
@@ -1907,6 +1966,7 @@ function ajustarBalanco(itemId, tipo, total){
   salvar(); return true;
 }
 function renderMovs(){
+  edicoesNovasDoMes();
   const B = balancoDoMes(cur), busca = norm($('#balBusca').value);
   let tE=0, tS=0, tF=0; Object.values(B).forEach(x=>{ tE+=x.ent; tS+=x.sai; tF+=Math.max(0,x.fim); });
   $('#mEnt').textContent = tE; $('#mSai').textContent = tS; $('#mFim').textContent = tF;
@@ -1949,6 +2009,11 @@ $('#listaBal').addEventListener('change', e=>{
   ajustarBalanco(id, inp.dataset.t, v); renderMovs();
 });
 document.addEventListener('click', e=>{
+  if(e.target.closest('[data-edicoes]')){
+    const n = carregarEdicoes(); render();
+    alert(n+' edição(ões) adicionada(s): A Sentinela (público e estudo) e Despertai! desde 2015, e a apostila desde 2026.\nElas ficam nas categorias “A Sentinela” e “Despertai!”. Desative (✎) as que a congregação não tem mais.');
+    return;
+  }
   if(!e.target.closest('[data-catalogo]')) return;
   const n = carregarCatalogo(); render();
   alert(n+' publicação(ões) adicionada(s) da lista padrão.\nConfira os códigos com a lista de pedidos da filial (JW Hub) e edite o que precisar no ✎ da aba Estoque.');
