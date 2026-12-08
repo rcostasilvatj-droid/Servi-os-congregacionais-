@@ -528,23 +528,31 @@ const ABAS = {
 const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
 const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas e apostila', folheto:'Folhetos e convites', outro:'Outros'};
 // Lista padrão (códigos conferidos no jw.org em dez/2026). Cada congregação pode editar, apagar ou acrescentar.
+// [nome, código, tipo, periodicidade, uso] — uso: 'publico' (para oferecer às pessoas), 'congregacao' (uso dos irmãos) ou 'ambos'
 const CATALOGO = [
-  ['Bíblia — tamanho normal','nwt','biblia'], ['Bíblia — tamanho pequeno','','biblia'], ['Bíblia — letra grande','','biblia'],
-  ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro'],
-  ['A Palavra de Deus É a Verdade — Um Guia Para Seu Estudo da Bíblia','gwt','livro'],
-  ['Ande Corajosamente com Deus','wcg','livro'], ['Princípios Bíblicos para a Vida Cristã','scl','livro'],
-  ['Organizados para Fazer a Vontade de Jeová','od','livro'],
-  ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch'],
-  ['Ame as Pessoas — Faça Discípulos','lmd','broch'], ['Examine as Escrituras Diariamente','es','broch'],
-  ['Apostila Vida e Ministério','mwb','revista','bimestral'], ['A Sentinela (edição para o público)','w','revista'],
-  ['A Sentinela (edição de estudo)','w','revista'], ['Despertai!','g','revista'],
-  ['Convite para reuniões congregacionais','inv','folheto'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto'],
-  ['Como Ter Uma Família Feliz?','t-fam','folheto'], ['Quem É o Verdadeiro Deus?','t-god','folheto'],
-  ['Alguém Ouve Nossas Orações?','t-pry','folheto'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto'],
-  ['Como o Reino de Deus Vai Resolver Nossos Problemas?','t-kng','folheto'], ['A Dor e a Tristeza Vão Acabar Algum Dia?','t-sfr','folheto'],
-  ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto'],
-  ['A Última Semana de Jesus na Terra','fnw','folheto']
+  ['Bíblia — tamanho normal','nwt','biblia','','ambos'], ['Bíblia — tamanho pequeno','','biblia','','ambos'], ['Bíblia — letra grande','','biblia','','ambos'],
+  ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro','','publico'],
+  ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch','','publico'],
+  ['Aprenda com a Sabedoria de Jesus','wfg','broch','','publico'],
+  ['A Sentinela (edição para o público)','w','revista','','publico'], ['Despertai!','g','revista','','publico'],
+  ['Convite para reuniões congregacionais','inv','folheto','','publico'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto','','publico'],
+  ['Como Ter Uma Família Feliz?','t-fam','folheto','','publico'], ['Quem É o Verdadeiro Deus?','t-god','folheto','','publico'],
+  ['Alguém Ouve Nossas Orações?','t-pry','folheto','','publico'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto','','publico'],
+  ['Como o Reino de Deus Vai Resolver Nossos Problemas?','t-kng','folheto','','publico'], ['A Dor e a Tristeza Vão Acabar Algum Dia?','t-sfr','folheto','','publico'],
+  ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto','','publico'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto','','publico'],
+  ['A Última Semana de Jesus na Terra','fnw','folheto','','publico'],
+  ['A Sentinela (edição de estudo)','w','revista','','congregacao'], ['Apostila Vida e Ministério','mwb','revista','bimestral','congregacao'],
+  ['Cante de Coração para Jeová (cânticos)','sjj','livro','','congregacao'],
+  ['Ame as Pessoas — Faça Discípulos','lmd','broch','','congregacao'], ['Melhore Sua Leitura e Seu Ensino','','broch','','congregacao'],
+  ['Examine as Escrituras Diariamente — 2027','es27','broch','','congregacao'],
+  ['Programação de leitura da Bíblia para a Celebração','mbs','broch','','congregacao'],
+  ['A Palavra de Deus É a Verdade — Um Guia Para Seu Estudo da Bíblia','gwt','livro','','congregacao'],
+  ['Ande Corajosamente com Deus','wcg','livro','','congregacao'], ['Princípios Bíblicos para a Vida Cristã','scl','livro','','congregacao'],
+  ['Organizados para Fazer a Vontade de Jeová','od','livro','','congregacao']
 ];
+const USOS = {publico:'Para o público', congregacao:'Uso da congregação', ambos:'Público e congregação'};
+const USO_CURTO = {publico:'Público', congregacao:'Uso', ambos:'Ambos'};
+function usoPadrao(nome){ const c = CATALOGO.find(x=>norm(x[0])===norm(nome)); return c ? c[4] : 'publico'; }
 const ORDEM_CAT = ['biblia','livro','broch','revista','folheto','outro'];
 // Módulos do app. "pronto:false" aparece na escolha como "em breve".
 const MODULOS = {
@@ -576,6 +584,7 @@ function migrar(d){
   if(!d.balcao || typeof d.balcao!=='object') d.balcao = novoBalcao();
   ['itens','movs','pedidos','inventarios'].forEach(k=>{ if(!Array.isArray(d.balcao[k])) d.balcao[k]=[]; });
   if(d.balcao.conf===undefined) d.balcao.conf = null;
+  d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome); });
   if(typeof d.usuario!=='string') d.usuario = '';
   if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
   if(!Array.isArray(d.familias)) d.familias = [];
@@ -1752,11 +1761,12 @@ function renderEstoque(){
   $('#bBaixo').textContent = baixos.length;
   $('#bPend').textContent = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
   const cats = [...new Set(itensAtivos().map(i=>i.cat||'outro'))];
-  $('#bFiltros').innerHTML = [['todos','Todos'],['baixo','Estoque baixo'+(baixos.length?' ('+baixos.length+')':'')]].concat(cats.map(c=>[c,CATS[c]||'Outros']))
+  $('#bFiltros').innerHTML = [['todos','Todos'],['baixo','Estoque baixo'+(baixos.length?' ('+baixos.length+')':'')],['u:publico','Para o público'],['u:congregacao','Uso da congregação']].concat(cats.map(c=>[c,CATS[c]||'Outros']))
     .map(([k,t])=>`<button class="chip ${filtroEst===k?'ativo':''}" data-fest="${k}">${t}</button>`).join('');
   const busca = norm($('#bBusca').value);
   let lista = itensAtivos();
   if(filtroEst==='baixo') lista = baixos;
+  else if(filtroEst.startsWith('u:')) lista = lista.filter(i=>i.uso===filtroEst.slice(2) || i.uso==='ambos');
   else if(filtroEst!=='todos') lista = lista.filter(i=>(i.cat||'outro')===filtroEst);
   if(busca) lista = lista.filter(i=>norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
   if(!db.balcao.itens.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br><button class="btn" data-catalogo style="margin:10px 0">📚 Carregar lista padrão de publicações</button><br>Ou use “+ Nova publicação” / “Adicionar várias”.</div>'; return; }
@@ -1765,7 +1775,7 @@ function renderEstoque(){
     const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
     return `<div class="item ${baixo?'baixo':q<=0?'zero':''}" data-item="${i.id}">
       <div class="qtd">${q}</div>
-      <div class="info"><b>${esc(i.nome)}</b><small>${i.codigo?esc(i.codigo)+' · ':''}${CATS[i.cat]||'Outros'}${min?' · mínimo '+min:''}${baixo?' · <span class="vermelho">repor '+(min-q)+'</span>':''}</small></div>
+      <div class="info"><b>${esc(i.nome)}</b><small>${i.codigo?esc(i.codigo)+' · ':''}${CATS[i.cat]||'Outros'} · ${USO_CURTO[i.uso]||'Público'}${min?' · mínimo '+min:''}${baixo?' · <span class="vermelho">repor '+(min-q)+'</span>':''}</small></div>
       <div class="ac"><button data-acao="saida" title="Saída">−</button><button data-acao="entrada" title="Entrada">+</button><button data-acao="editar" title="Editar">✎</button></div>
     </div>`; }).join('');
 }
@@ -1784,6 +1794,7 @@ function editarItem(id){
       <label>Nome<input type="text" id="iNome" value="${esc(i.nome)}" placeholder="Ex.: Bíblia de letra grande"></label>
       <label>Código / sigla (opcional)<input type="text" id="iCod" value="${esc(i.codigo||'')}" placeholder="Ex.: lff"></label>
       <label>Tipo<select id="iCat">${opcoesCat(i.cat||'outro')}</select></label>
+      <label>Para quem<select id="iUso">${Object.entries(USOS).map(([k,t])=>`<option value="${k}" ${k===(i.uso||'publico')?'selected':''}>${t}</option>`).join('')}</select></label>
       <label class="ck" style="flex-direction:row;font-weight:400"><input type="checkbox" id="iBim" ${i.periodo==='bimestral'?'checked':''}> Sai de 2 em 2 meses (como a apostila)</label>
       <label>Estoque mínimo (avisa quando ficar abaixo; 0 = sem aviso)<input type="number" id="iMin" inputmode="numeric" min="0" value="${esc(i.minimo||'')}"></label>
       ${id?'':'<label>Quantidade que já tem agora<input type="number" id="iIni" inputmode="numeric" min="0" placeholder="0"></label>'}
@@ -1794,7 +1805,7 @@ function editarItem(id){
     if(e.target.id==='iOk'){
       const nome = $('#iNome').value.trim(); if(!nome){ alert('Informe o nome.'); return; }
       const outro = itemPorNome(nome); if(outro && outro.id!==id && outro.ativo!==false){ alert('Já existe “'+outro.nome+'”.'); return; }
-      const dados = {nome, codigo:$('#iCod').value.trim(), cat:$('#iCat').value, minimo:Math.max(0,inteiro($('#iMin').value)), periodo:$('#iBim').checked?'bimestral':''};
+      const dados = {nome, codigo:$('#iCod').value.trim(), cat:$('#iCat').value, minimo:Math.max(0,inteiro($('#iMin').value)), periodo:$('#iBim').checked?'bimestral':'', uso:$('#iUso').value};
       if(id) Object.assign(i, dados);
       else {
         const novo = Object.assign({id:novoId('p'), ativo:true}, dados); db.balcao.itens.push(novo);
@@ -1815,6 +1826,7 @@ $('#btnVariasPub').onclick = ()=>{
     <p class="mini">Uma por linha. Se quiser, coloque a quantidade atual depois de um ponto e vírgula. Ex.:<br><i>Bíblia de letra grande; 4</i></p>
     <div class="form">
       <label>Tipo de todas<select id="vCat">${opcoesCat('livro')}</select></label>
+      <label>Para quem<select id="vUso">${Object.entries(USOS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>
       <textarea class="lista" id="vTxt" placeholder="Uma publicação por linha"></textarea>
       <button class="btn full" id="vOk">Adicionar</button>
     </div>`);
@@ -1825,7 +1837,7 @@ $('#btnVariasPub').onclick = ()=>{
       const [nome, q] = l.split(';').map(x=>x.trim());
       if(!nome) return;
       if(itemPorNome(nome)){ rep++; return; }
-      const it = {id:novoId('p'), nome, codigo:'', cat:$('#vCat').value, minimo:0, ativo:true};
+      const it = {id:novoId('p'), nome, codigo:'', cat:$('#vCat').value, minimo:0, ativo:true, uso:$('#vUso').value};
       db.balcao.itens.push(it); n++;
       const ini = Math.max(0,inteiro(q)); if(ini) db.balcao.movs.push({id:novoId('m'), data:hojeISO(), itemId:it.id, tipo:'ajuste', qtd:ini, obs:'Estoque inicial'});
     });
@@ -1867,9 +1879,9 @@ function dlgMov(itemId, tipo){
 function edicaoBimestral(k){ const [y,m]=k.split('-').map(Number), i=m%2 ? m-1 : m-2; return MESES[i]+'–'+MESES[i+1]+' de '+y; }
 function carregarCatalogo(){
   let n = 0;
-  CATALOGO.forEach(([nome,codigo,cat,per])=>{
+  CATALOGO.forEach(([nome,codigo,cat,per,uso])=>{
     if(db.balcao.itens.some(i=>norm(i.nome)===norm(nome))) return;
-    db.balcao.itens.push({id:novoId('p'), nome, codigo, cat, minimo:0, ativo:true, periodo:per||''}); n++;
+    db.balcao.itens.push({id:novoId('p'), nome, codigo, cat, minimo:0, ativo:true, periodo:per||'', uso:uso||'publico'}); n++;
   });
   salvar(); return n;
 }
@@ -1908,7 +1920,7 @@ function renderMovs(){
       html += `<div class="catTit">${CATS[c]}</div>`;
       doCat.forEach(i=>{ const x = B[i.id], min = Number(i.minimo)||0, baixo = min>0 && x.fim<min;
         html += `<div class="bal ${baixo?'baixo':''}" data-bal="${i.id}">
-          <div class="nome">${esc(i.nome)}${i.codigo?' <span class="tag">'+esc(i.codigo)+'</span>':''}</div>
+          <div class="nome">${esc(i.nome)}${i.codigo?' <span class="tag">'+esc(i.codigo)+'</span>':''} <span class="tag ${i.uso==='congregacao'?'man':'ok'}">${USO_CURTO[i.uso]||'Público'}</span></div>
           ${i.periodo==='bimestral'?`<div class="ed">Edição: ${edicaoBimestral(cur)}</div>`:''}
           <div class="nums">
             <div><span>Anterior</span><b>${x.ant}</b></div>
@@ -2139,7 +2151,7 @@ function desenharRelatorioEstoque(){
     const i = l.i, b = B[i.id], min = Number(i.minimo)||0, baixo = min>0 && b.fim<min;
     if(baixo){ ctx.fillStyle='#fbeae8'; ctx.fillRect(M,y,W-2*M,ROW); } else if(k%2===1){ ctx.fillStyle='#f7f5fb'; ctx.fillRect(M,y,W-2*M,ROW); }
     k++;
-    const v = [i.nome, i.codigo||'', b.ant, b.ent, b.sai, b.fim+(b.aj?' ('+(b.aj>0?'+':'')+b.aj+' conf.)':'')+(baixo?'  ⚠':'')];
+    const v = [i.nome+(i.uso==='congregacao'?' (uso)':''), i.codigo||'', b.ant, b.ent, b.sai, b.fim+(b.aj?' ('+(b.aj>0?'+':'')+b.aj+' conf.)':'')+(baixo?'  ⚠':'')];
     cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===0||c===5?'600 ':'')+'19px '+F;
       ctx.fillStyle = c===5&&(baixo||b.fim<0) ? '#c0392b' : c===1 ? '#5d6778' : c===3&&b.ent ? '#1f8a4c' : c===4&&b.sai ? '#c0392b' : '#1d2430';
       ctx.fillText(cortar(ctx,String(v[c]),w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
