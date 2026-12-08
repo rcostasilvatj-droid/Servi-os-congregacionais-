@@ -387,6 +387,7 @@
     <button class="btn sec full" data-edicoes style="margin:-2px 0 10px">📰 Sentinela, Despertai! e apostila por edição</button>
     <input type="text" id="bBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
     <div class="filtros" id="bFiltros"></div>
+    <div class="filtros" id="bSub" hidden></div>
     <div id="listaEstoque"></div>
   </section>
 
@@ -398,6 +399,8 @@
     </div>
     <p class="mini" style="margin:0 2px 10px">Digite quanto <b>entrou</b> e quanto <b>saiu</b> de cada publicação no mês. O estoque do fim do mês é calculado sozinho e passa para o mês seguinte. Use ‹ › no topo para ver os meses anteriores.</p>
     <input type="text" id="balBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
+    <div class="filtros" id="balFiltros"></div>
+    <div class="filtros" id="balSub" hidden></div>
     <div id="listaBal"></div>
     <details class="painel" style="margin-top:12px"><summary>Lançamentos do mês (um por um)</summary>
       <button class="btn sec full" id="btnNovoMov" style="margin:10px 0">+ Registrar entrada ou saída avulsa</button>
@@ -416,6 +419,36 @@
 
   <section id="aba-invent" hidden>
     <div id="inventBox"></div>
+  </section>
+
+  <!-- ===== TERRITÓRIOS ===== -->
+  <section id="aba-terrs" hidden>
+    <div class="resumo">
+      <div><b id="tTotal">0</b><span>territórios</span></div>
+      <div class="ruim"><b id="tAtras">0</b><span>parados há muito tempo</span></div>
+      <div><b id="tMes">0</b><span>saídas neste mês</span></div>
+    </div>
+    <div class="botoes" style="margin:0 0 10px">
+      <button class="btn" id="btnNovoTerr">+ Novo território</button>
+    </div>
+    <input type="text" id="tBusca" placeholder="🔍 Buscar número ou bairro..." style="width:100%;margin-bottom:8px">
+    <div class="filtros" id="tFiltros"></div>
+    <div id="listaTerr"></div>
+  </section>
+
+  <section id="aba-saidas" hidden>
+    <div class="resumo">
+      <div><b id="sQtd">0</b><span>saídas no mês</span></div>
+      <div><b id="sTerrs">0</b><span>territórios trabalhados</span></div>
+      <div><b id="sCompl">0</b><span>trabalhados por completo</span></div>
+    </div>
+    <button class="btn verde full" id="btnNovaSaida" style="margin-bottom:10px">+ Saída de campo (e mensagem do WhatsApp)</button>
+    <div id="listaSaidas"></div>
+  </section>
+
+  <section id="aba-tmapa" hidden>
+    <div id="mapaBox"></div>
+    <div class="painel" style="margin-top:12px"><h2>Mapa de cada território</h2><div id="mapaLista"></div></div>
   </section>
 
   <!-- ===== CONFIG (todos os módulos) ===== -->
@@ -461,6 +494,18 @@
         <button class="btn full" id="btnSalvarPub">Salvar configurações</button>
         <button class="btn sec full" data-catalogo>📚 Acrescentar as publicações da lista padrão que faltam</button>
         <button class="btn sec full" data-edicoes>📰 Acrescentar A Sentinela, Despertai! e apostila por edição</button>
+      </div>
+    </div>
+
+    <div class="painel" id="cfgTerrBox">
+      <h2>Territórios</h2>
+      <div class="form">
+        <label>Congregação<input type="text" id="cfgCongTerr" placeholder="Ex.: Congregação Central"></label>
+        <label>Link do mapa geral da congregação (Google My Maps)<input type="url" id="cfgMapa" placeholder="https://www.google.com/maps/d/..."></label>
+        <label>Avisar quando um território ficar quantos meses sem ser trabalhado?<input type="number" id="cfgTerrMeses" min="1" max="24" inputmode="numeric"></label>
+        <label>Modelo da mensagem do WhatsApp<textarea class="lista" id="cfgModelo" style="min-height:120px"></textarea></label>
+        <p class="mini" style="margin:0">Pode usar: {DIA} {PERIODO} {DATA} {NUMERO} {LOCAL} {DIRIGENTE} {LINK}. A linha com {LINK} some quando o território não tem link.</p>
+        <button class="btn full" id="btnSalvarTerr">Salvar configurações</button>
       </div>
     </div>
 
@@ -525,9 +570,10 @@ const PRIV_CURTO = {pub:'Publicador', bat:'Batizado', sm:'Servo min.', anc:'Anci
 const ABAS = {
   grupo: [['mes','Relatório'],['pubs','Irmãos'],['past','Pastoreio'],['hist','Histórico'],['config','Config']],
   sec:   [['cong','Relatórios'],['assist','Assistência'],['grupos','Grupos'],['irmaos','Irmãos'],['config','Config']],
-  pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
+  pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']],
+  terr:  [['terrs','Territórios'],['saidas','Saídas'],['tmapa','Mapa'],['config','Config']]
 };
-const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
+const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','terrs','saidas','tmapa','config'];
 const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', sentinela:'A Sentinela', despertai:'Despertai!', revista:'Apostila e outras revistas', folheto:'Folhetos e convites', outro:'Outros'};
 // Lista padrão (códigos conferidos no jw.org em dez/2026). Cada congregação pode editar, apagar ou acrescentar.
 // [nome, código, tipo, periodicidade, uso] — uso: 'publico' (para oferecer às pessoas), 'congregacao' (uso dos irmãos) ou 'ambos'
@@ -609,7 +655,7 @@ const MODULOS = {
   grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
   sec:  {icone:'🗂️', nome:'Secretário', desc:'Relatórios de todos os grupos e assistência às reuniões', inicio:'cong', pronto:true},
   pub:  {icone:'📚', nome:'Publicações', desc:'Estoque, pedidos dos irmãos e inventário', inicio:'estoque', pronto:true},
-  terr: {icone:'📍', nome:'Territórios', desc:'Controle dos territórios e mapas da congregação', inicio:'config', pronto:false}
+  terr: {icone:'📍', nome:'Territórios', desc:'Cartões, saídas de campo, mensagem do WhatsApp e mapas', inicio:'terrs', pronto:true}
 };
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const DIAS_CURTO = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -617,7 +663,7 @@ const DIAS_CURTO = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 // ---------- Dados ----------
 function novoDb(){
   return { versao:2, modo:null, grupo:'', congregacao:'', anciao:'', ajudante:'', secretario:'',
-    seq:0, publicadores:[], meses:{}, pastoreio:{}, pastoreioMeses:6, familias:[], sec:{grupos:[], irmaos:[], apelidos:{}, assist:{}, diasReuniao:{meio:4, fim:0}}, usuario:'', balcao:novoBalcao() };
+    seq:0, publicadores:[], meses:{}, pastoreio:{}, pastoreioMeses:6, familias:[], sec:{grupos:[], irmaos:[], apelidos:{}, assist:{}, diasReuniao:{meio:4, fim:0}}, usuario:'', balcao:novoBalcao(), terr:{itens:[], saidas:[], mapa:'', alertaMeses:4, modelo:''} };
 }
 function novoBalcao(){ return {itens:[], movs:[], pedidos:[], inventarios:[], conf:null, responsavel:''}; 
 }
@@ -642,6 +688,12 @@ function migrar(d){
     return !(generico && !d.balcao.movs.some(m=>m.itemId===i.id) && !d.balcao.pedidos.some(x=>x.itemId===i.id));
   });
   if(typeof d.usuario!=='string') d.usuario = '';
+  if(!d.terr || typeof d.terr!=='object') d.terr = {};
+  if(!Array.isArray(d.terr.itens)) d.terr.itens = [];
+  if(!Array.isArray(d.terr.saidas)) d.terr.saidas = [];
+  if(typeof d.terr.mapa!=='string') d.terr.mapa = '';
+  if(!d.terr.alertaMeses) d.terr.alertaMeses = 4;
+  if(typeof d.terr.modelo!=='string') d.terr.modelo = '';
   if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
   if(!Array.isArray(d.familias)) d.familias = [];
   d.versao = 2;
@@ -663,7 +715,7 @@ const hoje = new Date();
 const chaveHoje = chaveMes(hoje);
 let cur = chaveHoje;
 let aba = 'inicio';   // o app sempre abre na tela inicial
-let filtro = 'todos', filtroPast = 'todos', filtroEst = 'todos', filtroPed = 'pendente';
+let filtro = 'todos', filtroPast = 'todos', filtroEst = 'todos', filtroPed = 'pendente', subEst = 'todos', filtroBal = 'todos', subBal = 'todos';
 
 function chaveMes(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function nomeMes(k){ const [y,m]=k.split('-'); return MESES[+m-1]+' de '+y; }
@@ -787,7 +839,7 @@ function render(){
     renderInicio(); return;
   }
   const m = ABAS[db.modo] ? db.modo : 'grupo', sec = m==='sec';
-  $('#tituloApp').textContent = sec ? (db.congregacao || 'Congregação') : m==='pub' ? 'Publicações' : (db.grupo || 'Meu grupo');
+  $('#tituloApp').textContent = sec ? (db.congregacao || 'Congregação') : m==='pub' ? 'Publicações' : m==='terr' ? 'Territórios' : (db.grupo || 'Meu grupo');
   const sub = sec ? 'Secretário' : (db.congregacao||'');
   $('#subApp').textContent = sub; $('#subApp').hidden = !sub;
   $('#mesLabel').textContent = nomeMes(cur);
@@ -797,16 +849,17 @@ function render(){
   if(!lista.some(a=>a[0]===aba)) aba = lista[0][0];
   const alertas = {};
   if(m==='grupo') alertas.past = pastoreioAtrasados().length;
+  if(m==='terr') alertas.terrs = terrAtrasados().length;
   if(m==='pub'){ alertas.estoque = itensBaixos().length; alertas.pedidos = db.balcao.pedidos.filter(x=>x.status==='pendente').length; }
   $('#nav').innerHTML = lista.map(([k,t])=>`<button data-aba="${k}" class="${k===aba?'ativo':''}">${t}${alertas[k]?`<span class="alerta">${alertas[k]}</span>`:''}</button>`).join('');
   TODAS_ABAS.forEach(a=>$('#aba-'+a).hidden = a!==aba);
-  const comMes = ['mes','cong','assist','movs'].includes(aba);
+  const comMes = ['mes','cong','assist','movs','saidas'].includes(aba);
   $('.mesnav').hidden = !comMes;
-  $('#barra').hidden = !(comMes || aba==='estoque');
+  $('#barra').hidden = !((comMes && aba!=='saidas') || aba==='estoque' || aba==='terrs');
   $('#btnGerar').textContent = aba==='cong' ? '📄 Gerar relatório da congregação' : aba==='assist' ? '📄 Gerar relatório de assistência'
-    : (aba==='estoque'||aba==='movs') ? '📄 Gerar balanço do mês' : '📄 Gerar relatório do mês';
+    : (aba==='estoque'||aba==='movs') ? '📄 Gerar balanço do mês' : aba==='terrs' ? '📄 Gerar registro de territórios' : '📄 Gerar relatório do mês';
   ({mes:renderMes, pubs:renderPubs, past:renderPast, hist:renderHist, cong:renderCong, assist:renderAssist, grupos:renderGrupos,
-    irmaos:renderIrmaos, estoque:renderEstoque, movs:renderMovs, pedidos:renderPedidos, invent:renderInvent, config:renderConfig})[aba]();
+    irmaos:renderIrmaos, terrs:renderTerrs, saidas:renderSaidas, tmapa:renderTMapa, estoque:renderEstoque, movs:renderMovs, pedidos:renderPedidos, invent:renderInvent, config:renderConfig})[aba]();
 }
 
 // ---------- Tela inicial ----------
@@ -814,7 +867,7 @@ const COR_TILE = {grupo:'#dce8fb', sec:'#ece4fb', pub:'#dff3e4', terr:'#fde7d6'}
 function renderInicio(){
   const nome = (db.usuario||'').trim().split(' ')[0];
   $('#ola').innerHTML = (nome ? 'Olá, '+esc(nome)+'!' : 'Olá!')+'<small>Como podemos servir à congregação hoje?</small>';
-  const badge = {grupo: pastoreioAtrasados().length, pub: itensBaixos().length};
+  const badge = {grupo: pastoreioAtrasados().length, pub: itensBaixos().length, terr: terrAtrasados().length};
   $('#tiles').innerHTML = Object.entries(MODULOS).map(([k,m])=>`<button class="tile" data-mod="${k}" style="background:${COR_TILE[k]}" ${m.pronto?'':'disabled'}>
       ${badge[k]?`<span class="badge">${badge[k]}</span>`:''}<span class="ic">${m.icone}</span>${m.nome}${m.pronto?'':'<small>em breve</small>'}</button>`).join('');
   const nIrmaos = Math.max(db.sec.irmaos.length, db.publicadores.filter(p=>p.ativo).length);
@@ -823,7 +876,7 @@ function renderInicio(){
   $('#resTit').textContent = 'Resumo — '+nomeMes(chaveHoje);
   $('#resInicio').innerHTML = [
     ['👥 Grupos de campo', nGrupos], ['🙂 Irmãos (total)', nIrmaos], ['📚 Publicações em estoque', est],
-    ['⚠️ Estoque baixo', nBaixo, nBaixo?'vermelho':''], ['🛒 Pedidos pendentes', nPed], ['📍 Territórios', 'em breve']
+    ['⚠️ Estoque baixo', nBaixo, nBaixo?'vermelho':''], ['🛒 Pedidos pendentes', nPed], ['📍 Territórios', terrsAtivos().length]
   ].map(([t,v,c])=>`<div class="resLinha"><span>${t}</span><b class="${c||''}">${v}</b></div>`).join('');
 }
 $('#tiles').addEventListener('click', e=>{ const b=e.target.closest('[data-mod]'); if(!b||b.disabled) return; trocarModulo(b.dataset.mod); });
@@ -1411,7 +1464,9 @@ function renderConfig(){
   const sec = db.modo==='sec';
   const mAt = MODULOS[db.modo]||MODULOS.grupo; $('#cfgModuloAtual').innerHTML = 'Módulo em uso: '+mAt.icone+' <b>'+mAt.nome+'</b>';
   $('#cfgUsuario').value = db.usuario||'';
-  $('#cfgPubBox').hidden = db.modo!=='pub'; $('#cfgCongPub').value = db.congregacao||''; $('#cfgRespPub').value = db.balcao.responsavel||'';
+  $('#cfgPubBox').hidden = db.modo!=='pub';
+  $('#cfgTerrBox').hidden = db.modo!=='terr'; $('#cfgCongTerr').value = db.congregacao||''; $('#cfgMapa').value = db.terr.mapa||'';
+  $('#cfgTerrMeses').value = db.terr.alertaMeses||4; $('#cfgModelo').value = db.terr.modelo || MODELO_PADRAO; $('#cfgCongPub').value = db.congregacao||''; $('#cfgRespPub').value = db.balcao.responsavel||'';
   $('#cfgGrupoBox').hidden = db.modo!=='grupo'; $('#cfgSecBox').hidden = !sec; $('#cfgCompartBox').hidden = db.modo!=='grupo';
   $('#nomeGrupo').value = db.grupo||''; $('#cfgCongregacao').value = db.congregacao||'';
   $('#cfgAnciao').value = db.anciao||''; $('#cfgAjudante').value = db.ajudante||'';
@@ -1421,6 +1476,14 @@ function renderConfig(){
 }
 $('#btnCfgModulo').onclick = ()=>{ aba = 'inicio'; render(); window.scrollTo(0,0); };
 $('#cfgUsuario').addEventListener('change', ()=>{ db.usuario = $('#cfgUsuario').value.trim(); salvar(); });
+$('#btnSalvarTerr').onclick = ()=>{
+  const mapa = $('#cfgMapa').value.trim();
+  if(mapa && !/^https?:\/\//i.test(mapa)){ alert('O link do mapa precisa começar com https://'); return; }
+  db.congregacao = $('#cfgCongTerr').value.trim(); db.terr.mapa = mapa;
+  db.terr.alertaMeses = Math.min(24, Math.max(1, inteiro($('#cfgTerrMeses').value)||4));
+  const mod = $('#cfgModelo').value.trim(); db.terr.modelo = (mod && mod!==MODELO_PADRAO) ? mod : '';
+  salvar(); render(); alert('Configurações salvas.');
+};
 $('#btnSalvarPub').onclick = ()=>{
   db.congregacao = $('#cfgCongPub').value.trim(); db.balcao.responsavel = $('#cfgRespPub').value.trim();
   salvar(); render(); alert('Configurações salvas.');
@@ -1752,16 +1815,19 @@ function escolherModoBackup(nome){
   });
 }
 async function importarBackup(d, nome){
+  const fotos = d.terrFotos; delete d.terrFotos;
   if(!confereCongregacao(d.congregacao, 'Este backup')) return '– Backup não importado';
   const modo = await escolherModoBackup(nome);
   if(modo==='cancelar') return '– Backup não importado';
   if(modo==='substituir'){
     if(!confirm('Tem certeza? TODOS os dados deste aparelho serão apagados e trocados pelo backup.')) return '– Backup não importado';
     db = migrar(d); primeiraVez = false; cur = chaveHoje; aba = 'inicio'; salvar();
+    await restaurarFotos(fotos, true);
     return '✓ Backup restaurado (dados substituídos)';
   }
   const dd = migrar(JSON.parse(JSON.stringify(d)));
-  const sg = mesclarGrupo(dd), ss = mesclarSec(dd.sec), sa = mesclarAssist(dd.sec && dd.sec.assist), sb = mesclarBalcao(dd.balcao);
+  const sg = mesclarGrupo(dd), ss = mesclarSec(dd.sec), sa = mesclarAssist(dd.sec && dd.sec.assist), sb = mesclarBalcao(dd.balcao), st = mesclarTerr(dd.terr);
+  const sf = await restaurarFotos(fotos, false);
   if(!db.usuario && dd.usuario) db.usuario = dd.usuario;
   if(!db.modo) db.modo = dd.modo || 'grupo';
   if(!db.secretario && dd.secretario) db.secretario = dd.secretario;
@@ -1769,6 +1835,7 @@ async function importarBackup(d, nome){
   let t = '✓ Backup juntado com este aparelho\n   Grupo — '+textoGrupo(sg);
   if(ss.irmaos||ss.grupos||ss.relatorios) t += '\n   Secretário — '+ss.irmaos+' irmão(s), '+ss.grupos+' grupo(s), '+ss.relatorios+' relatório(s) acrescentado(s)';
   if(sa) t += '\n   Assistência — '+sa+' reunião(ões) acrescentada(s)';
+  if(st.itens||st.saidas||sf) t += '\n   Territórios — '+st.itens+' território(s), '+st.saidas+' saída(s), '+sf+' foto(s) acrescentada(s)';
   if(sb.itens||sb.movs||sb.pedidos) t += '\n   Publicações — '+sb.itens+' publicação(ões), '+sb.movs+' movimento(s), '+sb.pedidos+' pedido(s) acrescentado(s)';
   return t;
 }
@@ -1783,9 +1850,12 @@ function importarGrupoCompleto(d){
   return '✓ Grupo “'+(d.grupo||'')+'” importado\n   '+textoGrupo(st)+(db.modo==='sec'?'\n   (Os dados aparecem no modo dirigente.)':'');
 }
 
-$('#btnExportar').onclick = ()=>{
+$('#btnExportar').onclick = async ()=>{
   const nome = 'backup-servicos-congregacionais-'+hojeISO()+'.json';
-  baixar(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}), nome);
+  const copia = JSON.parse(JSON.stringify(db)), fotos = {};
+  for(const t of db.terr.itens){ if(!t.temImg) continue; try{ const d = await IMG.get(t.id); if(d) fotos[t.id] = d; }catch(e){} }
+  if(Object.keys(fotos).length) copia.terrFotos = fotos;   // fotos dos cartões vão junto no backup
+  baixar(new Blob([JSON.stringify(copia)],{type:'application/json'}), nome);
 };
 
 // =====================================================================
@@ -1797,6 +1867,19 @@ $('#btnExportar').onclick = ()=>{
 //  O estoque não é guardado: é sempre a soma das entradas, saídas e ajustes (assim nunca fica "desencontrado").
 // =====================================================================
 function saldos(){ const s = {}; db.balcao.movs.forEach(m=>{ s[m.itemId] = (s[m.itemId]||0) + (m.tipo==='saida' ? -m.qtd : m.qtd); }); return s; }
+// Filtros "Para o público" / "Uso da congregação" com abas internas por categoria (A Sentinela, Despertai!, ...)
+const SUB_PUB = ['sentinela','despertai','folheto','livro','broch','biblia'];
+function chipsSub(uso, sub, attr){
+  const cats = uso==='publico' ? SUB_PUB : ['sentinela','revista','livro','broch','biblia'];
+  const presentes = cats.filter(c=>c==='sentinela'||c==='despertai'&&uso==='publico'||itensAtivos().some(i=>(i.cat||'outro')===c && (i.uso===uso||i.uso==='ambos')));
+  return [['todos', uso==='publico'?'Todo o público':'Tudo de uso']].concat(presentes.map(c=>[c, CATS[c]]))
+    .map(([k,t])=>`<button class="chip ${sub===k?'ativo':''}" ${attr}="${k}">${t}</button>`).join('');
+}
+function filtrarUso(lista, uso, sub){
+  lista = lista.filter(i=>i.uso===uso || i.uso==='ambos');
+  return sub==='todos' ? lista : lista.filter(i=>(i.cat||'outro')===sub);
+}
+function semEdicoes(sub){ return (sub==='sentinela'||sub==='despertai') && !itensAtivos().some(i=>i.cat===sub && i.ord); }
 function itensAtivos(){ const k = i=>i.ord || i.nome; return db.balcao.itens.filter(i=>i.ativo!==false).sort((a,b)=>String(k(a)).localeCompare(String(k(b)),'pt',{numeric:true,sensitivity:'base'})); }
 function itensBaixos(){ const s = saldos(); return itensAtivos().filter(i=>(Number(i.minimo)||0)>0 && (s[i.id]||0) < Number(i.minimo)); }
 function estoqueTotal(){ const s = saldos(); return itensAtivos().reduce((t,i)=>t+Math.max(0,s[i.id]||0),0); }
@@ -1822,14 +1905,18 @@ function renderEstoque(){
   const cats = [...new Set(itensAtivos().map(i=>i.cat||'outro'))];
   $('#bFiltros').innerHTML = [['todos','Todos'],['baixo','Estoque baixo'+(baixos.length?' ('+baixos.length+')':'')],['u:publico','Para o público'],['u:congregacao','Uso da congregação']].concat(cats.map(c=>[c,CATS[c]||'Outros']))
     .map(([k,t])=>`<button class="chip ${filtroEst===k?'ativo':''}" data-fest="${k}">${t}</button>`).join('');
+  $('#bSub').hidden = !filtroEst.startsWith('u:');
+  if(filtroEst.startsWith('u:')) $('#bSub').innerHTML = chipsSub(filtroEst.slice(2), subEst, 'data-sest');
   const busca = norm($('#bBusca').value);
   let lista = itensAtivos();
   if(filtroEst==='baixo') lista = baixos;
-  else if(filtroEst.startsWith('u:')) lista = lista.filter(i=>i.uso===filtroEst.slice(2) || i.uso==='ambos');
+  else if(filtroEst.startsWith('u:')) lista = filtrarUso(lista, filtroEst.slice(2), subEst);
   else if(filtroEst!=='todos') lista = lista.filter(i=>(i.cat||'outro')===filtroEst);
   if(busca) lista = lista.filter(i=>norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
   if(!db.balcao.itens.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br><button class="btn" data-catalogo style="margin:10px 0">📚 Carregar lista padrão de publicações</button><br>Ou use “+ Nova publicação” / “Adicionar várias”.</div>'; return; }
-  if(!lista.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nada encontrado.</div>'; return; }
+  if(!lista.length){ $('#listaEstoque').innerHTML = filtroEst.startsWith('u:') && semEdicoes(subEst)
+      ? '<div class="vazio">As edições ainda não foram carregadas.<br><button class="btn" data-edicoes style="margin-top:10px">📰 Carregar as edições de '+CATS[subEst]+'</button></div>'
+      : '<div class="vazio">Nada encontrado.</div>'; return; }
   $('#listaEstoque').innerHTML = lista.map(i=>{
     const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
     return `<div class="item ${baixo?'baixo':q<=0?'zero':''}" data-item="${i.id}">
@@ -1839,7 +1926,8 @@ function renderEstoque(){
     </div>`; }).join('');
 }
 $('#bBusca').addEventListener('input', renderEstoque);
-$('#bFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fest]'); if(!b) return; filtroEst=b.dataset.fest; renderEstoque(); });
+$('#bFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fest]'); if(!b) return; filtroEst=b.dataset.fest; subEst='todos'; renderEstoque(); });
+$('#bSub').addEventListener('click', e=>{ const b=e.target.closest('[data-sest]'); if(!b) return; subEst=b.dataset.sest; renderEstoque(); });
 $('#listaEstoque').addEventListener('click', e=>{
   const b = e.target.closest('[data-acao]'); if(!b) return;
   const id = b.closest('[data-item]').dataset.item;
@@ -1970,7 +2058,12 @@ function renderMovs(){
   const B = balancoDoMes(cur), busca = norm($('#balBusca').value);
   let tE=0, tS=0, tF=0; Object.values(B).forEach(x=>{ tE+=x.ent; tS+=x.sai; tF+=Math.max(0,x.fim); });
   $('#mEnt').textContent = tE; $('#mSai').textContent = tS; $('#mFim').textContent = tF;
-  const itens = itensAtivos().filter(i=>!busca || norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
+  $('#balFiltros').innerHTML = [['todos','Todos'],['publico','Para o público'],['congregacao','Uso da congregação']]
+    .map(([k,t])=>`<button class="chip ${filtroBal===k?'ativo':''}" data-fbal="${k}">${t}</button>`).join('');
+  $('#balSub').hidden = filtroBal==='todos';
+  if(filtroBal!=='todos') $('#balSub').innerHTML = chipsSub(filtroBal, subBal, 'data-sbal');
+  let base = itensAtivos(); if(filtroBal!=='todos') base = filtrarUso(base, filtroBal, subBal);
+  const itens = base.filter(i=>!busca || norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
   if(!db.balcao.itens.length){
     $('#listaBal').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br><button class="btn" data-catalogo style="margin-top:10px">📚 Carregar lista padrão de publicações</button></div>';
   } else {
@@ -1989,7 +2082,9 @@ function renderMovs(){
             <div><span>Fim do mês</span><b class="${baixo||x.fim<0?'vermelho':''}">${x.fim}</b></div>
           </div>${x.aj?`<div class="mini">Inclui acerto de conferência: ${x.aj>0?'+':''}${x.aj}</div>`:''}</div>`; });
     });
-    $('#listaBal').innerHTML = html || '<div class="vazio">Nada encontrado.</div>';
+    $('#listaBal').innerHTML = html || (filtroBal!=='todos' && semEdicoes(subBal)
+      ? '<div class="vazio">As edições ainda não foram carregadas.<br><button class="btn" data-edicoes style="margin-top:10px">📰 Carregar as edições de '+CATS[subBal]+'</button></div>'
+      : '<div class="vazio">Nada encontrado.</div>');
   }
   const ms = db.balcao.movs.filter(m=>m.data.startsWith(cur+'-')).sort((a,b)=>b.data.localeCompare(a.data));
   $('#listaMovs').innerHTML = ms.length ? ms.map(m=>{
@@ -2002,6 +2097,8 @@ function renderMovs(){
     : '<div class="vazio">Nenhum lançamento em '+nomeMes(cur)+'.</div>';
 }
 $('#balBusca').addEventListener('input', renderMovs);
+$('#balFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fbal]'); if(!b) return; filtroBal=b.dataset.fbal; subBal='todos'; renderMovs(); });
+$('#balSub').addEventListener('click', e=>{ const b=e.target.closest('[data-sbal]'); if(!b) return; subBal=b.dataset.sbal; renderMovs(); });
 $('#listaBal').addEventListener('change', e=>{
   const inp = e.target.closest('input[data-t]'); if(!inp) return;
   const id = inp.closest('[data-bal]').dataset.bal;
@@ -2231,6 +2328,275 @@ function desenharRelatorioEstoque(){
   caixasTotais(ctx, [['Estoque no início do mês', tA], ['Estoque no fim do mês', tF],
     ['Total que entrou', tE, '#1f8a4c'], ['Total que saiu', tS, '#c0392b'],
     ['Publicações abaixo do mínimo', nb, nb?'#c0392b':null], ['Pedidos dos irmãos pendentes', db.balcao.pedidos.filter(p=>p.status==='pendente').length]], y+16, M, W);
+  rodape(ctx,H,M);
+  return cv;
+}
+
+// =====================================================================
+//  MÓDULO TERRITÓRIOS
+//  db.terr.itens  = [{id, numero, local, link, temImg, obs, ativo}]
+//  db.terr.saidas = [{id, data, periodo:'manha'|'tarde'|'noite', terrId, dirigente, coberto, obs}]
+//  As fotos dos cartões ficam no IndexedDB (separado), porque são pesadas para o localStorage.
+// =====================================================================
+const PERIODOS = {manha:'MANHÃ', tarde:'TARDE', noite:'NOITE'};
+const DIA_EXT = ['DOMINGO','SEGUNDA-FEIRA','TERÇA-FEIRA','QUARTA-FEIRA','QUINTA-FEIRA','SEXTA-FEIRA','SÁBADO'];
+const MODELO_PADRAO = '{DIA} {PERIODO}\nTERRITÓRIO Nº {NUMERO} - {DIRIGENTE}\n\nLOCALIZAÇÃO: {LINK}';
+const IMG = (()=>{
+  let p = null;
+  const abrir = ()=>p || (p = new Promise((ok,erro)=>{ const r = indexedDB.open('servicosCongregacionais',1);
+    r.onupgradeneeded = ()=>r.result.createObjectStore('imgs'); r.onsuccess = ()=>ok(r.result); r.onerror = ()=>erro(r.error); }));
+  const tx = async (modo, fn)=>{ const b = await abrir(); return new Promise((ok,erro)=>{ const t = b.transaction('imgs',modo), req = fn(t.objectStore('imgs'));
+    t.oncomplete = ()=>ok(req && req.result); t.onerror = ()=>erro(t.error); }); };
+  return { get:k=>tx('readonly',s=>s.get(k)), set:(k,v)=>tx('readwrite',s=>s.put(v,k)), del:k=>tx('readwrite',s=>s.delete(k)) };
+})();
+function reduzirImagem(file, max){
+  return new Promise((ok,erro)=>{ const url = URL.createObjectURL(file), im = new Image();
+    im.onload = ()=>{ const esc = Math.min(1, (max||1400)/Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.width*esc); cv.height = Math.round(im.height*esc);
+      const c = cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height); c.drawImage(im,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg',0.8)); };
+    im.onerror = ()=>{ URL.revokeObjectURL(url); erro(new Error('imagem inválida')); };
+    im.src = url; });
+}
+function dataURLparaBlob(d){ const [cab, b64] = d.split(','), bin = atob(b64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:cab.slice(5,cab.indexOf(';'))}); }
+function terrPorId(id){ return db.terr.itens.find(t=>t.id===id); }
+function terrsAtivos(){ return db.terr.itens.filter(t=>t.ativo!==false).sort((a,b)=>String(a.numero).localeCompare(String(b.numero),'pt',{numeric:true})); }
+function ultimaSaida(id){ return db.terr.saidas.filter(s=>s.terrId===id).sort((a,b)=>b.data.localeCompare(a.data))[0]; }
+function diasDesde(iso){ return Math.floor((dataDe(hojeISO()) - dataDe(iso))/86400000); }
+function terrAtrasados(){ const lim = (Number(db.terr.alertaMeses)||4)*30;
+  return terrsAtivos().filter(t=>{ const u = ultimaSaida(t.id); return !u || diasDesde(u.data) > lim; }); }
+function nomesDirigentes(){ return [...new Set(nomesIrmaos().concat(db.terr.saidas.map(s=>s.dirigente).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'pt')); }
+function carregarFotos(raiz){ raiz.querySelectorAll('img[data-foto]').forEach(async im=>{ try{ const d = await IMG.get(im.dataset.foto); if(d) im.src = d; else im.remove(); }catch(e){ im.remove(); } }); }
+function linkMapa(t){ const l = (t.link||'').trim(); return /^https?:\/\//i.test(l) ? l : ''; }
+
+// ---------- Territórios ----------
+let filtroTerr = 'todos';
+function renderTerrs(){
+  const lista0 = terrsAtivos(), atras = terrAtrasados(), lim = Number(db.terr.alertaMeses)||4;
+  $('#tTotal').textContent = lista0.length;
+  $('#tAtras').textContent = atras.length;
+  $('#tMes').textContent = db.terr.saidas.filter(s=>s.data.startsWith(chaveHoje+'-')).length;
+  $('#tFiltros').innerHTML = [['todos','Todos'],['atras','Parados há +'+lim+' meses ('+atras.length+')'],['antigo','Há mais tempo sem trabalhar']]
+    .map(([k,t])=>`<button class="chip ${filtroTerr===k?'ativo':''}" data-fterr="${k}">${t}</button>`).join('');
+  let lista = filtroTerr==='atras' ? atras : lista0.slice();
+  if(filtroTerr==='antigo') lista.sort((a,b)=>{ const ua = ultimaSaida(a.id), ub = ultimaSaida(b.id); return (ua?ua.data:'0').localeCompare(ub?ub.data:'0'); });
+  const busca = norm($('#tBusca').value);
+  if(busca) lista = lista.filter(t=>norm(t.numero).includes(busca) || norm(t.local).includes(busca));
+  if(!db.terr.itens.length){ $('#listaTerr').innerHTML = '<div class="vazio">Nenhum território cadastrado.<br>Toque em “+ Novo território”.</div>'; return; }
+  $('#listaTerr').innerHTML = lista.length ? lista.map(t=>{
+    const u = ultimaSaida(t.id), dias = u ? diasDesde(u.data) : null, atrasado = !u || dias > lim*30;
+    return `<div class="card ${atrasado?'nao alerta-bg':'sim'}" data-terr="${t.id}">
+      <div class="topo"><span class="num" style="font-size:1.05rem">Nº ${esc(t.numero)}</span><span class="nome">${esc(t.local||'')}</span></div>
+      ${t.temImg?`<img data-foto="${t.id}" alt="Cartão do território ${esc(t.numero)}" style="width:100%;border-radius:8px;border:1px solid var(--borda);margin:6px 0">`:''}
+      <div class="mini">${u ? `Última saída: <b>${fmtData(u.data)}</b> (${dias===0?'hoje':'há '+dias+' dia(s)'})${u.dirigente?' · '+esc(u.dirigente):''}${u.coberto===false?' · <span class="tag man">parcial</span>':''}` : '<span class="vermelho">Ainda não trabalhado no app</span>'}${t.obs?'<br>'+esc(t.obs):''}</div>
+      <div class="botoes">
+        <button class="btn verde peq" data-tacao="saida">+ Saída de campo</button>
+        ${linkMapa(t)?`<a class="btn sec peq" href="${esc(linkMapa(t))}" target="_blank" rel="noopener">🗺️ Mapa</a>`:''}
+        <button class="btn sec peq" data-tacao="editar">✎ Editar</button>
+      </div></div>`; }).join('') : '<div class="vazio">Nada aqui.</div>';
+  carregarFotos($('#listaTerr'));
+}
+$('#tBusca').addEventListener('input', renderTerrs);
+$('#tFiltros').addEventListener('click', e=>{ const b=e.target.closest('[data-fterr]'); if(!b) return; filtroTerr=b.dataset.fterr; renderTerrs(); });
+$('#listaTerr').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tacao]'); if(!b) return;
+  const id = b.closest('[data-terr]').dataset.terr;
+  if(b.dataset.tacao==='editar') editarTerr(id); else novaSaida(id);
+});
+$('#btnNovoTerr').onclick = ()=>editarTerr(null);
+function editarTerr(id){
+  const t = id ? terrPorId(id) : {numero:'', local:'', link:'', obs:''};
+  const temSaida = id && db.terr.saidas.some(s=>s.terrId===id);
+  let novaFoto = null, tirarFoto = false;
+  abrirDlg(`<div class="cab"><b>${id?'Editar território':'Novo território'}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Número<input type="text" id="tNum" value="${esc(t.numero)}" placeholder="Ex.: 12" inputmode="numeric"></label>
+      <label>Localidade / bairro<input type="text" id="tLocal" value="${esc(t.local||'')}" placeholder="Ex.: Bairro Centro"></label>
+      <label>Link do mapa (Google Maps / My Maps)<input type="url" id="tLink" value="${esc(t.link||'')}" placeholder="https://www.google.com/maps/..."></label>
+      <label>Foto do cartão do território<input type="file" id="tFoto" accept="image/*"></label>
+      <img id="tPrev" alt="" style="width:100%;border-radius:8px;border:1px solid var(--borda)" ${t.temImg?`data-foto="${id}"`:'hidden'}>
+      ${t.temImg?'<button class="btn sec peq" id="tSemFoto">Tirar a foto</button>':''}
+      <label>Observação (opcional)<input type="text" id="tObs" value="${esc(t.obs||'')}" placeholder="Ex.: área rural, cuidado com cachorro na rua X"></label>
+      <button class="btn full" id="tOk">Salvar</button>
+      ${id?`<button class="btn perigo full" id="tDel">${temSaida?'Desativar (sai da lista, histórico fica)':'Apagar território'}</button>`:''}
+    </div>`);
+  carregarFotos($('#dlgCaixa'));
+  $('#tFoto').onchange = async ()=>{
+    const f = $('#tFoto').files[0]; if(!f) return;
+    try{ novaFoto = await reduzirImagem(f, 1400); tirarFoto = false; const pv = $('#tPrev'); pv.src = novaFoto; pv.hidden = false; }
+    catch(e){ alert('Não foi possível ler essa imagem.'); }
+  };
+  $('#dlgCaixa').onclick = async e=>{
+    if(e.target.id==='tSemFoto'){ tirarFoto = true; novaFoto = null; $('#tPrev').hidden = true; e.target.remove(); }
+    if(e.target.id==='tOk'){
+      const numero = $('#tNum').value.trim(); if(!numero){ alert('Informe o número do território.'); return; }
+      const outro = db.terr.itens.find(x=>norm(x.numero)===norm(numero) && x.id!==id && x.ativo!==false);
+      if(outro){ alert('Já existe o território Nº '+numero+'.'); return; }
+      const link = $('#tLink').value.trim();
+      if(link && !/^https?:\/\//i.test(link)){ alert('O link do mapa precisa começar com https://'); return; }
+      const alvo = id ? t : {id:novoId('t'), ativo:true};
+      Object.assign(alvo, {numero, local:$('#tLocal').value.trim(), link, obs:$('#tObs').value.trim()});
+      try{
+        if(novaFoto){ await IMG.set(alvo.id, novaFoto); alvo.temImg = true; }
+        else if(tirarFoto){ await IMG.del(alvo.id); alvo.temImg = false; }
+      }catch(err){ alert('Não foi possível guardar a foto neste aparelho. O resto foi salvo.'); }
+      if(!id) db.terr.itens.push(alvo);
+      salvar(); fecharDlg(); render();
+    }
+    if(e.target.id==='tDel'){
+      if(temSaida){ if(!confirm('Desativar o território Nº '+t.numero+'? O histórico de saídas continua.')) return; t.ativo = false; }
+      else { if(!confirm('Apagar o território Nº '+t.numero+'?')) return; db.terr.itens = db.terr.itens.filter(x=>x.id!==id); IMG.del(id).catch(()=>{}); }
+      salvar(); fecharDlg(); render();
+    }
+  };
+}
+
+// ---------- Saídas de campo ----------
+function textoSaida(s){
+  const t = terrPorId(s.terrId) || {numero:'?', local:''}, link = linkMapa(t);
+  let m = (db.terr.modelo || MODELO_PADRAO);
+  if(!link) m = m.split('\n').filter(l=>!l.includes('{LINK}')).join('\n');
+  const rep = {DIA:DIA_EXT[dataDe(s.data).getDay()], PERIODO:PERIODOS[s.periodo]||'', DATA:fmtData(s.data).slice(0,5), NUMERO:t.numero, LOCAL:t.local||'',
+    DIRIGENTE:(s.dirigente||'').toUpperCase(), LINK:link};
+  return m.replace(/\{(DIA|PERIODO|DATA|NUMERO|LOCAL|DIRIGENTE|LINK)\}/g, (x,k)=>rep[k]).replace(/ - \n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function novaSaida(terrId, editId){
+  const ts = terrsAtivos(); if(!ts.length){ alert('Cadastre os territórios primeiro.'); return; }
+  const s = editId ? db.terr.saidas.find(x=>x.id===editId) : {data:hojeISO(), periodo: new Date().getHours()<12?'manha':'tarde', terrId:'', dirigente:'', coberto:true, obs:''};
+  // sugestão: o que está há mais tempo sem trabalhar
+  const ordem = ts.slice().sort((a,b)=>{ const ua=ultimaSaida(a.id), ub=ultimaSaida(b.id); return (ua?ua.data:'0').localeCompare(ub?ub.data:'0'); });
+  const sel = s.terrId || terrId || ordem[0].id;
+  abrirDlg(`<div class="cab"><b>${editId?'Editar saída':'Saída de campo'}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form">
+      <label>Data<input type="date" id="sData" value="${s.data}"></label>
+      <div class="seg modo" id="sPer">${Object.entries(PERIODOS).map(([k,t])=>`<button data-p="${k}" class="${s.periodo===k?'on':''}">${t[0]+t.slice(1).toLowerCase()}</button>`).join('')}</div>
+      <label>Território (os primeiros estão há mais tempo sem trabalhar)<select id="sTerr">${ordem.map(t=>{ const u = ultimaSaida(t.id);
+        return `<option value="${t.id}" ${t.id===sel?'selected':''}>Nº ${esc(t.numero)}${t.local?' – '+esc(t.local):''} · ${u?'há '+diasDesde(u.data)+' dia(s)':'nunca'}</option>`; }).join('')}</select></label>
+      <label>Quem dirige a saída<input type="text" id="sDir" list="sNomes" value="${esc(s.dirigente||'')}" placeholder="Nome do irmão"></label>
+      <datalist id="sNomes">${nomesDirigentes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <label class="ck" style="flex-direction:row;font-weight:400"><input type="checkbox" id="sCob" ${s.coberto!==false?'checked':''}> Território trabalhado por completo</label>
+      <label>Observação (opcional)<input type="text" id="sObs" value="${esc(s.obs||'')}" placeholder="Ex.: faltou a rua de trás"></label>
+      <button class="btn full" id="sOk">${editId?'Salvar':'Salvar e preparar mensagem'}</button>
+      ${editId?'<button class="btn perigo full" id="sDel">Apagar saída</button>':''}
+    </div>`);
+  let per = s.periodo;
+  $('#dlgCaixa').onclick = e=>{
+    const p = e.target.closest('[data-p]');
+    if(p){ per = p.dataset.p; document.querySelectorAll('#sPer button').forEach(b=>b.classList.toggle('on', b===p)); }
+    if(e.target.id==='sOk'){
+      const data = $('#sData').value; if(!data){ alert('Escolha a data.'); return; }
+      const dados = {data, periodo:per, terrId:$('#sTerr').value, dirigente:$('#sDir').value.trim(), coberto:$('#sCob').checked, obs:$('#sObs').value.trim()};
+      let alvo = s;
+      if(editId) Object.assign(s, dados); else { alvo = Object.assign({id:novoId('s')}, dados); db.terr.saidas.push(alvo); }
+      salvar(); fecharDlg(); render();
+      if(!editId) enviarSaida(alvo.id);
+    }
+    if(e.target.id==='sDel'){ if(!confirm('Apagar esta saída?')) return; db.terr.saidas = db.terr.saidas.filter(x=>x.id!==editId); salvar(); fecharDlg(); render(); }
+  };
+}
+async function enviarSaida(id){
+  const s = db.terr.saidas.find(x=>x.id===id); if(!s) return;
+  const t = terrPorId(s.terrId) || {};
+  abrirDlg(`<div class="cab"><b>Mensagem para o grupo</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    ${t.temImg?`<img data-foto="${t.id}" alt="" style="width:100%;border-radius:8px;border:1px solid var(--borda)">`:'<p class="mini">Este território não tem foto do cartão. Dá para colocar em ✎ Editar.</p>'}
+    <p class="mini">Pode mudar o texto antes de enviar.</p>
+    <textarea class="lista" id="eTxt" style="min-height:140px">${esc(textoSaida(s))}</textarea>
+    <div class="botoes"><button class="btn verde" id="eShare">📤 Enviar (WhatsApp)</button><button class="btn sec" id="eCopiar">Copiar texto</button></div>`);
+  carregarFotos($('#dlgCaixa'));
+  $('#dlgCaixa').onclick = async e=>{
+    if(e.target.id==='eCopiar') copiarTexto($('#eTxt').value);
+    if(e.target.id==='eShare'){
+      const txt = $('#eTxt').value; let foto = null;
+      if(t.temImg){ try{ const d = await IMG.get(t.id); if(d) foto = dataURLparaBlob(d); }catch(err){} }
+      compartilharSaida(txt, foto, 'territorio-'+nomeSeguro(String(t.numero||''))+'.jpg');
+    }
+  };
+}
+async function compartilharSaida(txt, foto, nome){
+  try{
+    if(NATIVO){
+      const opc = {title:'Território', text:txt, dialogTitle:'Enviar'};
+      if(foto){ const w = await PL.Filesystem.writeFile({path:nome, data:await blobParaBase64(foto), directory:'CACHE'}); opc.files = [w.uri]; }
+      await PL.Share.share(opc); return;
+    }
+    if(foto){ const f = new File([foto], nome, {type:foto.type}); if(navigator.canShare && navigator.canShare({files:[f], text:txt})){ await navigator.share({files:[f], text:txt}); return; } }
+    if(navigator.share){ await navigator.share({text:txt}); return; }
+    copiarTexto(txt); if(foto) baixar(foto, nome);
+  }catch(e){ if(e && e.name==='AbortError' || /cancel/i.test(String(e&&e.message||e))) return; copiarTexto(txt); }
+}
+function renderSaidas(){
+  const ss = db.terr.saidas.filter(s=>s.data.startsWith(cur+'-')).sort((a,b)=>b.data.localeCompare(a.data) || (b.periodo<a.periodo?1:-1));
+  const terrsMes = new Set(ss.map(s=>s.terrId));
+  $('#sQtd').textContent = ss.length; $('#sTerrs').textContent = terrsMes.size; $('#sCompl').textContent = ss.filter(s=>s.coberto!==false).length;
+  $('#listaSaidas').innerHTML = ss.length ? ss.map(s=>{ const t = terrPorId(s.terrId) || {numero:'?'}; const d = dataDe(s.data);
+    return `<div class="card ${s.coberto===false?'pendente':'sim'}" data-saida="${s.id}">
+      <div class="topo"><span class="tag">${DIAS_CURTO[d.getDay()]} ${fmtData(s.data).slice(0,5)} · ${(PERIODOS[s.periodo]||'').toLowerCase()}</span><span class="nome">Nº ${esc(t.numero)}${t.local?' – '+esc(t.local):''}</span></div>
+      <div class="mini">${s.dirigente?'Dirigente: <b>'+esc(s.dirigente)+'</b>':''}${s.coberto===false?' <span class="tag man">parcial</span>':''}${s.obs?'<br>'+esc(s.obs):''}</div>
+      <div class="botoes"><button class="btn verde peq" data-sacao="enviar">📤 Mensagem</button><button class="btn sec peq" data-sacao="editar">✎ Editar</button></div></div>`; }).join('')
+    : '<div class="vazio">Nenhuma saída em '+nomeMes(cur)+'.</div>';
+}
+$('#btnNovaSaida').onclick = ()=>novaSaida(null);
+$('#listaSaidas').addEventListener('click', e=>{ const b = e.target.closest('[data-sacao]'); if(!b) return; const id = b.closest('[data-saida]').dataset.saida;
+  if(b.dataset.sacao==='enviar') enviarSaida(id); else novaSaida(null, id); });
+
+// ---------- Mapa da congregação ----------
+function renderTMapa(){
+  const l = (db.terr.mapa||'').trim(), ok = /^https?:\/\//i.test(l);
+  const emb = ok && /google\.[^/]+\/maps\/d\//.test(l) ? l.replace(/\/(edit|viewer)\?/,'/embed?') : '';
+  $('#mapaBox').innerHTML = ok ? `${emb?`<iframe src="${esc(emb)}" style="width:100%;height:60vh;border:1px solid var(--borda);border-radius:12px" loading="lazy" referrerpolicy="no-referrer"></iframe>`:''}
+      <a class="btn full" href="${esc(l)}" target="_blank" rel="noopener" style="margin-top:10px">🗺️ Abrir o mapa da congregação</a>`
+    : '<div class="vazio">Coloque o link do mapa geral da congregação (Google My Maps) em <b>Config</b>.</div>';
+  const ts = terrsAtivos().filter(t=>linkMapa(t));
+  $('#mapaLista').innerHTML = ts.length ? ts.map(t=>`<a class="hist" href="${esc(linkMapa(t))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span>Nº ${esc(t.numero)}${t.local?' – '+esc(t.local):''}</span><small>abrir ›</small></a>`).join('')
+    : '<p class="mini">Nenhum território com link de mapa.</p>';
+}
+
+function mesclarTerr(o){
+  const st = {itens:0, saidas:0}; if(!o || typeof o!=='object') return st;
+  (o.itens||[]).forEach(x=>{ if(x && x.id && !db.terr.itens.some(t=>t.id===x.id)){ db.terr.itens.push(Object.assign({},x)); st.itens++; } });
+  (o.saidas||[]).forEach(x=>{ if(x && x.id && !db.terr.saidas.some(s=>s.id===x.id)){ db.terr.saidas.push(Object.assign({},x)); st.saidas++; } });
+  if(!db.terr.mapa && o.mapa) db.terr.mapa = o.mapa;
+  return st;
+}
+async function restaurarFotos(fotos, sobrescrever){
+  if(!fotos || typeof fotos!=='object') return 0; let n = 0;
+  for(const [id, d] of Object.entries(fotos)){ if(typeof d!=='string' || !d.startsWith('data:image/')) continue;
+    try{ if(!sobrescrever && await IMG.get(id)) continue; await IMG.set(id, d); n++; }catch(e){} }
+  return n;
+}
+
+function desenharRelatorioTerr(){
+  const ts = terrsAtivos(), lim = (Number(db.terr.alertaMeses)||4)*30, ano = mover(chaveHoje,-11)+'-01';
+  const W=1240, M=60, ROW=44;
+  const cols = [['Nº',90,'center'],['Localidade',330,'left'],['Última saída',170,'center'],['Dirigente',270,'left'],['Há (dias)',120,'center'],['Saídas 12 m.',140,'center']];
+  const topoTabela = 230, H = Math.max(1754, topoTabela + ROW*(ts.length+1) + 300);
+  const [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',700), M, 96);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Registro de territórios — '+fmtData(hojeISO()), M, 146);
+  ctx.textAlign='right'; ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Alerta: mais de '+(Number(db.terr.alertaMeses)||4)+' meses sem trabalhar', W-M, 146);
+  ctx.textAlign='left'; ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,186); ctx.lineTo(W-M,186); ctx.stroke();
+  let y = topoTabela; ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW);
+  ctx.font='bold 20px '+F; ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+  const xs=[]; let x=M; cols.forEach(c=>{ xs.push(x); x+=c[1]; });
+  cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.fillText(t, al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+  y += ROW;
+  ts.forEach((t,k)=>{
+    const u = ultimaSaida(t.id), dias = u ? diasDesde(u.data) : null, atr = !u || dias>lim;
+    const n12 = db.terr.saidas.filter(s=>s.terrId===t.id && s.data>=ano).length;
+    if(atr){ ctx.fillStyle='#fbeae8'; ctx.fillRect(M,y,W-2*M,ROW); } else if(k%2){ ctx.fillStyle='#f7f5fb'; ctx.fillRect(M,y,W-2*M,ROW); }
+    const v = [t.numero, t.local||'', u?fmtData(u.data):'—', u&&u.dirigente||'', u?dias:'nunca', n12];
+    cols.forEach(([h,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===0?'bold ':'')+'20px '+F; ctx.fillStyle = c===4&&atr ? '#c0392b' : '#1d2430';
+      ctx.fillText(cortar(ctx,String(v[c]),w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
+    ctx.strokeStyle='#e3e7ee'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    y += ROW;
+  });
+  ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, y-topoTabela);
+  y += 44; ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo', M, y);
+  const at = terrAtrasados().length;
+  caixasTotais(ctx, [['Territórios', ts.length], ['Parados há muito tempo', at, at?'#c0392b':null],
+    ['Saídas nos últimos 12 meses', db.terr.saidas.filter(s=>s.data>=ano).length], ['Saídas neste mês', db.terr.saidas.filter(s=>s.data.startsWith(chaveHoje+'-')).length]], y+16, M, W);
   rodape(ctx,H,M);
   return cv;
 }
@@ -2612,6 +2978,18 @@ function canvasParaPNG(cv){ return new Promise(res=>cv.toBlob(res,'image/png'));
 
 let cvAtual = null, baseAtual = '';
 $('#btnGerar').onclick = ()=>{
+  if(aba==='terrs'){
+    if(!terrsAtivos().length){ alert('Cadastre os territórios primeiro.'); return; }
+    cvAtual = desenharRelatorioTerr();
+    baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Registro de territorios '+hojeISO());
+    $('#previa').src = cvAtual.toDataURL('image/png');
+    const na = terrAtrasados().length;
+    $('#avisoPend').hidden = !na; $('#avisoPend').textContent = na ? na+' território(s) parado(s) há muito tempo.' : '';
+    $('#btnEnviarSec').hidden = true;
+    document.querySelectorAll('[data-share]').forEach(b=>b.hidden=!PODE_SHARE);
+    $('#modal').classList.add('aberto');
+    return;
+  }
   if(aba==='estoque' || aba==='movs'){
     if(!itensAtivos().length){ alert('Cadastre as publicações primeiro.'); return; }
     cvAtual = desenharRelatorioEstoque();
@@ -2694,6 +3072,7 @@ function boasVindas(){
     const b = e.target.closest('[data-escolha]'); if(!b || b.disabled) return;
     if(b.dataset.escolha==='backup'){ $('#arqUniversal').click(); return; }
     db.modo = b.dataset.escolha; primeiraVez = false; salvar(); fecharDlg();
+    if(db.modo==='terr'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e, se tiver, o link do mapa geral. Depois cadastre os territórios na aba Territórios.'), 50); return; }
     if(db.modo==='pub'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e o seu. Depois cadastre as publicações na aba Estoque.'), 50); return; }
     aba = 'config'; render();
     setTimeout(()=>alert(db.modo==='sec'
