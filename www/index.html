@@ -528,7 +528,7 @@ const ABAS = {
   pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
 };
 const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
-const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas e apostila', folheto:'Folhetos e convites', outro:'Outros'};
+const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', sentinela:'A Sentinela', despertai:'Despertai!', revista:'Apostila e outras revistas', folheto:'Folhetos e convites', outro:'Outros'};
 // Lista padrão (códigos conferidos no jw.org em dez/2026). Cada congregação pode editar, apagar ou acrescentar.
 // [nome, código, tipo, periodicidade, uso] — uso: 'publico' (para oferecer às pessoas), 'congregacao' (uso dos irmãos) ou 'ambos'
 const CATALOGO = [
@@ -536,14 +536,14 @@ const CATALOGO = [
   ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro','','publico'],
   ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch','','publico'],
   ['Aprenda com a Sabedoria de Jesus','wfg','broch','','publico'],
-  ['A Sentinela (edição para o público)','w','revista','','publico'], ['Despertai!','g','revista','','publico'],
+  ['A Sentinela (edição para o público)','w','sentinela','','publico'], ['Despertai!','g','despertai','','publico'],
   ['Convite para reuniões congregacionais','inv','folheto','','publico'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto','','publico'],
   ['Como Ter Uma Família Feliz?','t-fam','folheto','','publico'], ['Quem É o Verdadeiro Deus?','t-god','folheto','','publico'],
   ['Alguém Ouve Nossas Orações?','t-pry','folheto','','publico'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto','','publico'],
   ['Como o Reino de Deus Vai Resolver Nossos Problemas?','t-kng','folheto','','publico'], ['A Dor e a Tristeza Vão Acabar Algum Dia?','t-sfr','folheto','','publico'],
   ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto','','publico'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto','','publico'],
   ['A Última Semana de Jesus na Terra','fnw','folheto','','publico'],
-  ['A Sentinela (edição de estudo)','w','revista','','congregacao'], ['Apostila Vida e Ministério','mwb','revista','bimestral','congregacao'],
+  ['A Sentinela (edição de estudo)','w','sentinela','','congregacao'], ['Apostila Vida e Ministério','mwb','revista','bimestral','congregacao'],
   ['Cante de Coração para Jeová (cânticos)','sjj','livro','','congregacao'],
   ['Ame as Pessoas — Faça Discípulos','lmd','broch','','congregacao'], ['Melhore Sua Leitura e Seu Ensino','','broch','','congregacao'],
   ['Examine as Escrituras Diariamente — 2027','es27','broch','','congregacao'],
@@ -555,15 +555,15 @@ const CATALOGO = [
 // Edições para o público de A Sentinela e Despertai! (conferidas no wol.jw.org em dez/2026).
 // 2015: mensais; 2016–2017: 6 por ano; 2018–2021: 3 por ano; depois: 1 por ano (A Sentinela não teve edição para o público em 2024).
 const EDICOES = {
-  wp: {nome:'A Sentinela (público)', anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2025:1,2026:1}},
-  g:  {nome:'Despertai!',            anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2024:1,2025:1,2026:1}}
+  wp: {nome:'A Sentinela (público)', cat:'sentinela', anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2025:1,2026:1}},
+  g:  {nome:'Despertai!',            cat:'despertai', anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2024:1,2025:1,2026:1}}
 };
 function listaEdicoes(){
   const out = [];
   Object.entries(EDICOES).forEach(([cod,r])=>Object.entries(r.anos).forEach(([ano,q])=>{
     const yy = String(ano).slice(2);
-    if(q==='m') MESES.forEach((m,k)=>out.push({nome:r.nome+' — '+(cod==='wp'?'1.º de '+m.toLowerCase():m)+' de '+ano, codigo:cod+yy+'.'+String(k+1).padStart(2,'0'), ord:r.nome+' '+ano+' '+String(k+1).padStart(2,'0')}));
-    else for(let n=1;n<=q;n++) out.push({nome:r.nome+' — N.º '+n+' de '+ano, codigo:cod+yy+'.'+n, ord:r.nome+' '+ano+' '+String(n).padStart(2,'0')});
+    if(q==='m') MESES.forEach((m,k)=>out.push({nome:cod+' '+(cod==='wp'?'1.º ':'')+m.slice(0,3).toLowerCase()+' · '+ano, codigo:cod+yy+'.'+String(k+1).padStart(2,'0'), cat:r.cat, ord:cod+' '+ano+' '+String(k+1).padStart(2,'0')}));
+    else for(let n=1;n<=q;n++) out.push({nome:cod+' N.º '+n+' · '+ano, codigo:cod+yy+'.'+n, cat:r.cat, ord:cod+' '+ano+' '+String(n).padStart(2,'0')});
   }));
   return out;
 }
@@ -571,14 +571,14 @@ function carregarEdicoes(){
   let n = 0;
   listaEdicoes().forEach(e=>{
     if(db.balcao.itens.some(i=>norm(i.nome)===norm(e.nome))) return;
-    db.balcao.itens.push({id:novoId('p'), nome:e.nome, codigo:e.codigo, ord:e.ord, cat:'revista', minimo:0, ativo:true, periodo:'', uso:'publico'}); n++;
+    db.balcao.itens.push({id:novoId('p'), nome:e.nome, codigo:e.codigo, ord:e.ord, cat:e.cat, minimo:0, ativo:true, periodo:'', uso:'publico'}); n++;
   });
   salvar(); return n;
 }
 const USOS = {publico:'Para o público', congregacao:'Uso da congregação', ambos:'Público e congregação'};
 const USO_CURTO = {publico:'Público', congregacao:'Uso', ambos:'Ambos'};
 function usoPadrao(nome){ const c = CATALOGO.find(x=>norm(x[0])===norm(nome)); return c ? c[4] : 'publico'; }
-const ORDEM_CAT = ['biblia','livro','broch','revista','folheto','outro'];
+const ORDEM_CAT = ['biblia','livro','broch','sentinela','despertai','revista','folheto','outro'];
 // Módulos do app. "pronto:false" aparece na escolha como "em breve".
 const MODULOS = {
   grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
@@ -609,7 +609,8 @@ function migrar(d){
   if(!d.balcao || typeof d.balcao!=='object') d.balcao = novoBalcao();
   ['itens','movs','pedidos','inventarios'].forEach(k=>{ if(!Array.isArray(d.balcao[k])) d.balcao[k]=[]; });
   if(d.balcao.conf===undefined) d.balcao.conf = null;
-  d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome); });
+  d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome);
+    if(i.cat==='revista'){ const n = norm(i.nome); if(n.startsWith('a sentinela')) i.cat = 'sentinela'; else if(n.startsWith('despertai')) i.cat = 'despertai'; } });
   if(typeof d.usuario!=='string') d.usuario = '';
   if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
   if(!Array.isArray(d.familias)) d.familias = [];
@@ -1978,7 +1979,7 @@ $('#listaBal').addEventListener('change', e=>{
 document.addEventListener('click', e=>{
   if(e.target.closest('[data-edicoes]')){
     const n = carregarEdicoes(); render();
-    alert(n+' edição(ões) de A Sentinela (público) e Despertai! adicionada(s), de 2015 até hoje.\nElas ficam em “Revistas e apostila”. Desative (✎) as que a congregação não tem mais.');
+    alert(n+' edição(ões) de A Sentinela (público) e Despertai! adicionada(s), de 2015 até hoje.\nElas ficam nas categorias “A Sentinela” e “Despertai!”. Desative (✎) as que a congregação não tem mais.');
     return;
   }
   if(!e.target.closest('[data-catalogo]')) return;
