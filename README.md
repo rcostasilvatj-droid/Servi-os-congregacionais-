@@ -18,7 +18,7 @@ Relatórios saem em **PDF ou imagem**. Os dados são trocados entre irmãos por 
 ## Como usar
 
 - **Android:** instale o APK (gerado com o `build-apk.sh`, veja abaixo).
-- **Computador, iPhone e Android pelo navegador (PWA):** abra o site publicado a partir da pasta `www`.
+- **Computador, iPhone e Android pelo navegador (PWA):** https://rcostasilvatj-droid.github.io/Servi-os-congregacionais-/ (publicado da pasta `www` pelo branch `gh-pages`).
   No iPhone, abra no Safari e toque em **Compartilhar › Adicionar à Tela de Início** — sem isso o iOS pode apagar os dados salvos depois de alguns dias sem uso.
 
 > ⚠️ Os dados ficam só no aparelho. Use **Config › Exportar backup** com frequência e sempre antes de atualizar o app.

@@ -1,27 +1,28 @@
-# Publica a pasta www no GitHub Pages sempre que o branch main for atualizado.
+# Publica a pasta www no GitHub Pages (branch gh-pages) sempre que o main for atualizado.
+# No GitHub: Settings › Pages › Source = "Deploy from a branch", branch "gh-pages", pasta "/ (root)".
 name: Publicar PWA no GitHub Pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: www
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Copiar a pasta www para o branch gh-pages
+        run: |
+          cp -r www /tmp/site
+          touch /tmp/site/.nojekyll
+          cd /tmp/site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publicação do PWA a partir de ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
