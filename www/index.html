@@ -384,6 +384,7 @@
       <button class="btn" id="btnNovaPub">+ Nova publicação</button>
       <button class="btn sec" id="btnVariasPub">📋 Adicionar várias</button>
     </div>
+    <button class="btn verde full" data-scanner style="margin:-2px 0 10px">📷 Escanear QR Code / código</button>
     <button class="btn sec full" data-edicoes style="margin:-2px 0 10px">📰 Sentinela, Despertai! e apostila por edição</button>
     <input type="text" id="bBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
     <div class="filtros" id="bFiltros"></div>
@@ -398,6 +399,7 @@
       <div><b id="mFim">0</b><span>estoque no fim do mês</span></div>
     </div>
     <p class="mini" style="margin:0 2px 10px">Digite quanto <b>entrou</b> e quanto <b>saiu</b> de cada publicação no mês. O estoque do fim do mês é calculado sozinho e passa para o mês seguinte. Use ‹ › no topo para ver os meses anteriores.</p>
+    <button class="btn verde full" data-scanner style="margin-bottom:8px">📷 Escanear QR Code / código</button>
     <input type="text" id="balBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
     <div class="filtros" id="balFiltros"></div>
     <div class="filtros" id="balSub" hidden></div>
@@ -589,7 +591,7 @@ const CATALOGO = [
   ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto','','publico'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto','','publico'],
   ['A Última Semana de Jesus na Terra','fnw','folheto','','publico'],
   ['Cante de Coração para Jeová (cânticos)','sjj','livro','','congregacao'],
-  ['Ame as Pessoas — Faça Discípulos','lmd','broch','','congregacao'], ['Melhore Sua Leitura e Seu Ensino','','broch','','congregacao'],
+  ['Ame as Pessoas — Faça Discípulos','lmd','broch','','congregacao'], ['Melhore Sua Leitura e Seu Ensino','th','broch','','congregacao'],
   ['Examine as Escrituras Diariamente — 2027','es27','broch','','congregacao'],
   ['Programação de leitura da Bíblia para a Celebração','mbs','broch','','congregacao'],
   ['A Palavra de Deus É a Verdade — Um Guia Para Seu Estudo da Bíblia','gwt','livro','','congregacao'],
@@ -681,6 +683,7 @@ function migrar(d){
   ['itens','movs','pedidos','inventarios'].forEach(k=>{ if(!Array.isArray(d.balcao[k])) d.balcao[k]=[]; });
   if(d.balcao.conf===undefined) d.balcao.conf = null;
   d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome);
+    if(!i.codigo){ const c = CATALOGO.find(x=>norm(x[0])===norm(i.nome)); if(c && c[1]) i.codigo = c[1]; }
     if(i.cat==='revista'){ const n = norm(i.nome); if(n.startsWith('a sentinela')) i.cat = 'sentinela'; else if(n.startsWith('despertai')) i.cat = 'despertai'; } });
   // Sentinela (público) e Despertai! agora são uma publicação por edição: o item "genérico" sem nenhum lançamento é retirado
   d.balcao.itens = d.balcao.itens.filter(i=>{
@@ -824,7 +827,7 @@ function lerArquivo(f){ return new Promise((ok,erro)=>{ const r=new FileReader()
 
 // ---------- Janela genérica ----------
 function abrirDlg(html){ const c=$('#dlgCaixa'); c.onclick=null; c.oninput=null; c.onchange=null; c.innerHTML = html; $('#dlg').classList.add('aberto'); }
-function fecharDlg(){ const c=$('#dlgCaixa'); $('#dlg').classList.remove('aberto'); c.innerHTML=''; c.onclick=null; c.oninput=null; c.onchange=null; }
+function fecharDlg(){ if(typeof pararCamera==='function') pararCamera(); const c=$('#dlgCaixa'); $('#dlg').classList.remove('aberto'); c.innerHTML=''; c.onclick=null; c.oninput=null; c.onchange=null; }
 $('#dlg').addEventListener('click', e=>{ if(e.target.id==='dlg' && !primeiraVez && !dlgBloqueado) fecharDlg(); if(e.target.closest('[data-fechar]')) fecharDlg(); });
 
 // ---------- Render geral ----------
@@ -2106,6 +2109,7 @@ $('#listaBal').addEventListener('change', e=>{
   ajustarBalanco(id, inp.dataset.t, v); renderMovs();
 });
 document.addEventListener('click', e=>{
+  if(e.target.closest('[data-scanner]')){ abrirScanner(); return; }
   if(e.target.closest('[data-edicoes]')){
     const n = carregarEdicoes(); render();
     alert(n+' edição(ões) adicionada(s): A Sentinela (público e estudo) e Despertai! desde 2015, e a apostila desde 2026.\nElas ficam nas categorias “A Sentinela” e “Despertai!”. Desative (✎) as que a congregação não tem mais.');
@@ -2270,6 +2274,106 @@ $('#inventBox').addEventListener('change', e=>{
   const id = inp.closest('[data-ci]').dataset.ci, v = inp.value.trim();
   db.balcao.conf.contagens[id] = v==='' ? '' : String(Math.max(0,inteiro(v))); salvar(); renderInvent();
 });
+
+// ---------- Escanear o QR Code (ou digitar o código impresso) ----------
+// O QR das publicações é um link do jw.org com um código interno (ex.: ...finder?...#JIVFPEWE3).
+// Ele não diz qual é a publicação: na 1ª vez o app pergunta e guarda (item.qr). Depois reconhece sozinho.
+let qrStream = null, qrLoop = 0;
+function pararCamera(){ cancelAnimationFrame(qrLoop); if(qrStream){ qrStream.getTracks().forEach(t=>t.stop()); qrStream = null; } }
+function carregarJsQR(){
+  return window.jsQR ? Promise.resolve() : new Promise((ok,erro)=>{ const sc = document.createElement('script');
+    sc.src = 'vendor/jsQR.js'; sc.onload = ()=>ok(); sc.onerror = ()=>erro(new Error('leitor de QR não carregou')); document.head.appendChild(sc); });
+}
+function idDoQR(txt){ txt = String(txt||'').trim(); const m = txt.match(/jw\.org\/finder\?[^#\s]*#([A-Za-z0-9]+)/i); return m ? {qr:m[1].toUpperCase()} : {cod:txt}; }
+function itemPorQR(qr){ return db.balcao.itens.find(i=>i.qr && i.qr===qr); }
+function itemPorCodigo(cod){ const k = norm(cod).replace(/-t$/,''); if(!k) return null;   // "th-T" = código + idioma (T = português)
+  return itensAtivos().find(i=>i.codigo && norm(i.codigo)===k); }
+function lerQRdeImagem(fonte, w, h){
+  const cv = document.createElement('canvas'), esc = Math.min(1, 1200/Math.max(w,h));
+  cv.width = Math.round(w*esc); cv.height = Math.round(h*esc);
+  const c = cv.getContext('2d', {willReadFrequently:true}); c.drawImage(fonte, 0, 0, cv.width, cv.height);
+  const d = c.getImageData(0,0,cv.width,cv.height), r = window.jsQR(d.data, cv.width, cv.height, {inversionAttempts:'attemptBoth'});
+  return r && r.data;
+}
+async function abrirScanner(){
+  if(!itensAtivos().length){ alert('Cadastre as publicações primeiro (Carregar lista padrão).'); return; }
+  abrirDlg(`<div class="cab"><b>📷 Escanear publicação</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <video id="qrVideo" playsinline muted style="width:100%;max-height:50vh;border-radius:10px;background:#111"></video>
+    <p class="mini" id="qrMsg">Abrindo a câmera… Aponte para o QR Code da publicação.</p>
+    <label class="btn sec full" style="margin-bottom:10px">📸 Tirar foto do QR Code<input type="file" id="qrFoto" accept="image/*" capture="environment" hidden></label>
+    <div class="addlinha"><input type="text" id="qrCod" placeholder="Ou digite o código impresso (ex.: th)" autocapitalize="off"><button class="btn" id="qrOk">OK</button></div>`);
+  $('#qrFoto').onchange = async ()=>{
+    const f = $('#qrFoto').files[0]; if(!f) return;
+    try{ await carregarJsQR(); const url = URL.createObjectURL(f), im = new Image();
+      im.onload = ()=>{ URL.revokeObjectURL(url); const t = lerQRdeImagem(im, im.width, im.height);
+        if(t) achouCodigo(t); else $('#qrMsg').textContent = 'Não consegui ler o QR Code nessa foto. Tente mais perto e com luz, ou digite o código impresso.'; };
+      im.src = url;
+    }catch(e){ $('#qrMsg').textContent = 'O leitor não carregou. Digite o código impresso.'; }
+  };
+  $('#dlgCaixa').onclick = e=>{ if(e.target.id==='qrOk'){ const v = $('#qrCod').value.trim(); if(v) achouCodigo(v); } };
+  $('#qrCod').onkeydown = e=>{ if(e.key==='Enter'){ const v = e.target.value.trim(); if(v) achouCodigo(v); } };
+  try{
+    await carregarJsQR();
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('sem câmera');
+    qrStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+    const v = $('#qrVideo'); if(!v){ pararCamera(); return; }
+    v.srcObject = qrStream; await v.play();
+    $('#qrMsg').textContent = 'Aponte a câmera para o QR Code da publicação.';
+    let ultimo = 0;
+    const passo = t=>{ if(!qrStream) return; qrLoop = requestAnimationFrame(passo);
+      if(t-ultimo < 250 || !v.videoWidth) return; ultimo = t;
+      const r = lerQRdeImagem(v, v.videoWidth, v.videoHeight); if(r) achouCodigo(r); };
+    qrLoop = requestAnimationFrame(passo);
+  }catch(e){ const v = $('#qrVideo'); if(v) v.hidden = true;
+    const m = $('#qrMsg'); if(m) m.textContent = 'Não deu para abrir a câmera aqui. Use “Tirar foto do QR Code” ou digite o código impresso.'; }
+}
+function achouCodigo(texto){
+  pararCamera();
+  const lido = idDoQR(texto);
+  const item = lido.qr ? itemPorQR(lido.qr) : itemPorCodigo(lido.cod);
+  if(item) dlgQuantidade(item); else dlgVincular(lido);
+}
+function dlgVincular(lido){
+  const opcoes = itensAtivos().map(i=>`<option value="${esc(i.nome)}">`).join('');
+  abrirDlg(`<div class="cab"><b>Qual é esta publicação?</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">${lido.qr ? 'É a primeira vez que este QR Code é lido. Escolha a publicação: das próximas vezes o app reconhece sozinho.'
+      : 'Não achei o código “'+esc(lido.cod)+'”. Escolha a publicação: o código fica guardado nela.'}</p>
+    <div class="form">
+      <label>Publicação<input type="text" id="vPub" list="vPubs" placeholder="Digite parte do nome"></label>
+      <datalist id="vPubs">${opcoes}</datalist>
+      <button class="btn full" id="vOk">Continuar</button>
+      <button class="btn sec full" id="vNova">+ É uma publicação nova (cadastrar)</button>
+    </div>`);
+  $('#dlgCaixa').onclick = e=>{
+    if(e.target.id==='vNova'){ fecharDlg(); editarItem(null); setTimeout(()=>{ const c = $('#iCod'); if(c && lido.cod) c.value = norm(lido.cod).replace(/-t$/,''); }, 0); return; }
+    if(e.target.id!=='vOk') return;
+    const it = itemPorNome($('#vPub').value.trim()); if(!it){ alert('Escolha uma publicação da lista.'); return; }
+    if(lido.qr){ db.balcao.itens.forEach(i=>{ if(i.qr===lido.qr) delete i.qr; }); it.qr = lido.qr; }
+    else if(!it.codigo) it.codigo = norm(lido.cod).replace(/-t$/,'');
+    salvar(); dlgQuantidade(it);
+  };
+}
+function dlgQuantidade(it){
+  const q = saldos()[it.id]||0;
+  abrirDlg(`<div class="cab"><b>${esc(it.nome)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">${it.codigo?'<span class="tag">'+esc(it.codigo)+'</span> · ':''}Estoque atual: <b>${q}</b></p>
+    <div class="form">
+      <div class="seg modo" id="qTipo"><button data-t="entrada" class="on">+ Entrou</button><button data-t="saida">− Saiu</button></div>
+      <label>Quantidade<input type="number" id="qQtd" inputmode="numeric" min="1" placeholder="Quantos?"></label>
+      <button class="btn verde full" id="qOk">Salvar</button>
+      <button class="btn sec full" id="qOutra">Salvar e escanear outra</button>
+    </div>`);
+  setTimeout(()=>{ const c = $('#qQtd'); if(c) c.focus(); }, 50);
+  let t = 'entrada';
+  $('#dlgCaixa').onclick = e=>{
+    const b = e.target.closest('[data-t]'); if(b){ t = b.dataset.t; document.querySelectorAll('#qTipo button').forEach(x=>x.classList.toggle('on', x===b)); }
+    if(e.target.id==='qOk' || e.target.id==='qOutra'){
+      const n = inteiro($('#qQtd').value); if(n<=0){ alert('Digite a quantidade.'); return; }
+      addMov(it.id, t, n, 'Escaneado', hojeISO());
+      const outra = e.target.id==='qOutra'; fecharDlg(); render(); if(outra) abrirScanner();
+    }
+  };
+}
 
 function mesclarBalcao(o){
   const st = {itens:0, movs:0, pedidos:0};
