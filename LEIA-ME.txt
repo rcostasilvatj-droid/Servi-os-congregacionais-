@@ -1,0 +1,55 @@
+RELATÓRIO DO GRUPO — como gerar o APK no Linux (Xubuntu)
+==========================================================
+
+1) Extraia este .zip numa pasta, por exemplo: ~/Projetos/relatorio-grupo-app
+
+2) Abra o Terminal nessa pasta e rode:
+
+     bash build-apk.sh
+
+   O script faz tudo sozinho:
+   - instala o Java 21, o unzip e o curl, se faltarem (pede a sua senha);
+   - baixa o Android SDK para ~/Android/Sdk (só na 1ª vez, uns 1–2 GB);
+   - compila o app.
+   A primeira vez demora (10–20 min, depende da internet). As próximas são rápidas.
+
+3) No final aparece:  PRONTO!  APK gerado em: .../ServicosCongregacionais.apk
+   Passe esse arquivo para o celular (cabo USB, Google Drive, WhatsApp para você
+   mesmo...) e toque nele para instalar. O Android vai pedir para permitir
+   "instalar apps de fontes desconhecidas" — é normal para APK fora da Play Store.
+
+ATUALIZAR O APP DEPOIS
+- ANTES de instalar uma versão nova: no app, Config. > Exportar backup (segurança).
+- Troque o arquivo  www/index.html  pela versão nova e rode  bash build-apk.sh  de novo.
+- Instale o APK novo por cima do antigo: os dados continuam.
+
+IMPORTANTE
+- O APK é assinado com a "chave de depuração" deste computador
+  (~/.android/debug.keystore). Para conseguir instalar atualizações por cima,
+  gere sempre neste mesmo computador e faça uma cópia de segurança desse arquivo.
+  Se gerar em outro PC, vai precisar desinstalar o app antigo (e perde os dados,
+  então exporte o backup antes).
+- Os dados do app ficam só no celular. Use Config. > Exportar backup de vez em quando.
+- No app, "Baixar PDF/imagem" salva em:  Documentos > RelatorioGrupo
+  e "Compartilhar" abre o menu do Android (WhatsApp, Drive etc.).
+
+Estrutura
+- www/index.html ............ o app (o mesmo HTML que roda no navegador)
+- android/ .................. projeto Android (Capacitor 8)
+- node_modules/@capacitor ... bibliotecas que o projeto Android usa (não apagar)
+- build-apk.sh .............. script que gera o APK
+
+App: Relatório do Grupo · br.com.rimivo.relatoriogrupo · by Ricardo Silva
+
+VERSÃO 1.6 (dez/2026)
+- Botão "⇄ Módulos" no topo: Grupo de campo, Secretário, Balcão de publicações (em breve) e Território (em breve).
+- Módulo Secretário: nova aba "Assistência" (reuniões do mês por semana, médias e relatório em PDF/imagem).
+- A pasta www também funciona como PWA (manifest.webmanifest + sw.js) para publicar num site com https,
+  por exemplo o GitHub Pages. No iPhone: abrir no Safari > Compartilhar > Adicionar à Tela de Início.
+
+VERSÃO 1.7 (build 8) — dez/2026
+- Novo nome: Serviços Congregacionais. Novo visual (roxo) e tela inicial com os módulos.
+- Novo módulo Publicações: estoque, entradas e saídas, pedidos dos irmãos, lista para o pedido,
+  conferência (inventário) e relatório do estoque em PDF/imagem.
+- O app continua com o mesmo identificador (br.com.rimivo.relatoriogrupo): instala por cima e mantém os dados.
+- Daqui pra frente a versão fica 1.7; só o número do build (versionCode) aumenta a cada APK novo.
