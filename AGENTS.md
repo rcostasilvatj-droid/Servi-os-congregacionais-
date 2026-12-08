@@ -11,6 +11,7 @@ App de uso voluntário, código aberto (MIT), sem fins comerciais. Autor: Ricard
 ## Dados e privacidade
 - Os dados ficam **só no aparelho** (localStorage, chave `relatorioGrupo.v1` — não mude a chave, senão os usuários perdem os dados).
 - Toda mudança no formato dos dados passa pela função `migrar()` e precisa manter compatibilidade com backups antigos.
+- Fotos dos cartões de território ficam no IndexedDB (banco `servicosCongregacionais`, store `imgs`), não no localStorage; o backup leva as fotos em `terrFotos`.
 - Importar nunca apaga: sempre junta (merge).
 - **Nunca coloque nomes reais de irmãos, congregações ou territórios no código.** Use exemplos genéricos.
 
