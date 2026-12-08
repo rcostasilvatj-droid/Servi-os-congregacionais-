@@ -211,6 +211,16 @@
   #abertura .bar{width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
   #abertura .bar i{display:block;height:100%;width:0;background:#fff;animation:carrega 1.1s ease-out forwards}
   @keyframes carrega{to{width:100%}}
+  .bal{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .bal.baixo{border-left:6px solid var(--vermelho)}
+  .bal .nome{font-weight:600}
+  .bal .ed{font-size:.78rem;color:var(--azul);font-weight:600}
+  .bal .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}
+  .bal .nums span{display:block;font-size:.7rem;color:var(--sub);margin-bottom:3px}
+  .bal .nums b{display:block;font-size:1.15rem;padding:6px 0}
+  .bal .nums input{width:100%;text-align:center;font-weight:700;padding:6px 2px}
+  .bal .nums .ent{border-color:#9fd3b4} .bal .nums .sai{border-color:#efb3ab}
+  .catTit{font-size:.8rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;margin:14px 2px 6px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -383,10 +393,15 @@
     <div class="resumo">
       <div><b id="mEnt">0</b><span>entradas no mês</span></div>
       <div><b id="mSai">0</b><span>saídas no mês</span></div>
-      <div><b id="mQtd">0</b><span>movimentos</span></div>
+      <div><b id="mFim">0</b><span>estoque no fim do mês</span></div>
     </div>
-    <button class="btn full" id="btnNovoMov" style="margin-bottom:10px">+ Registrar entrada ou saída</button>
-    <div class="painel" id="listaMovs"></div>
+    <p class="mini" style="margin:0 2px 10px">Digite quanto <b>entrou</b> e quanto <b>saiu</b> de cada publicação no mês. O estoque do fim do mês é calculado sozinho e passa para o mês seguinte. Use ‹ › no topo para ver os meses anteriores.</p>
+    <input type="text" id="balBusca" placeholder="🔍 Buscar publicação..." style="width:100%;margin-bottom:8px">
+    <div id="listaBal"></div>
+    <details class="painel" style="margin-top:12px"><summary>Lançamentos do mês (um por um)</summary>
+      <button class="btn sec full" id="btnNovoMov" style="margin:10px 0">+ Registrar entrada ou saída avulsa</button>
+      <div id="listaMovs"></div>
+    </details>
   </section>
 
   <section id="aba-pedidos" hidden>
@@ -443,6 +458,7 @@
         <label>Congregação<input type="text" id="cfgCongPub" placeholder="Ex.: Congregação Central"></label>
         <label>Servo de publicações<input type="text" id="cfgRespPub" placeholder="Seu nome"></label>
         <button class="btn full" id="btnSalvarPub">Salvar configurações</button>
+        <button class="btn sec full" data-catalogo>📚 Acrescentar as publicações da lista padrão que faltam</button>
       </div>
     </div>
 
@@ -507,10 +523,29 @@ const PRIV_CURTO = {pub:'Publicador', bat:'Batizado', sm:'Servo min.', anc:'Anci
 const ABAS = {
   grupo: [['mes','Relatório'],['pubs','Irmãos'],['past','Pastoreio'],['hist','Histórico'],['config','Config']],
   sec:   [['cong','Relatórios'],['assist','Assistência'],['grupos','Grupos'],['irmaos','Irmãos'],['config','Config']],
-  pub:   [['estoque','Estoque'],['movs','Movimentos'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
+  pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']]
 };
 const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','config'];
-const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas', folheto:'Folhetos e convites', outro:'Outros'};
+const CATS = {biblia:'Bíblias', livro:'Livros', broch:'Brochuras', revista:'Revistas e apostila', folheto:'Folhetos e convites', outro:'Outros'};
+// Lista padrão (códigos conferidos no jw.org em dez/2026). Cada congregação pode editar, apagar ou acrescentar.
+const CATALOGO = [
+  ['Bíblia — tamanho normal','nwt','biblia'], ['Bíblia — tamanho pequeno','','biblia'], ['Bíblia — letra grande','','biblia'],
+  ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro'],
+  ['A Palavra de Deus É a Verdade — Um Guia Para Seu Estudo da Bíblia','gwt','livro'],
+  ['Ande Corajosamente com Deus','wcg','livro'], ['Princípios Bíblicos para a Vida Cristã','scl','livro'],
+  ['Organizados para Fazer a Vontade de Jeová','od','livro'],
+  ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch'],
+  ['Ame as Pessoas — Faça Discípulos','lmd','broch'], ['Examine as Escrituras Diariamente','es','broch'],
+  ['Apostila Vida e Ministério','mwb','revista','bimestral'], ['A Sentinela (edição para o público)','w','revista'],
+  ['A Sentinela (edição de estudo)','w','revista'], ['Despertai!','g','revista'],
+  ['Convite para reuniões congregacionais','inv','folheto'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto'],
+  ['Como Ter Uma Família Feliz?','t-fam','folheto'], ['Quem É o Verdadeiro Deus?','t-god','folheto'],
+  ['Alguém Ouve Nossas Orações?','t-pry','folheto'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto'],
+  ['Como o Reino de Deus Vai Resolver Nossos Problemas?','t-kng','folheto'], ['A Dor e a Tristeza Vão Acabar Algum Dia?','t-sfr','folheto'],
+  ['Será Que as Pessoas Que Amamos Voltarão a Viver?','t-dth','folheto'], ['Deus Aprova Todas as Religiões?','t-rlg','folheto'],
+  ['A Última Semana de Jesus na Terra','fnw','folheto']
+];
+const ORDEM_CAT = ['biblia','livro','broch','revista','folheto','outro'];
 // Módulos do app. "pronto:false" aparece na escolha como "em breve".
 const MODULOS = {
   grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
@@ -704,7 +739,7 @@ function render(){
   $('.mesnav').hidden = !comMes;
   $('#barra').hidden = !(comMes || aba==='estoque');
   $('#btnGerar').textContent = aba==='cong' ? '📄 Gerar relatório da congregação' : aba==='assist' ? '📄 Gerar relatório de assistência'
-    : (aba==='estoque'||aba==='movs') ? '📄 Gerar relatório do estoque' : '📄 Gerar relatório do mês';
+    : (aba==='estoque'||aba==='movs') ? '📄 Gerar balanço do mês' : '📄 Gerar relatório do mês';
   ({mes:renderMes, pubs:renderPubs, past:renderPast, hist:renderHist, cong:renderCong, assist:renderAssist, grupos:renderGrupos,
     irmaos:renderIrmaos, estoque:renderEstoque, movs:renderMovs, pedidos:renderPedidos, invent:renderInvent, config:renderConfig})[aba]();
 }
@@ -1701,7 +1736,7 @@ function itensAtivos(){ return db.balcao.itens.filter(i=>i.ativo!==false).sort(o
 function itensBaixos(){ const s = saldos(); return itensAtivos().filter(i=>(Number(i.minimo)||0)>0 && (s[i.id]||0) < Number(i.minimo)); }
 function estoqueTotal(){ const s = saldos(); return itensAtivos().reduce((t,i)=>t+Math.max(0,s[i.id]||0),0); }
 function itemPorId(id){ return db.balcao.itens.find(i=>i.id===id); }
-function itemPorNome(n){ const k = norm(n); return db.balcao.itens.find(i=>norm(i.nome)===k || (i.codigo && norm(i.codigo)===k)); }
+function itemPorNome(n){ const k = norm(n); return db.balcao.itens.find(i=>norm(i.nome)===k) || db.balcao.itens.find(i=>i.codigo && norm(i.codigo)===k); }
 function inteiro(v){ const n = Math.round(Number(v)); return isFinite(n) ? n : 0; }
 function addMov(itemId, tipo, qtd, obs, data){
   const m = {id:novoId('m'), data:data||hojeISO(), itemId, tipo, qtd, obs:obs||''};
@@ -1724,7 +1759,7 @@ function renderEstoque(){
   if(filtroEst==='baixo') lista = baixos;
   else if(filtroEst!=='todos') lista = lista.filter(i=>(i.cat||'outro')===filtroEst);
   if(busca) lista = lista.filter(i=>norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
-  if(!db.balcao.itens.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br>Toque em “+ Nova publicação” ou “Adicionar várias”.</div>'; return; }
+  if(!db.balcao.itens.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br><button class="btn" data-catalogo style="margin:10px 0">📚 Carregar lista padrão de publicações</button><br>Ou use “+ Nova publicação” / “Adicionar várias”.</div>'; return; }
   if(!lista.length){ $('#listaEstoque').innerHTML = '<div class="vazio">Nada encontrado.</div>'; return; }
   $('#listaEstoque').innerHTML = lista.map(i=>{
     const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
@@ -1749,6 +1784,7 @@ function editarItem(id){
       <label>Nome<input type="text" id="iNome" value="${esc(i.nome)}" placeholder="Ex.: Bíblia de letra grande"></label>
       <label>Código / sigla (opcional)<input type="text" id="iCod" value="${esc(i.codigo||'')}" placeholder="Ex.: lff"></label>
       <label>Tipo<select id="iCat">${opcoesCat(i.cat||'outro')}</select></label>
+      <label class="ck" style="flex-direction:row;font-weight:400"><input type="checkbox" id="iBim" ${i.periodo==='bimestral'?'checked':''}> Sai de 2 em 2 meses (como a apostila)</label>
       <label>Estoque mínimo (avisa quando ficar abaixo; 0 = sem aviso)<input type="number" id="iMin" inputmode="numeric" min="0" value="${esc(i.minimo||'')}"></label>
       ${id?'':'<label>Quantidade que já tem agora<input type="number" id="iIni" inputmode="numeric" min="0" placeholder="0"></label>'}
       <button class="btn full" id="iOk">Salvar</button>
@@ -1758,7 +1794,7 @@ function editarItem(id){
     if(e.target.id==='iOk'){
       const nome = $('#iNome').value.trim(); if(!nome){ alert('Informe o nome.'); return; }
       const outro = itemPorNome(nome); if(outro && outro.id!==id && outro.ativo!==false){ alert('Já existe “'+outro.nome+'”.'); return; }
-      const dados = {nome, codigo:$('#iCod').value.trim(), cat:$('#iCat').value, minimo:Math.max(0,inteiro($('#iMin').value))};
+      const dados = {nome, codigo:$('#iCod').value.trim(), cat:$('#iCat').value, minimo:Math.max(0,inteiro($('#iMin').value)), periodo:$('#iBim').checked?'bimestral':''};
       if(id) Object.assign(i, dados);
       else {
         const novo = Object.assign({id:novoId('p'), ativo:true}, dados); db.balcao.itens.push(novo);
@@ -1827,10 +1863,63 @@ function dlgMov(itemId, tipo){
 }
 
 // ---------- Movimentos do mês ----------
+// Apostila: sai de 2 em 2 meses (Jan–Fev, Mar–Abr, ... Nov–Dez)
+function edicaoBimestral(k){ const [y,m]=k.split('-').map(Number), i=m%2 ? m-1 : m-2; return MESES[i]+'–'+MESES[i+1]+' de '+y; }
+function carregarCatalogo(){
+  let n = 0;
+  CATALOGO.forEach(([nome,codigo,cat,per])=>{
+    if(db.balcao.itens.some(i=>norm(i.nome)===norm(nome))) return;
+    db.balcao.itens.push({id:novoId('p'), nome, codigo, cat, minimo:0, ativo:true, periodo:per||''}); n++;
+  });
+  salvar(); return n;
+}
+// saldo de cada publicação ANTES de uma data (AAAA-MM-DD), sem contar essa data
+function saldosAte(iso){ const s = {}; db.balcao.movs.forEach(m=>{ if(m.data < iso) s[m.itemId] = (s[m.itemId]||0) + (m.tipo==='saida' ? -m.qtd : m.qtd); }); return s; }
+function balancoDoMes(k){
+  const ini = k+'-01', fim = mover(k,1)+'-01', ant = saldosAte(ini), r = {};
+  itensAtivos().forEach(i=>r[i.id] = {ant: ant[i.id]||0, ent:0, sai:0, aj:0});
+  db.balcao.movs.forEach(m=>{ if(m.data<ini || m.data>=fim || !r[m.itemId]) return;
+    const x = r[m.itemId]; if(m.tipo==='entrada') x.ent += m.qtd; else if(m.tipo==='saida') x.sai += m.qtd; else x.aj += m.qtd; });
+  Object.values(r).forEach(x=>x.fim = x.ant + x.ent - x.sai + x.aj);
+  return r;
+}
+// O número digitado no balanço vira um lançamento "do balanço" daquele mês (um de entrada e um de saída por publicação).
+function ajustarBalanco(itemId, tipo, total){
+  const ini = cur+'-01', fim = mover(cur,1)+'-01';
+  const doMes = db.balcao.movs.filter(m=>m.itemId===itemId && m.tipo===tipo && m.data>=ini && m.data<fim);
+  const bal = doMes.find(m=>m.bal), outros = doMes.filter(m=>!m.bal).reduce((t,m)=>t+m.qtd,0);
+  const resto = total - outros;
+  if(resto < 0){ alert('Neste mês já existem lançamentos avulsos somando '+outros+'. O total não pode ser menor que isso.\nApague os lançamentos avulsos em “Lançamentos do mês” se precisar.'); return false; }
+  if(bal){ if(resto===0) db.balcao.movs = db.balcao.movs.filter(m=>m!==bal); else bal.qtd = resto; }
+  else if(resto>0) db.balcao.movs.push({id:novoId('m'), data:ini, itemId, tipo, qtd:resto, obs:'Balanço do mês', bal:true});
+  salvar(); return true;
+}
 function renderMovs(){
+  const B = balancoDoMes(cur), busca = norm($('#balBusca').value);
+  let tE=0, tS=0, tF=0; Object.values(B).forEach(x=>{ tE+=x.ent; tS+=x.sai; tF+=Math.max(0,x.fim); });
+  $('#mEnt').textContent = tE; $('#mSai').textContent = tS; $('#mFim').textContent = tF;
+  const itens = itensAtivos().filter(i=>!busca || norm(i.nome).includes(busca) || norm(i.codigo).includes(busca));
+  if(!db.balcao.itens.length){
+    $('#listaBal').innerHTML = '<div class="vazio">Nenhuma publicação cadastrada.<br><button class="btn" data-catalogo style="margin-top:10px">📚 Carregar lista padrão de publicações</button></div>';
+  } else {
+    let html = '';
+    ORDEM_CAT.forEach(c=>{
+      const doCat = itens.filter(i=>(i.cat||'outro')===c); if(!doCat.length) return;
+      html += `<div class="catTit">${CATS[c]}</div>`;
+      doCat.forEach(i=>{ const x = B[i.id], min = Number(i.minimo)||0, baixo = min>0 && x.fim<min;
+        html += `<div class="bal ${baixo?'baixo':''}" data-bal="${i.id}">
+          <div class="nome">${esc(i.nome)}${i.codigo?' <span class="tag">'+esc(i.codigo)+'</span>':''}</div>
+          ${i.periodo==='bimestral'?`<div class="ed">Edição: ${edicaoBimestral(cur)}</div>`:''}
+          <div class="nums">
+            <div><span>Anterior</span><b>${x.ant}</b></div>
+            <div><span>Entrou</span><input type="number" inputmode="numeric" min="0" class="ent" data-t="entrada" value="${x.ent||''}" placeholder="0"></div>
+            <div><span>Saiu</span><input type="number" inputmode="numeric" min="0" class="sai" data-t="saida" value="${x.sai||''}" placeholder="0"></div>
+            <div><span>Fim do mês</span><b class="${baixo||x.fim<0?'vermelho':''}">${x.fim}</b></div>
+          </div>${x.aj?`<div class="mini">Inclui acerto de conferência: ${x.aj>0?'+':''}${x.aj}</div>`:''}</div>`; });
+    });
+    $('#listaBal').innerHTML = html || '<div class="vazio">Nada encontrado.</div>';
+  }
   const ms = db.balcao.movs.filter(m=>m.data.startsWith(cur+'-')).sort((a,b)=>b.data.localeCompare(a.data));
-  let ent = 0, sai = 0; ms.forEach(m=>{ if(m.tipo==='entrada') ent+=m.qtd; else if(m.tipo==='saida') sai+=m.qtd; });
-  $('#mEnt').textContent = ent; $('#mSai').textContent = sai; $('#mQtd').textContent = ms.length;
   $('#listaMovs').innerHTML = ms.length ? ms.map(m=>{
     const it = itemPorId(m.itemId) || {nome:'(publicação apagada)'};
     const cls = m.tipo==='entrada'?'ent':m.tipo==='saida'?'sai':'aj';
@@ -1838,8 +1927,20 @@ function renderMovs(){
     return `<div class="mov" data-mov="${m.id}"><div class="info"><b>${esc(it.nome)}</b>
       <small>${fmtData(m.data)} · ${m.tipo==='entrada'?'Entrada':m.tipo==='saida'?'Saída':'Ajuste'}${m.obs?' · '+esc(m.obs):''}</small></div>
       <div class="q ${cls}">${q}</div><button data-delmov title="Apagar">🗑</button></div>`; }).join('')
-    : '<div class="vazio">Nenhuma entrada ou saída em '+nomeMes(cur)+'.</div>';
+    : '<div class="vazio">Nenhum lançamento em '+nomeMes(cur)+'.</div>';
 }
+$('#balBusca').addEventListener('input', renderMovs);
+$('#listaBal').addEventListener('change', e=>{
+  const inp = e.target.closest('input[data-t]'); if(!inp) return;
+  const id = inp.closest('[data-bal]').dataset.bal;
+  const v = Math.max(0, inteiro(inp.value));
+  ajustarBalanco(id, inp.dataset.t, v); renderMovs();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('[data-catalogo]')) return;
+  const n = carregarCatalogo(); render();
+  alert(n+' publicação(ões) adicionada(s) da lista padrão.\nConfira os códigos com a lista de pedidos da filial (JW Hub) e edite o que precisar no ✎ da aba Estoque.');
+});
 $('#btnNovoMov').onclick = ()=>dlgMov(null,'entrada');
 $('#listaMovs').addEventListener('click', e=>{
   if(!e.target.closest('[data-delmov]')) return;
@@ -2009,45 +2110,50 @@ function mesclarBalcao(o){
 }
 
 function desenharRelatorioEstoque(){
-  const s = saldos(), itens = itensAtivos();
-  const ms = db.balcao.movs.filter(m=>m.data.startsWith(cur+'-'));
-  const ent = {}, sai = {}; ms.forEach(m=>{ if(m.tipo==='entrada') ent[m.itemId]=(ent[m.itemId]||0)+m.qtd; if(m.tipo==='saida') sai[m.itemId]=(sai[m.itemId]||0)+m.qtd; });
-  const W=1240, M=60, ROW=44;
-  const cols = [['Publicação',400,'left'],['Tipo',170,'left'],['Mínimo',110,'center'],['Entradas',130,'center'],['Saídas',120,'center'],['Estoque',190,'center']];
-  const topoTabela = 230, alturaTabela = ROW*(itens.length+1);
+  const B = balancoDoMes(cur), itens = itensAtivos();
+  const linhas = [];
+  ORDEM_CAT.forEach(c=>{ const d = itens.filter(i=>(i.cat||'outro')===c); if(!d.length) return; linhas.push({cat:c}); d.forEach(i=>linhas.push({i})); });
+  const W=1240, M=60, ROW=42;
+  const cols = [['Publicação',430,'left'],['Código',120,'left'],['Anterior',130,'center'],['Entrou',120,'center'],['Saiu',120,'center'],['Fim do mês',200,'center']];
+  const topoTabela = 230, alturaTabela = ROW*(linhas.length+1);
   const H = Math.max(1754, topoTabela + alturaTabela + 330);
   const [cv,ctx] = novoCanvas(H);
   ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12);
   ctx.textBaseline='alphabetic'; ctx.textAlign='left';
   ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',700), M, 96);
-  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Publicações — estoque em '+fmtData(hojeISO()), M, 146);
-  ctx.textAlign='right'; ctx.font='20px '+F; ctx.fillStyle='#5d6778';
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Balanço de publicações — '+nomeMes(cur), M, 146);
+  ctx.textAlign='right';
   if(db.balcao.responsavel){ ctx.font='bold 21px '+F; ctx.fillStyle='#1d2430'; const n=cortar(ctx,db.balcao.responsavel,300); ctx.fillText(n, W-M, 70);
     const wn=ctx.measureText(n).width; ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Servo de publicações: ', W-M-wn, 70); }
-  ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Entradas e saídas de '+nomeMes(cur), W-M, 146);
+  ctx.font='20px '+F; ctx.fillStyle='#5d6778'; ctx.fillText('Apostila: '+edicaoBimestral(cur), W-M, 146);
   ctx.textAlign='left'; ctx.strokeStyle='#d9dee7'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,186); ctx.lineTo(W-M,186); ctx.stroke();
   let y = topoTabela; ctx.fillStyle='#5b2a9e'; ctx.fillRect(M,y,W-2*M,ROW);
   ctx.font='bold 20px '+F; ctx.fillStyle='#fff'; ctx.textBaseline='middle';
   const xs=[]; let x=M; cols.forEach(c=>{ xs.push(x); x+=c[1]; });
   cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.fillText(t, al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
   y += ROW;
-  itens.forEach((i,k)=>{
-    const q = s[i.id]||0, min = Number(i.minimo)||0, baixo = min>0 && q<min;
-    if(baixo){ ctx.fillStyle='#fbeae8'; ctx.fillRect(M,y,W-2*M,ROW); } else if(k%2===1){ ctx.fillStyle='#f4f1fa'; ctx.fillRect(M,y,W-2*M,ROW); }
-    const v = [i.nome+(i.codigo?' ('+i.codigo+')':''), CATS[i.cat]||'Outros', min||'—', ent[i.id]||0, sai[i.id]||0, q+(baixo?'  ⚠ repor '+(min-q):'')];
-    cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===0||c===5?'600 ':'')+'20px '+F;
-      ctx.fillStyle = c===5&&baixo ? '#c0392b' : c===1 ? '#5d6778' : '#1d2430';
+  let k = 0;
+  linhas.forEach(l=>{
+    if(l.cat){ ctx.fillStyle='#ece4fb'; ctx.fillRect(M,y,W-2*M,ROW); ctx.textAlign='left'; ctx.font='bold 19px '+F; ctx.fillStyle='#5b2a9e';
+      ctx.fillText(CATS[l.cat].toUpperCase(), M+10, y+ROW/2); y += ROW; k = 0; return; }
+    const i = l.i, b = B[i.id], min = Number(i.minimo)||0, baixo = min>0 && b.fim<min;
+    if(baixo){ ctx.fillStyle='#fbeae8'; ctx.fillRect(M,y,W-2*M,ROW); } else if(k%2===1){ ctx.fillStyle='#f7f5fb'; ctx.fillRect(M,y,W-2*M,ROW); }
+    k++;
+    const v = [i.nome, i.codigo||'', b.ant, b.ent, b.sai, b.fim+(b.aj?' ('+(b.aj>0?'+':'')+b.aj+' conf.)':'')+(baixo?'  ⚠':'')];
+    cols.forEach(([t,w,al],c)=>{ ctx.textAlign=al; ctx.font=(c===0||c===5?'600 ':'')+'19px '+F;
+      ctx.fillStyle = c===5&&(baixo||b.fim<0) ? '#c0392b' : c===1 ? '#5d6778' : c===3&&b.ent ? '#1f8a4c' : c===4&&b.sai ? '#c0392b' : '#1d2430';
       ctx.fillText(cortar(ctx,String(v[c]),w-20), al==='center'? xs[c]+w/2 : xs[c]+10, y+ROW/2); });
-    ctx.strokeStyle='#d9dee7'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
+    ctx.strokeStyle='#e3e7ee'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(M,y+ROW+.5); ctx.lineTo(W-M,y+ROW+.5); ctx.stroke();
     y += ROW;
   });
   ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M, topoTabela, W-2*M, y-topoTabela);
   y += 44; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
-  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo', M, y);
-  const tE = Object.values(ent).reduce((a,b)=>a+b,0), tS = Object.values(sai).reduce((a,b)=>a+b,0), nb = itensBaixos().length;
-  caixasTotais(ctx, [['Publicações cadastradas', itens.length], ['Total em estoque', estoqueTotal()],
-    ['Entradas no mês', tE], ['Saídas no mês', tS],
-    ['Com estoque baixo', nb, nb?'#c0392b':null], ['Pedidos dos irmãos pendentes', db.balcao.pedidos.filter(p=>p.status==='pendente').length]], y+16, M, W);
+  ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText('Resumo do mês', M, y);
+  let tA=0,tE=0,tS=0,tF=0; itens.forEach(i=>{ const b=B[i.id]; tA+=b.ant; tE+=b.ent; tS+=b.sai; tF+=b.fim; });
+  const nb = itens.filter(i=>{ const m=Number(i.minimo)||0; return m>0 && B[i.id].fim<m; }).length;
+  caixasTotais(ctx, [['Estoque no início do mês', tA], ['Estoque no fim do mês', tF],
+    ['Total que entrou', tE, '#1f8a4c'], ['Total que saiu', tS, '#c0392b'],
+    ['Publicações abaixo do mínimo', nb, nb?'#c0392b':null], ['Pedidos dos irmãos pendentes', db.balcao.pedidos.filter(p=>p.status==='pendente').length]], y+16, M, W);
   rodape(ctx,H,M);
   return cv;
 }
@@ -2432,7 +2538,7 @@ $('#btnGerar').onclick = ()=>{
   if(aba==='estoque' || aba==='movs'){
     if(!itensAtivos().length){ alert('Cadastre as publicações primeiro.'); return; }
     cvAtual = desenharRelatorioEstoque();
-    baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Estoque publicacoes '+nomeMes(cur));
+    baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Balanco publicacoes '+nomeMes(cur));
     $('#previa').src = cvAtual.toDataURL('image/png');
     const nb = itensBaixos().length;
     $('#avisoPend').hidden = !nb; $('#avisoPend').textContent = nb ? nb+' publicação(ões) abaixo do estoque mínimo.' : '';
