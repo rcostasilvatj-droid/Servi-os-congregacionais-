@@ -536,7 +536,6 @@ const CATALOGO = [
   ['Seja Feliz para Sempre! — Um Curso da Bíblia para Você (livro)','lff','livro','','publico'],
   ['Seja Feliz para Sempre! — Comece a Aprender sobre a Bíblia (brochura)','lffi','broch','','publico'],
   ['Aprenda com a Sabedoria de Jesus','wfg','broch','','publico'],
-  ['A Sentinela (edição para o público)','w','sentinela','','publico'], ['Despertai!','g','despertai','','publico'],
   ['Convite para reuniões congregacionais','inv','folheto','','publico'], ['É Possível Viver Feliz Para Sempre?','t-ftr','folheto','','publico'],
   ['Como Ter Uma Família Feliz?','t-fam','folheto','','publico'], ['Quem É o Verdadeiro Deus?','t-god','folheto','','publico'],
   ['Alguém Ouve Nossas Orações?','t-pry','folheto','','publico'], ['Os Conselhos de Jesus Funcionam Hoje?','t-jss','folheto','','publico'],
@@ -611,6 +610,11 @@ function migrar(d){
   if(d.balcao.conf===undefined) d.balcao.conf = null;
   d.balcao.itens.forEach(i=>{ if(!USOS[i.uso]) i.uso = usoPadrao(i.nome);
     if(i.cat==='revista'){ const n = norm(i.nome); if(n.startsWith('a sentinela')) i.cat = 'sentinela'; else if(n.startsWith('despertai')) i.cat = 'despertai'; } });
+  // Sentinela (público) e Despertai! agora são uma publicação por edição: o item "genérico" sem nenhum lançamento é retirado
+  d.balcao.itens = d.balcao.itens.filter(i=>{
+    const generico = ['a sentinela (edicao para o publico)','despertai!'].includes(norm(i.nome));
+    return !(generico && !d.balcao.movs.some(m=>m.itemId===i.id) && !d.balcao.pedidos.some(x=>x.itemId===i.id));
+  });
   if(typeof d.usuario!=='string') d.usuario = '';
   if(!d.pastoreio || typeof d.pastoreio!=='object') d.pastoreio = {};
   if(!Array.isArray(d.familias)) d.familias = [];
@@ -1906,7 +1910,7 @@ function dlgMov(itemId, tipo){
 // Apostila: sai de 2 em 2 meses (Jan–Fev, Mar–Abr, ... Nov–Dez)
 function edicaoBimestral(k){ const [y,m]=k.split('-').map(Number), i=m%2 ? m-1 : m-2; return MESES[i]+'–'+MESES[i+1]+' de '+y; }
 function carregarCatalogo(){
-  let n = 0;
+  let n = carregarEdicoes();
   CATALOGO.forEach(([nome,codigo,cat,per,uso])=>{
     if(db.balcao.itens.some(i=>norm(i.nome)===norm(nome))) return;
     db.balcao.itens.push({id:novoId('p'), nome, codigo, cat, minimo:0, ativo:true, periodo:per||'', uso:uso||'publico'}); n++;
