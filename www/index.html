@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 10) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -518,7 +518,7 @@
     </div>
     <div class="painel">
       <h2>Arquivos e backup</h2>
-      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
+      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário), lista de estoque de publicações (código;quantidade) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
       <button class="btn full" data-importar>📥 Importar arquivo recebido</button>
       <p style="margin-top:14px">Os dados ficam guardados só neste aparelho. Faça um backup de vez em quando e sempre antes de instalar uma versão nova: limpar os dados ou desinstalar o app apaga tudo.</p>
       <button class="btn sec full" id="btnExportar">💾 Exportar backup</button>
@@ -528,8 +528,8 @@
       <p id="instTxt"></p>
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
-    <input type="file" id="arqUniversal" accept=".json,application/json" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 10) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <input type="file" id="arqUniversal" multiple hidden>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -599,9 +599,9 @@ const CATALOGO = [
   ['Organizados para Fazer a Vontade de Jeová','od','livro','','congregacao']
 ];
 // Edições para o público de A Sentinela e Despertai! (conferidas no wol.jw.org em dez/2026).
-// 2015: mensais; 2016–2017: 6 por ano; 2018–2021: 3 por ano; depois: 1 por ano (A Sentinela não teve edição para o público em 2024).
+// 2015: mensais; 2016–2017: 6 por ano; 2018–2021: 3 por ano; depois: 1 por ano.
 const EDICOES = {
-  wp: {nome:'A Sentinela (público)', cat:'sentinela', uso:'publico', anos:{2015:'m1',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2025:1,2026:1}},
+  wp: {nome:'A Sentinela (público)', cat:'sentinela', uso:'publico', anos:{2015:'m1',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2024:1,2025:1,2026:1}},
   g:  {nome:'Despertai!',            cat:'despertai', uso:'publico', anos:{2015:'m',2016:6,2017:6,2018:3,2019:3,2020:3,2021:3,2022:1,2023:1,2024:1,2025:1,2026:1}},
   // Edição de estudo: 2015 saía dia 15 de cada mês; de 2016 em diante, uma por mês. Os meses novos são criados sozinhos.
   w:  {nome:'A Sentinela (estudo)',  cat:'sentinela', uso:'congregacao', anos:{2015:'m15'}, mensalDesde:2016},
@@ -1528,8 +1528,16 @@ function nomesLista(arr){ return arr.length ? arr.map(esc).join(', ') : '—'; }
 async function importarArquivos(arqs){
   const msgs = [];
   for(const f of arqs){
-    let d;
-    try{ d = JSON.parse(await lerArquivo(f)); }catch(e){ msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue; }
+    let d, texto = '';
+    try{ texto = await lerArquivo(f); d = JSON.parse(texto); }
+    catch(e){
+      // não é JSON: pode ser a lista de estoque (código;quantidade) — abre a importação de Publicações
+      if(texto && lerEstoque(texto).linhas.length){
+        if(db.modo!=='pub'){ db.modo='pub'; primeiraVez=false; salvar(); }
+        aba = 'invent'; render(); dlgImportarEstoque(texto); return;
+      }
+      msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue;
+    }
     try{
       if(d && d.tipo==='relatorio-grupo'){
         if(!db.modo){ db.modo='sec'; aba='cong'; primeiraVez=false; }
@@ -2238,6 +2246,11 @@ function renderInvent(){
     $('#inventBox').innerHTML = `<div class="painel"><h2>Conferência do estoque</h2>
         <p>Conte o que tem nas prateleiras e digite as quantidades. No final o app mostra as diferenças e acerta o estoque. Pode parar e continuar depois.</p>
         <button class="btn full" id="btnIniConf" ${itensAtivos().length?'':'disabled'}>📋 Iniciar conferência</button></div>
+      <div class="painel"><h2>Importar ou exportar o estoque</h2>
+        <p>Arquivo com <b>código e quantidade</b> (planilha CSV ou texto, uma publicação por linha, ex.: <i>G18.2-T;356</i>). Códigos repetidos são somados; o que não estiver no app é cadastrado.</p>
+        <label class="btn full" style="margin-bottom:8px">📥 Importar arquivo<input type="file" id="impArq" hidden></label>
+        <button class="btn sec full" id="btnImpColar" style="margin-bottom:8px">📋 Colar a lista</button>
+        <button class="btn sec full" id="btnExpEst">📤 Exportar estoque (código e quantidade)</button></div>
       <div class="painel"><h2>Conferências anteriores</h2>${hist.length ? hist.map(h=>{ const d = h.itens.filter(x=>x.contado!==x.sistema);
         return `<details><summary>${fmtData(h.data)} · ${h.itens.length} itens · ${d.length} com diferença</summary>
           ${d.length?`<table class="det"><tr><th>Publicação</th><th>Sistema</th><th>Contado</th><th>Dif.</th></tr>${d.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.sistema}</td><td>${x.contado}</td><td>${x.contado-x.sistema>0?'+':''}${x.contado-x.sistema}</td></tr>`).join('')}</table>`:'<p class="mini">Tudo conferiu.</p>'}</details>`; }).join('')
@@ -2254,6 +2267,13 @@ function renderInvent(){
     <div class="botoes"><button class="btn verde" id="btnFimConf">✓ Concluir e acertar estoque</button><button class="btn perigo" id="btnCancConf">Cancelar conferência</button></div>`;
 }
 $('#inventBox').addEventListener('click', e=>{
+  if(e.target.id==='btnExpEst') exportarEstoque();
+  if(e.target.id==='btnImpColar'){
+    abrirDlg(`<div class="cab"><b>Colar a lista</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+      <p class="mini">Uma publicação por linha: código;quantidade (ex.: G18.2-T;356).</p>
+      <textarea class="lista" id="impTxt" placeholder="G18.2-T;356"></textarea><button class="btn full" id="impLer">Continuar</button>`);
+    $('#dlgCaixa').onclick = ev=>{ if(ev.target.id==='impLer') dlgImportarEstoque($('#impTxt').value); };
+  }
   if(e.target.id==='btnIniConf'){ db.balcao.conf = {data:hojeISO(), contagens:{}}; salvar(); renderInvent(); }
   if(e.target.id==='btnCancConf'){ if(!confirm('Cancelar a conferência? As contagens digitadas serão perdidas.')) return; db.balcao.conf = null; salvar(); renderInvent(); }
   if(e.target.id==='btnFimConf'){
@@ -2270,6 +2290,8 @@ $('#inventBox').addEventListener('click', e=>{
   }
 });
 $('#inventBox').addEventListener('change', e=>{
+  if(e.target.id==='impArq'){ const f = e.target.files[0]; if(!f) return; const r = new FileReader();
+    r.onload = ()=>dlgImportarEstoque(String(r.result)); r.readAsText(f, 'utf-8'); e.target.value=''; return; }
   const inp = e.target.closest('[data-contei]'); if(!inp) return;
   const id = inp.closest('[data-ci]').dataset.ci, v = inp.value.trim();
   db.balcao.conf.contagens[id] = v==='' ? '' : String(Math.max(0,inteiro(v))); salvar(); renderInvent();
@@ -2373,6 +2395,91 @@ function dlgQuantidade(it){
       const outra = e.target.id==='qOutra'; fecharDlg(); render(); if(outra) abrirScanner();
     }
   };
+}
+
+// ---------- Importar / exportar estoque (código e quantidade) ----------
+// Arquivo de texto ou planilha CSV: uma publicação por linha, "código;quantidade" (aceita também | , ou tab).
+// O código pode vir como na etiqueta (ex.: G18.2-T): o "-T" é o idioma (português) e é ignorado.
+function codigoLimpo(c){ return norm(String(c||'')).replace(/\s+/g,'').replace(/-t$/,''); }
+// Revistas e apostila: monta a publicação certa a partir do código (ex.: g18.2, wp24.1, w26.12, wlp26.09, mwb27.03)
+function edicaoDoCodigo(c){
+  const m = c.match(/^(wp|g|w|wlp|mwb)(\d{2})\.(\d{1,2})$/); if(!m) return null;
+  const [, s, yy, nn] = m, ano = 2000 + Number(yy), n = Number(nn), p2 = String(n).padStart(2,'0');
+  if((s==='w'||s==='wlp'||s==='mwb') && (n<1 || n>12)) return null;
+  if(s==='wp') return {nome:'wp N.º '+n+' · '+ano, cat:'sentinela', uso:'publico', ord:'wp '+ano+' '+p2};
+  if(s==='g')  return {nome:'g N.º '+n+' · '+ano, cat:'despertai', uso:'publico', ord:'g '+ano+' '+p2};
+  if(s==='w')  return {nome:'w '+MES3[n-1]+' · '+ano, cat:'sentinela', uso:'congregacao', ord:'w '+ano+' '+p2};
+  if(s==='wlp')return {nome:'wlp '+MES3[n-1]+' · '+ano+' (letra grande)', cat:'sentinela', uso:'congregacao', ord:'wlp '+ano+' '+p2};
+  const i = n%2 ? n : n-1;
+  return {nome:'mwb '+MES3[i-1]+'–'+MES3[i]+' · '+ano, cat:'revista', uso:'congregacao', ord:'mwb '+ano+' '+String(i).padStart(2,'0')};
+}
+function lerEstoque(texto){
+  const mapa = new Map(), erros = [];
+  String(texto||'').replace(/^﻿/,'').split(/\r?\n/).forEach((l, k)=>{
+    if(!l.trim()) return;
+    const sep = l.includes(';') ? ';' : l.includes('|') ? '|' : l.includes('\t') ? '\t' : ',';
+    const cols = l.split(sep).map(x=>x.trim());
+    if(cols.length < 2) return;
+    const q = Number(String(cols[1]).replace(/\./g,'').replace(',','.'));
+    if(!isFinite(q) || cols[1]==='') { if(k>0) erros.push(k+1); return; }   // cabeçalho ou linha sem número
+    let cod = cols[0], nome = (cols[2]||'').trim();
+    const dv = cod.split(/\s+[—–-]\s+/); if(dv.length>1){ cod = dv[0]; if(!nome) nome = dv.slice(1).join(' — '); }
+    if(/\s/.test(cod.trim())){ nome = nome || cols[0]; cod = ''; }                 // texto sem código: vira o nome
+    const c = codigoLimpo(cod), chave = c || 'nome:'+norm(nome);
+    if(!c && !nome) return;
+    const atual = mapa.get(chave) || {codigo:c, nome, qtd:0};
+    atual.qtd += Math.round(q); if(!atual.nome && nome) atual.nome = nome;
+    mapa.set(chave, atual);
+  });
+  return {linhas:[...mapa.values()], erros};
+}
+function itemParaImportar(l){
+  if(l.codigo){ const ex = db.balcao.itens.find(i=>i.codigo && codigoLimpo(i.codigo)===l.codigo); if(ex) return {item:ex}; }
+  if(l.nome){ const ex = itemPorNome(l.nome); if(ex) return {item:ex}; }
+  const ed = l.codigo && edicaoDoCodigo(l.codigo);
+  return {novo: ed ? Object.assign({codigo:l.codigo}, ed) : {nome: l.nome || l.codigo.toUpperCase(), codigo:l.codigo, cat:'outro', uso:'publico'}};
+}
+function dlgImportarEstoque(texto){
+  const {linhas, erros} = lerEstoque(texto);
+  if(!linhas.length){ alert('Não encontrei linhas com código e quantidade.\nUse uma linha por publicação: código;quantidade'); return; }
+  const plano = linhas.map(l=>Object.assign({l}, itemParaImportar(l))), s = saldos();
+  const novos = plano.filter(p=>p.novo), total = linhas.reduce((t,l)=>t+l.qtd,0);
+  abrirDlg(`<div class="cab"><b>Importar estoque</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini"><b>${linhas.length}</b> publicações, <b>${total.toLocaleString('pt-BR')}</b> unidades. Códigos repetidos foram somados.
+      ${novos.length?'<br><b>'+novos.length+'</b> ainda não estão no app e serão cadastradas.':''}${erros.length?'<br>Linhas ignoradas (sem número): '+erros.join(', '):''}</p>
+    <div class="seg modo" id="impModo"><button data-m="conf" class="on">Estoque fica igual ao arquivo</button><button data-m="soma">Somar como entrada</button></div>
+    <p class="mini" id="impExpl">Use quando você contou as prateleiras: o estoque de cada publicação passa a ser o número do arquivo (fica registrado como conferência).</p>
+    <div style="max-height:40vh;overflow:auto;border:1px solid var(--borda);border-radius:8px;margin-bottom:10px">
+      <table class="det" style="margin:0"><tr><th>Código</th><th>Publicação</th><th>Qtd.</th></tr>
+      ${plano.map(p=>`<tr><td>${esc(p.l.codigo||'—')}</td><td>${p.novo?'<span class="tag man">nova</span> '+esc(p.novo.nome):esc(p.item.nome)+(s[p.item.id]?' <small>(hoje: '+s[p.item.id]+')</small>':'')}</td><td>${p.l.qtd}</td></tr>`).join('')}</table></div>
+    <button class="btn verde full" id="impOk">Importar</button>`);
+  let modo = 'conf';
+  $('#dlgCaixa').onclick = e=>{
+    const b = e.target.closest('[data-m]');
+    if(b){ modo = b.dataset.m; document.querySelectorAll('#impModo button').forEach(x=>x.classList.toggle('on', x===b));
+      $('#impExpl').textContent = modo==='conf' ? 'Use quando você contou as prateleiras: o estoque de cada publicação passa a ser o número do arquivo (fica registrado como conferência).'
+        : 'Use quando chegou um pedido: as quantidades do arquivo são somadas ao estoque atual, como entrada.'; }
+    if(e.target.id!=='impOk') return;
+    const hoje = hojeISO(), reg = []; let n = 0;
+    plano.forEach(p=>{
+      let it = p.item;
+      if(!it){ it = Object.assign({id:novoId('p'), minimo:0, ativo:true, periodo:''}, p.novo); db.balcao.itens.push(it); }
+      if(it.ativo===false) it.ativo = true;
+      const atual = saldos()[it.id]||0;
+      if(modo==='conf'){
+        const d = p.l.qtd - atual; reg.push({itemId:it.id, nome:it.nome, sistema:atual, contado:p.l.qtd});
+        if(d) { db.balcao.movs.push({id:novoId('m'), data:hoje, itemId:it.id, tipo:'ajuste', qtd:d, obs:'Importado de arquivo'}); n++; }
+      } else if(p.l.qtd>0){ db.balcao.movs.push({id:novoId('m'), data:hoje, itemId:it.id, tipo:'entrada', qtd:p.l.qtd, obs:'Importado de arquivo'}); n++; }
+    });
+    if(modo==='conf') db.balcao.inventarios.push({id:novoId('i'), data:hoje, itens:reg});
+    salvar(); fecharDlg(); render();
+    alert('Importação concluída: '+plano.length+' publicação(ões), '+n+' lançamento(s), '+novos.length+' cadastrada(s).');
+  };
+}
+function exportarEstoque(){
+  const s = saldos(), L = ['codigo;quantidade;publicacao'];
+  itensAtivos().forEach(i=>{ const q = s[i.id]||0; if(q) L.push([(i.codigo||''), q, '"'+i.nome.replace(/"/g,'""')+'"'].join(';')); });
+  baixar(new Blob(['﻿'+L.join('\r\n')], {type:'text/csv'}), 'estoque-publicacoes-'+hojeISO()+'.csv');
 }
 
 function mesclarBalcao(o){
