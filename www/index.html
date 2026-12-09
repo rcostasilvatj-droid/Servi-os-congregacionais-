@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 10) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -518,7 +518,7 @@
     </div>
     <div class="painel">
       <h2>Arquivos e backup</h2>
-      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
+      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário), lista de estoque de publicações (código;quantidade) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
       <button class="btn full" data-importar>📥 Importar arquivo recebido</button>
       <p style="margin-top:14px">Os dados ficam guardados só neste aparelho. Faça um backup de vez em quando e sempre antes de instalar uma versão nova: limpar os dados ou desinstalar o app apaga tudo.</p>
       <button class="btn sec full" id="btnExportar">💾 Exportar backup</button>
@@ -528,8 +528,8 @@
       <p id="instTxt"></p>
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
-    <input type="file" id="arqUniversal" accept=".json,application/json" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 10) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <input type="file" id="arqUniversal" multiple hidden>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -1528,8 +1528,16 @@ function nomesLista(arr){ return arr.length ? arr.map(esc).join(', ') : '—'; }
 async function importarArquivos(arqs){
   const msgs = [];
   for(const f of arqs){
-    let d;
-    try{ d = JSON.parse(await lerArquivo(f)); }catch(e){ msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue; }
+    let d, texto = '';
+    try{ texto = await lerArquivo(f); d = JSON.parse(texto); }
+    catch(e){
+      // não é JSON: pode ser a lista de estoque (código;quantidade) — abre a importação de Publicações
+      if(texto && lerEstoque(texto).linhas.length){
+        if(db.modo!=='pub'){ db.modo='pub'; primeiraVez=false; salvar(); }
+        aba = 'invent'; render(); dlgImportarEstoque(texto); return;
+      }
+      msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue;
+    }
     try{
       if(d && d.tipo==='relatorio-grupo'){
         if(!db.modo){ db.modo='sec'; aba='cong'; primeiraVez=false; }
@@ -2240,7 +2248,7 @@ function renderInvent(){
         <button class="btn full" id="btnIniConf" ${itensAtivos().length?'':'disabled'}>📋 Iniciar conferência</button></div>
       <div class="painel"><h2>Importar ou exportar o estoque</h2>
         <p>Arquivo com <b>código e quantidade</b> (planilha CSV ou texto, uma publicação por linha, ex.: <i>G18.2-T;356</i>). Códigos repetidos são somados; o que não estiver no app é cadastrado.</p>
-        <label class="btn full" style="margin-bottom:8px">📥 Importar arquivo<input type="file" id="impArq" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+        <label class="btn full" style="margin-bottom:8px">📥 Importar arquivo<input type="file" id="impArq" hidden></label>
         <button class="btn sec full" id="btnImpColar" style="margin-bottom:8px">📋 Colar a lista</button>
         <button class="btn sec full" id="btnExpEst">📤 Exportar estoque (código e quantidade)</button></div>
       <div class="painel"><h2>Conferências anteriores</h2>${hist.length ? hist.map(h=>{ const d = h.itens.filter(x=>x.contado!==x.sistema);
