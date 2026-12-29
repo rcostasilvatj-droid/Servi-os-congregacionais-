@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmo logo da abertura do app: círculo claro de 110dp com o livro. 288dp é o tamanho que o Android usa para o ícone da abertura. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.16"
+        android:pathData="M89,144a55,55 0 1,0 110,0a55,55 0 1,0 -110,0z" />
+    <group
+        android:translateX="112"
+        android:translateY="112"
+        android:scaleX="2.6667"
+        android:scaleY="2.6667">
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.6"
+            android:strokeLineJoin="round"
+            android:pathData="M12,6.5C10,5 7,4.6 3.5,5v13c3.5,-0.4 6.5,0 8.5,1.5c2,-1.5 5,-1.9 8.5,-1.5V5C17,4.6 14,5 12,6.5z" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.6"
+            android:pathData="M12,6.5v13" />
+    </group>
+</vector>

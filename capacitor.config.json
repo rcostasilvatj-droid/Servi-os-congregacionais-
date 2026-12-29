@@ -2,5 +2,5 @@
   "appId": "br.com.rimivo.relatoriogrupo",
   "appName": "Serviços Congregacionais",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false, "backgroundColor": "#5b2a9e" }
 }

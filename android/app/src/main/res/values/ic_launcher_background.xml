@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#5B2A9E</color>
+    <!-- Cor da tela de abertura: igual ao meio do degradê da abertura do app (www/index.html, #abertura) -->
+    <color name="abertura">#5B2A9E</color>
 </resources>
