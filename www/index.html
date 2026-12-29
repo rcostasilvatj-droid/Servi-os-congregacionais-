@@ -316,7 +316,7 @@
       <div><b id="cPendentes">0</b><span>pendentes</span></div>
     </div>
     <button class="btn full" data-importar>📥 Importar arquivo(s) dos dirigentes</button>
-    <p class="mini" style="margin:8px 2px 12px">O dirigente toca em “Enviar ao secretário” no app dele e manda o arquivo (ex.: pelo WhatsApp). Ou toque em “Digitar” num grupo para lançar os números a partir do PDF.</p>
+    <p class="mini" style="margin:8px 2px 12px">O dirigente toca em “Enviar ao secretário” no app dele e manda o arquivo (ex.: pelo WhatsApp). PDF e imagem não servem para importar. Ou toque em “Digitar” num grupo para lançar os números a partir do PDF.</p>
     <div id="listaCong"></div>
   </section>
 
@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 13) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 14) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -488,14 +488,12 @@
     </div>
 
     <div class="painel" id="cfgPubBox">
-      <h2>Balcão de publicações</h2>
-      <p>Esses nomes aparecem no relatório do estoque e na lista para o pedido.</p>
+      <h2>Publicações</h2>
+      <p>Esses nomes aparecem na lista para o pedido.</p>
       <div class="form">
         <label>Congregação<input type="text" id="cfgCongPub" placeholder="Ex.: Congregação Central"></label>
         <label>Servo de publicações<input type="text" id="cfgRespPub" placeholder="Seu nome"></label>
         <button class="btn full" id="btnSalvarPub">Salvar configurações</button>
-        <button class="btn sec full" data-catalogo>📚 Acrescentar as publicações da lista padrão que faltam</button>
-        <button class="btn sec full" data-edicoes>📰 Acrescentar A Sentinela, Despertai! e apostila por edição</button>
       </div>
     </div>
 
@@ -518,7 +516,7 @@
     </div>
     <div class="painel">
       <h2>Arquivos e backup</h2>
-      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário), lista de estoque de publicações (código;quantidade) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
+      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
       <button class="btn full" data-importar>📥 Importar arquivo recebido</button>
       <p style="margin-top:14px">Os dados ficam guardados só neste aparelho. Faça um backup de vez em quando e sempre antes de instalar uma versão nova: limpar os dados ou desinstalar o app apaga tudo.</p>
       <button class="btn sec full" id="btnExportar">💾 Exportar backup</button>
@@ -529,7 +527,7 @@
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
     <input type="file" id="arqUniversal" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 13) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 14) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -572,7 +570,7 @@ const PRIV_CURTO = {pub:'Publicador', bat:'Batizado', sm:'Servo min.', anc:'Anci
 const ABAS = {
   grupo: [['mes','Relatório'],['pubs','Irmãos'],['past','Pastoreio'],['hist','Histórico'],['config','Config']],
   sec:   [['cong','Relatórios'],['assist','Assistência'],['grupos','Grupos'],['irmaos','Irmãos'],['config','Config']],
-  pub:   [['estoque','Estoque'],['movs','Balanço'],['pedidos','Pedidos'],['invent','Conferir'],['config','Config']],
+  pub:   [['pedidos','Pedidos'],['config','Config']],   // o controle de estoque é feito no site; os dados antigos continuam guardados e vão no backup
   terr:  [['terrs','Territórios'],['saidas','Saídas'],['tmapa','Mapa'],['config','Config']]
 };
 const TODAS_ABAS = ['inicio','mes','pubs','past','hist','cong','assist','grupos','irmaos','estoque','movs','pedidos','invent','terrs','saidas','tmapa','config'];
@@ -656,7 +654,7 @@ const ORDEM_CAT = ['biblia','livro','broch','sentinela','despertai','revista','f
 const MODULOS = {
   grupo:{icone:'👥', nome:'Grupo de Campo', desc:'Relatório mensal do grupo e pastoreio dos irmãos', inicio:'mes', pronto:true},
   sec:  {icone:'🗂️', nome:'Secretário', desc:'Relatórios de todos os grupos e assistência às reuniões', inicio:'cong', pronto:true},
-  pub:  {icone:'📚', nome:'Publicações', desc:'Estoque, pedidos dos irmãos e inventário', inicio:'estoque', pronto:true},
+  pub:  {icone:'📚', nome:'Publicações', desc:'Pedidos de publicações dos irmãos', inicio:'pedidos', pronto:true},
   terr: {icone:'📍', nome:'Territórios', desc:'Cartões, saídas de campo, mensagem do WhatsApp e mapas', inicio:'terrs', pronto:true}
 };
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
@@ -854,7 +852,7 @@ function render(){
   const alertas = {};
   if(m==='grupo') alertas.past = pastoreioAtrasados().length;
   if(m==='terr') alertas.terrs = terrAtrasados().length;
-  if(m==='pub'){ alertas.estoque = itensBaixos().length; alertas.pedidos = db.balcao.pedidos.filter(x=>x.status==='pendente').length; }
+  if(m==='pub'){ alertas.pedidos = db.balcao.pedidos.filter(x=>x.status==='pendente').length; }
   $('#nav').innerHTML = lista.map(([k,t])=>`<button data-aba="${k}" class="${k===aba?'ativo':''}">${t}${alertas[k]?`<span class="alerta">${alertas[k]}</span>`:''}</button>`).join('');
   TODAS_ABAS.forEach(a=>$('#aba-'+a).hidden = a!==aba);
   const comMes = ['mes','cong','assist','movs','saidas'].includes(aba);
@@ -871,16 +869,16 @@ const COR_TILE = {grupo:'#dce8fb', sec:'#ece4fb', pub:'#dff3e4', terr:'#fde7d6'}
 function renderInicio(){
   const nome = (db.usuario||'').trim().split(' ')[0];
   $('#ola').innerHTML = (nome ? 'Olá, '+esc(nome)+'!' : 'Olá!')+'<small>Como podemos servir à congregação hoje?</small>';
-  const badge = {grupo: pastoreioAtrasados().length, pub: itensBaixos().length, terr: terrAtrasados().length};
+  const badge = {grupo: pastoreioAtrasados().length, pub: db.balcao.pedidos.filter(x=>x.status==='pendente').length, terr: terrAtrasados().length};
   $('#tiles').innerHTML = Object.entries(MODULOS).map(([k,m])=>`<button class="tile" data-mod="${k}" style="background:${COR_TILE[k]}" ${m.pronto?'':'disabled'}>
       ${badge[k]?`<span class="badge">${badge[k]}</span>`:''}<span class="ic">${m.icone}</span>${m.nome}${m.pronto?'':'<small>em breve</small>'}</button>`).join('');
   const nIrmaos = Math.max(db.sec.irmaos.length, db.publicadores.filter(p=>p.ativo).length);
   const nGrupos = db.sec.grupos.length || (db.grupo ? 1 : 0);
-  const est = estoqueTotal(), nBaixo = itensBaixos().length, nPed = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
+  const nPed = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
   $('#resTit').textContent = 'Resumo — '+nomeMes(chaveHoje);
   $('#resInicio').innerHTML = [
-    ['👥 Grupos de campo', nGrupos], ['🙂 Irmãos (total)', nIrmaos], ['📚 Publicações em estoque', est],
-    ['⚠️ Estoque baixo', nBaixo, nBaixo?'vermelho':''], ['🛒 Pedidos pendentes', nPed], ['📍 Territórios', terrsAtivos().length]
+    ['👥 Grupos de campo', nGrupos], ['🙂 Irmãos (total)', nIrmaos],
+    ['🛒 Pedidos pendentes', nPed], ['📍 Territórios', terrsAtivos().length]
   ].map(([t,v,c])=>`<div class="resLinha"><span>${t}</span><b class="${c||''}">${v}</b></div>`).join('');
 }
 $('#tiles').addEventListener('click', e=>{ const b=e.target.closest('[data-mod]'); if(!b||b.disabled) return; trocarModulo(b.dataset.mod); });
@@ -891,7 +889,7 @@ function botoesModulos(){
 }
 function trocarModulo(k){
   if(!MODULOS[k] || !MODULOS[k].pronto) return;
-  db.modo = k; salvar(); aba = MODULOS[k].inicio; cur = chaveHoje; render(); window.scrollTo(0,0);
+  db.modo = k; salvar(); aba = MODULOS[k].inicio; cur = chaveHoje; render(); window.scrollTo(0,0); if(k==='sec') abrirSecretario();
 }
 function abrirModulos(){
   abrirDlg(`<div class="cab"><b>Escolha o módulo</b><button class="btn sec peq" data-fechar>Fechar</button></div>
@@ -1266,32 +1264,37 @@ function renderCong(){
   $('#cGrupos').textContent = com.length+'/'+gs.length;
   $('#cRelataram').textContent = tot.relataram;
   $('#cPendentes').textContent = tot.pendentes;
+  const botaoLocal = temGrupoLocal() && !grupoLigado() ? `<button class="btn verde full" data-trazer style="margin-bottom:10px">👥 Trazer o ${esc(nomeGrupoLocal())} deste aparelho</button>` : '';
   if(!gs.length){
-    $('#listaCong').innerHTML = '<div class="vazio">Nenhum grupo ainda. Cadastre na aba “Grupos” ou importe o arquivo de um dirigente (o grupo é criado sozinho).</div>';
+    $('#listaCong').innerHTML = botaoLocal + '<div class="vazio">Nenhum grupo ainda. Cadastre na aba “Grupos” ou importe o arquivo de um dirigente (o grupo é criado sozinho).</div>';
     return;
   }
-  $('#listaCong').innerHTML = rels.map(({g,rel})=>{
+  $('#listaCong').innerHTML = botaoLocal + rels.map(({g,rel})=>{
+    const local = grupoLigado()===g;
     if(!rel) return `<div class="card nao" data-gid="${g.id}">
       <div class="topo"><span class="nome">${esc(g.nome)}</span><span class="tag falta">Sem relatório</span></div>
       ${membrosAtivos(g).length?`<div class="mini">${membrosAtivos(g).length} irmão(s) no grupo${g.anciao?' · Ancião: '+esc(g.anciao):''}</div>`:''}
-      <div class="botoes"><button class="btn sec peq" data-acao="digitar">✏️ Digitar</button></div></div>`;
+      <div class="botoes">${local?'<button class="btn sec peq" data-acao="grupo">✏️ Lançar no Grupo de Campo</button>':'<button class="btn sec peq" data-acao="digitar">✏️ Digitar</button>'}</div></div>`;
     const r = resumoRel(rel);
-    const tag = rel.fonte==='manual' ? `<span class="tag man">Digitado</span>` : `<span class="tag ok">Importado ${fmtData(rel.importadoEm)}</span>`;
+    const tag = rel.fonte==='manual' ? `<span class="tag man">Digitado</span>` : rel.fonte==='local' ? `<span class="tag ok">Deste aparelho</span>` : `<span class="tag ok">Importado ${fmtData(rel.importadoEm)}</span>`;
     return `<div class="card ${r.pendentes?'pendente':'sim'}" data-gid="${g.id}">
       <div class="topo"><span class="nome">${esc(g.nome)}</span>${tag}</div>
       <div class="mini">Relataram <b>${r.relataram}/${r.total}</b> · Pendentes <b class="${r.pendentes?'vermelho':''}">${r.pendentes}</b> · Não participaram <b>${r.naoPart}</b></div>
       <div class="mini">Publicadores <b>${r.pubN}</b> (${r.pubEst} est.) · Auxiliares <b>${r.aux}</b> (${r.auxHoras} h) · Regulares <b>${r.reg}</b> (${r.regHoras} h)</div>
       <div class="botoes">
         ${rel.fonte!=='manual' ? `<button class="btn sec peq" data-acao="ver">👥 Ver irmãos</button>` : ''}
-        <button class="btn sec peq" data-acao="digitar">✏️ ${rel.fonte==='manual'?'Editar':'Digitar'}</button>
-        <button class="btn perigo peq" data-acao="limpar">Limpar</button>
+        ${local && rel.fonte==='local' ? '<button class="btn sec peq" data-acao="grupo">✏️ Editar no Grupo de Campo</button>'
+          : `<button class="btn sec peq" data-acao="digitar">✏️ ${rel.fonte==='manual'?'Editar':'Digitar'}</button>
+        <button class="btn perigo peq" data-acao="limpar">Limpar</button>`}
       </div></div>`;
   }).join('');
 }
 $('#listaCong').addEventListener('click', ev=>{
+  if(ev.target.closest('[data-trazer]')){ trazerGrupoLocal(); return; }
   const card = ev.target.closest('[data-gid]'); if(!card) return;
   const g = grupoPorId(card.dataset.gid);
   const ac = ev.target.closest('[data-acao]'); if(!ac) return;
+  if(ac.dataset.acao==='grupo'){ abrirNoGrupo(cur); return; }
   if(ac.dataset.acao==='digitar') abrirManual(g);
   if(ac.dataset.acao==='ver') verIrmaos(g);
   if(ac.dataset.acao==='limpar' && confirm('Apagar o relatório de '+g.nome+' de '+nomeMes(cur)+'?')){ delete g.meses[cur]; salvar(); render(); }
@@ -1300,7 +1303,7 @@ function verIrmaos(g){
   const rel = relDe(g,cur);
   const lista = rel.pubs||[];
   abrirDlg(`<div class="cab"><b>${esc(g.nome)} — ${nomeMes(cur)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
-    <div class="mini" style="margin-bottom:8px">Importado em ${fmtData(rel.importadoEm)}${rel.anciao?` · Ancião: ${esc(rel.anciao)}`:''}${rel.ajudante?` · Ajudante: ${esc(rel.ajudante)}`:''}</div>
+    <div class="mini" style="margin-bottom:8px">${rel.fonte==='local'?'Do Grupo de Campo deste aparelho':'Importado em '+fmtData(rel.importadoEm)}${rel.anciao?` · Ancião: ${esc(rel.anciao)}`:''}${rel.ajudante?` · Ajudante: ${esc(rel.ajudante)}`:''}</div>
     <div style="overflow-x:auto"><table class="det"><tr><th>Nome</th><th>Serviço</th><th>Part.</th><th>Horas</th><th>Est.</th><th>S-21</th></tr>
     ${lista.map(e=>`<tr><td>${esc(e.nome)}</td><td>${TIPOS_CURTO[e.tipo]||''}</td>
       <td class="${e.part==='pendente'?'vermelho':''}">${PART[e.part]||''}</td><td>${e.tipo==='pub'?'—':esc(e.horas||'0')}</td><td>${esc(e.estudos||'0')}</td>
@@ -1460,10 +1463,84 @@ $('#listaIrmaos').addEventListener('click', ev=>{
   if(!ev.target.classList.contains('iremover')) return;
   const i = irmaoSec(ev.target.closest('[data-iid]').dataset.iid);
   if(!confirm('Remover '+i.nome+' da congregação?\n\nEle também sai do grupo.')) return;
+  db.publicadores.forEach(p=>{ if(p.irmaoLocal===i.id) p.semSec = true; });   // não volta sozinho pelo grupo deste aparelho
   db.sec.irmaos = db.sec.irmaos.filter(x=>x!==i);
   db.sec.grupos.forEach(g=>{ g.membros = (g.membros||[]).filter(id=>id!==i.id); });
   salvar(); renderIrmaos();
 });
+
+// =====================================================================
+//  MODO SECRETÁRIO — grupo deste aparelho
+//  Quem é dirigente e secretário no mesmo aparelho não precisa mandar arquivo para si mesmo:
+//  o grupo do módulo "Grupo de Campo" é ligado a um grupo do secretário (db.sec.grupoLocal = id)
+//  e os meses são copiados sozinhos (fonte:'local') toda vez que o módulo Secretário é aberto.
+//  Em cada irmão do grupo: irmaoLocal = id dele na lista do secretário; semSec = o secretário não quer este irmão.
+// =====================================================================
+function temGrupoLocal(){ return db.publicadores.some(p=>p.ativo); }
+function nomeGrupoLocal(){ return (db.grupo||'').trim() || 'Meu grupo'; }
+function grupoLigado(){ return db.sec.grupoLocal ? grupoPorId(db.sec.grupoLocal) : null; }
+function acharIrmaoSec(p){
+  return (p.irmaoLocal && irmaoSec(p.irmaoLocal)) || (p.secId && irmaoSec(p.secId)) || irmaoSec(db.sec.apelidos[norm(p.nome)]) || irmaosSec().find(x=>norm(x.nome)===norm(p.nome)) || null;
+}
+// Reconhece os irmãos e copia os meses. Só pergunta quando há um nome parecido (pode ser a mesma pessoa).
+async function sincronizarGrupoLocal(g, primeira){
+  const res = db.publicadores.filter(p=>p.ativo && !p.semSec).map(p=>({pub:p, p:{nome:p.nome, priv:p.privilegio||'pub'}, i:acharIrmaoSec(p)}));
+  const pend = res.filter(r=>!r.i && irmaosSec().some(i=>mesmoProvavel(r.p.nome, i.nome)));
+  const mudam = primeira && res.some(r=>{ const o = r.i && grupoDoIrmao(r.i.id); return o && o!==g; });
+  if((pend.length || mudam) && !await revisarSec(g, {mes:cur}, res, pend)) return false;
+  res.forEach(r=>{
+    if(!r.i){
+      if(pend.includes(r)){ r.pub.semSec = true; return; }   // escolheu "Ignorar"
+      r.i = {id:novoId('i'), nome:r.pub.nome.trim(), privilegio:r.p.priv, ativo:true}; db.sec.irmaos.push(r.i);
+    }
+    if(!primeira && r.pub.irmaoLocal===r.i.id) return;   // já ligado: respeita o que o secretário mudou depois
+    r.pub.irmaoLocal = r.i.id;
+    if((r.i.privilegio||'pub')==='pub') r.i.privilegio = r.p.priv;
+    const outro = grupoDoIrmao(r.i.id);
+    if(outro && outro!==g) outro.membros = outro.membros.filter(id=>id!==r.i.id);
+    if(!g.membros.includes(r.i.id)) g.membros.push(r.i.id);
+  });
+  copiarMesesLocais(g); salvar();
+  return true;
+}
+function copiarMesesLocais(g){
+  Object.keys(db.meses).forEach(k=>{
+    const atual = g.meses[k]; if(atual && atual.fonte!=='local') return;   // digitado ou importado pelo secretário: não mexe
+    if(!mesTemDados(k)){ delete g.meses[k]; return; }
+    g.meses[k] = {fonte:'local', importadoEm:hojeISO(), anciao:db.anciao||'', ajudante:db.ajudante||'',
+      pubs: pubsDoMes(k).map(x=>{ const p = pubPorId(x.id); delete x.id; x.irmaoId = (p && !p.semSec && p.irmaoLocal) || ''; return x; })};
+  });
+}
+async function trazerGrupoLocal(){
+  const nome = nomeGrupoLocal();
+  let g = db.sec.grupos.find(x=>norm(x.nome)===norm(nome)); const novo = !g;
+  if(novo) g = criarGrupo(nome);
+  g.meses = g.meses||{};
+  const jaTem = Object.keys(db.meses).filter(k=>mesTemDados(k) && g.meses[k] && g.meses[k].fonte!=='local').sort();
+  const trocar = jaTem.length>0 && confirm(g.nome+' já tem relatório no Secretário em: '+jaTem.map(nomeMes).join(', ')+'.\n\nOK = trocar pelos dados do Grupo de Campo deste aparelho\nCancelar = manter esses meses como estão');
+  const antes = {}; if(trocar) jaTem.forEach(k=>{ antes[k] = g.meses[k]; delete g.meses[k]; });
+  if(!await sincronizarGrupoLocal(g, true)){
+    Object.assign(g.meses, antes); if(novo) db.sec.grupos = db.sec.grupos.filter(x=>x!==g);
+    salvar(); render(); return;
+  }
+  db.sec.grupoLocal = g.id;
+  if(!g.anciao) g.anciao = db.anciao||''; if(!g.ajudante) g.ajudante = db.ajudante||'';
+  salvar(); render();
+  alert('✓ '+g.nome+' já está no Secretário: '+membrosAtivos(g).length+' irmão(s) e '+Object.values(g.meses).filter(m=>m.fonte==='local').length+' mês(es).\n\nO que você lançar no Grupo de Campo aparece aqui sozinho.');
+}
+// Chamada ao abrir o módulo Secretário
+async function abrirSecretario(){
+  if(!temGrupoLocal()) return;
+  const g = grupoLigado();
+  if(g){ if(await sincronizarGrupoLocal(g, false)) render(); return; }
+  if(db.sec.semGrupoLocal) return;
+  abrirDlg(`<div class="cab"><b>Usar o seu grupo no Secretário?</b></div>
+    <p class="mini">Este aparelho já tem o <b>${esc(nomeGrupoLocal())}</b> com <b>${db.publicadores.filter(p=>p.ativo).length}</b> irmão(s). Ele pode aparecer aqui já preenchido, sem importar arquivo nem digitar de novo.</p>
+    <div class="botoes"><button class="btn sec" id="glNao">Agora não</button><button class="btn" id="glSim">Sim, trazer</button></div>`);
+  $('#glNao').onclick = ()=>{ db.sec.semGrupoLocal = true; salvar(); fecharDlg(); render(); };
+  $('#glSim').onclick = ()=>{ fecharDlg(); trazerGrupoLocal(); };
+}
+function abrirNoGrupo(k){ db.modo = 'grupo'; aba = 'mes'; cur = k; salvar(); render(); window.scrollTo(0,0); }
 
 // =====================================================================
 //  MODO SECRETÁRIO — Cartão S-21 (Registro de Publicador)
@@ -1726,6 +1803,8 @@ function parecidos(nome, cands){
       if(m===n) s=10; else if(m.includes(n)||n.includes(m)) s=6; else if(lev(m,n)<=2) s=5; else if(m.split(' ')[0]===p) s=3;
       return {c,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.c);
 }
+// Só o primeiro nome igual (Maria Silva / Maria Souza) não basta para dizer que é a mesma pessoa
+function mesmoProvavel(a,b){ const n = norm(a), m = norm(b); return !!n && !!m && (m===n || (m+' ').startsWith(n+' ') || (n+' ').startsWith(m+' ') || lev(m,n)<=2); }
 function nomesLista(arr){ return arr.length ? arr.map(esc).join(', ') : '—'; }
 
 // ---------- Importador universal ----------
@@ -1735,12 +1814,8 @@ async function importarArquivos(arqs){
     let d, texto = '';
     try{ texto = await lerArquivo(f); d = JSON.parse(texto); }
     catch(e){
-      // não é JSON: pode ser a lista de estoque (código;quantidade) — abre a importação de Publicações
-      if(texto && lerEstoque(texto).linhas.length){
-        if(db.modo!=='pub'){ db.modo='pub'; primeiraVez=false; salvar(); }
-        aba = 'invent'; render(); dlgImportarEstoque(texto); return;
-      }
-      msgs.push('✗ '+f.name+': não é um arquivo deste app'); continue;
+      const doc = /^%PDF|^\uFFFD?PNG|^\uFFFD\uFFFD/.test(texto) || /\.(pdf|png|jpe?g|webp)$/i.test(f.name);
+      msgs.push('✗ '+f.name+': '+(doc ? 'é o relatório em PDF ou imagem, que serve só para ler. Para importar, use o arquivo de dados: no Grupo de Campo, toque em “Gerar relatório do mês” e depois em “Enviar ao secretário (arquivo de dados)”. O nome dele termina em “-para-secretario.json”.' : 'não é um arquivo deste app')); continue;
     }
     try{
       if(d && d.tipo==='relatorio-grupo'){
@@ -1821,10 +1896,11 @@ function revisarSec(g, d, res, pend){
   const todos = irmaosSec();
   const opcoes = p=>{
     const sug = parecidos(p.nome, todos);
+    const forte = sug.length>0 && mesmoProvavel(p.nome, sug[0].nome);
     const resto = todos.filter(i=>!sug.includes(i));
     const op = i=>{ const gg = grupoDoIrmao(i.id); return `<option value="${i.id}">É: ${esc(i.nome)}${gg?' ('+esc(gg.nome)+')':' (sem grupo)'}</option>`; };
-    return `<option value="__novo" ${sug.length?'':'selected'}>➕ Cadastrar como irmão novo</option>
-      ${sug.map((i,k)=>op(i).replace('<option', k===0?'<option selected':'<option')).join('')}
+    return `<option value="__novo" ${forte?'':'selected'}>➕ Cadastrar como irmão novo</option>
+      ${sug.map((i,k)=>op(i).replace('<option', k===0&&forte?'<option selected':'<option')).join('')}
       ${resto.length?'<option disabled>──────────</option>'+resto.map(op).join(''):''}
       <option value="__ign">Ignorar (não incluir no grupo)</option>`;
   };
@@ -1842,6 +1918,11 @@ function revisarSec(g, d, res, pend){
       <div class="botoes"><button class="btn sec" id="rCancelar">Cancelar</button><button class="btn" id="rOk">Confirmar importação</button></div>`);
     $('#rCancelar').onclick = ()=>{ dlgBloqueado=false; fecharDlg(); resolve(false); };
     $('#rOk').onclick = ()=>{
+      // dois nomes do arquivo não podem virar o mesmo irmão: os dados de um apagariam os do outro
+      const usados = new Set(reconhecidos.map(x=>x.i.id));
+      for(const sel of document.querySelectorAll('[data-pend]')){ const v = sel.value; if(v==='__novo' || v==='__ign') continue;
+        if(usados.has(v)){ alert(irmaoSec(v).nome+' foi escolhido para mais de um nome. Confira “'+pend[+sel.dataset.pend].p.nome+'”.'); return; }
+        usados.add(v); }
       document.querySelectorAll('[data-pend]').forEach(sel=>{
         const r = pend[+sel.dataset.pend], v = sel.value;
         if(v==='__ign') return;
@@ -2357,7 +2438,7 @@ function renderPedidos(){
   const lista = P.filter(x=>filtroPed==='todos'||x.status===filtroPed).sort((a,b)=>b.data.localeCompare(a.data));
   $('#listaPedidos').innerHTML = lista.length ? lista.map(x=>`<div class="card ${x.status==='entregue'?'sim':x.status==='pedido'?'':'pendente'}" data-ped="${x.id}">
       <div class="topo"><span class="nome">${esc(x.irmao)}</span><span class="tag">${fmtData(x.data)}</span></div>
-      <div class="mini"><b>${esc(x.nome)}</b> × ${x.qtd}${x.itemId?'':' <span class="tag man">fora do estoque</span>'}${x.obs?'<br>'+esc(x.obs):''}</div>
+      <div class="mini"><b>${esc(x.nome)}</b> × ${x.qtd}${x.obs?'<br>'+esc(x.obs):''}</div>
       <div class="linha"><div class="seg st">${Object.entries(ST_PED).map(([k,t])=>`<button data-st="${k}" class="${x.status===k?'on':''}">${t}</button>`).join('')}</div>
         <button class="btn perigo peq" data-delped>Apagar</button></div>
     </div>`).join('') : '<div class="vazio">Nenhum pedido aqui.</div>';
@@ -2367,20 +2448,11 @@ $('#listaPedidos').addEventListener('click', e=>{
   const card = e.target.closest('[data-ped]'); if(!card) return;
   const x = db.balcao.pedidos.find(p=>p.id===card.dataset.ped);
   if(e.target.closest('[data-delped]')){
-    if(!confirm('Apagar o pedido de '+x.irmao+'?'+(x.movId?'\nA saída do estoque ligada a ele também será apagada.':''))) return;
-    if(x.movId) db.balcao.movs = db.balcao.movs.filter(m=>m.id!==x.movId);
+    if(!confirm('Apagar o pedido de '+x.irmao+'?')) return;
     db.balcao.pedidos = db.balcao.pedidos.filter(p=>p!==x); salvar(); render(); return;
   }
   const b = e.target.closest('[data-st]'); if(!b || b.dataset.st===x.status) return;
   const novo = b.dataset.st;
-  if(novo==='entregue' && x.itemId && !x.movId){
-    const q = saldos()[x.itemId]||0;
-    if(confirm('Dar baixa de '+x.qtd+' “'+x.nome+'” no estoque?\n(estoque atual: '+q+')\n\nOK = sim · Cancelar = só marcar como entregue'))
-      x.movId = addMov(x.itemId,'saida',x.qtd,'Pedido de '+x.irmao).id;
-  }
-  if(novo!=='entregue' && x.movId){
-    if(confirm('Este pedido já tinha dado baixa no estoque. Desfazer a baixa?')){ db.balcao.movs = db.balcao.movs.filter(m=>m.id!==x.movId); x.movId=''; }
-  }
   x.status = novo; salvar(); render();
 });
 $('#btnNovoPedido').onclick = ()=>{
@@ -2389,7 +2461,7 @@ $('#btnNovoPedido').onclick = ()=>{
       <label>Irmão ou irmã<input type="text" id="pdIrmao" list="pdNomes" placeholder="Nome"></label>
       <datalist id="pdNomes">${nomesIrmaos().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <label>Publicação (escolha da lista ou digite outra)<input type="text" id="pdPub" list="pdPubs" placeholder="Ex.: Bíblia de letra grande"></label>
-      <datalist id="pdPubs">${itensAtivos().map(i=>`<option value="${esc(i.nome)}">`).join('')}</datalist>
+      <datalist id="pdPubs">${[...new Set(CATALOGO.map(c=>c[0]).concat(itensAtivos().map(i=>i.nome)))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <label>Quantidade<input type="number" id="pdQtd" inputmode="numeric" min="1" value="1"></label>
       <label>Observação (opcional)<input type="text" id="pdObs" placeholder="Ex.: idioma, tamanho, cor"></label>
       <button class="btn full" id="pdOk">Salvar pedido</button>
@@ -2403,13 +2475,11 @@ $('#btnNovoPedido').onclick = ()=>{
     filtroPed = 'pendente'; salvar(); fecharDlg(); render();
   };
 };
-// Lista para fazer o pedido (repor estoque + pedidos dos irmãos)
+// Lista para fazer o pedido (pedidos dos irmãos)
 function textoListaPedido(){
-  const s = saldos(), L = [];
+  const L = [];
   L.push('PEDIDO DE PUBLICAÇÕES'+(db.congregacao?' — '+db.congregacao:''));
   L.push('Data: '+fmtData(hojeISO())+(db.balcao.responsavel?' · '+db.balcao.responsavel:''));
-  const rep = itensBaixos();
-  if(rep.length){ L.push('', 'REPOR ESTOQUE (abaixo do mínimo):'); rep.forEach(i=>L.push('• '+i.nome+(i.codigo?' ('+i.codigo+')':'')+': '+(Number(i.minimo)-(s[i.id]||0)))); }
   const pend = db.balcao.pedidos.filter(x=>x.status==='pendente');
   if(pend.length){
     L.push('', 'PEDIDOS DOS IRMÃOS:');
@@ -2419,7 +2489,7 @@ function textoListaPedido(){
       L.push('• '+n+': '+tot+'  ('+xs.map(x=>x.irmao+(x.qtd>1?' ×'+x.qtd:'')+(x.obs?' – '+x.obs:'')).join('; ')+')');
     });
   }
-  if(!rep.length && !pend.length) L.push('', 'Nada para pedir: nenhum item abaixo do mínimo e nenhum pedido pendente.');
+  if(!pend.length) L.push('', 'Nenhum pedido pendente.');
   return L.join('\n');
 }
 async function compartilharTexto(txt){
@@ -2436,7 +2506,7 @@ async function copiarTexto(txt){
 $('#btnListaPedido').onclick = ()=>{
   const nPend = db.balcao.pedidos.filter(x=>x.status==='pendente').length;
   abrirDlg(`<div class="cab"><b>Lista para o pedido</b><button class="btn sec peq" data-fechar>Fechar</button></div>
-    <p class="mini">Junta o que está abaixo do estoque mínimo e os pedidos pendentes dos irmãos. Pode editar o texto antes de enviar.</p>
+    <p class="mini">Junta os pedidos pendentes dos irmãos. Pode editar o texto antes de enviar.</p>
     <textarea class="lista" id="lpTxt">${esc(textoListaPedido())}</textarea>
     <div class="botoes"><button class="btn" id="lpShare">📤 Compartilhar</button><button class="btn sec" id="lpCopiar">Copiar</button></div>
     ${nPend?`<button class="btn verde full" id="lpFeito" style="margin-top:10px">✓ Já fiz o pedido: marcar os ${nPend} pendente(s) como “Pedido feito”</button>`:''}`);
@@ -3463,12 +3533,15 @@ $('#btnSharePDF').onclick = ()=>compartilhar(gerarPDF(cvAtual), baseAtual+'.pdf'
 $('#btnSharePNG').onclick = async ()=>compartilhar(await canvasParaPNG(cvAtual), baseAtual+'.png');
 
 // Arquivo de dados para o secretário
+function pubsDoMes(k){
+  return idsDoMes(k).map(id=>{ const p=pubPorId(id), e=entrada(k,id);
+    return {id, nome:p.nome, secId:p.secId||'', priv:privDe(k,id), tipo:e.tipo, part:e.part, horas:e.tipo==='pub'?'':(e.horas||''), estudos:e.estudos||'', obs:e.obs||''}; });
+}
 function pacoteSecretario(){
   return {
     tipo:'relatorio-grupo', versao:1, mes:cur, geradoEm:hojeISO(),
     congregacao:db.congregacao||'', grupo:db.grupo||'', anciao:db.anciao||'', ajudante:db.ajudante||'',
-    pubs: idsDoMes(cur).map(id=>{ const p=pubPorId(id), e=entrada(cur,id);
-      return {nome:p.nome, secId:p.secId||'', priv:privDe(cur,id), tipo:e.tipo, part:e.part, horas:e.tipo==='pub'?'':(e.horas||''), estudos:e.estudos||'', obs:e.obs||''}; })
+    pubs: pubsDoMes(cur).map(x=>{ delete x.id; return x; })
   };
 }
 $('#btnEnviarSec').onclick = ()=>{
