@@ -9,7 +9,7 @@ Aplicativo para organizar e apoiar as atividades da congregação. Funciona sem 
 | Módulo | O que faz |
 |---|---|
 | 👥 **Grupo de Campo** | Relatório mensal do grupo (publicadores e pioneiros), pastoreio por família, histórico, envio do relatório ao secretário por arquivo |
-| 🗂️ **Secretário** | Junta os relatórios de todos os grupos, relatório da congregação, cadastro de grupos e irmãos, **assistência às reuniões** (por semana, com médias), **cartão S-21** de cada publicador em PDF (o secretário importa o formulário original; ele não vem no app) |
+| 🗂️ **Secretário** | Junta os relatórios de todos os grupos, relatório da congregação, cadastro de grupos e irmãos, **assistência às reuniões** (por semana, com médias), **cartão S-21** de cada publicador em PDF um por um ou todos de uma vez (o secretário importa o formulário original; ele não vem no app), resumo do ano de serviço |
 | 📚 **Publicações** | Pedidos de publicações dos irmãos e lista para fazer o pedido |
 | 📍 **Territórios** | Cadastro com a foto do cartão e o link do mapa, saídas de campo (dia, período, dirigente), mensagem pronta para o WhatsApp, mapa da congregação, alerta de território parado e registro em PDF |
 
@@ -22,6 +22,8 @@ Relatórios saem em **PDF ou imagem**. Os dados são trocados entre irmãos por 
   No iPhone, abra no Safari e toque em **Compartilhar › Adicionar à Tela de Início** — sem isso o iOS pode apagar os dados salvos depois de alguns dias sem uso.
 
 > ⚠️ Os dados ficam só no aparelho. Use **Config › Exportar backup** com frequência e sempre antes de atualizar o app.
+
+Também tem: lembrete de backup, senha opcional para abrir o app, lembrete de relatório pelo WhatsApp e transferência de irmão entre congregações por arquivo.
 
 ## Estrutura
 

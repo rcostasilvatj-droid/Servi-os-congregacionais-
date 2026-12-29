@@ -91,6 +91,7 @@
   .pub input[type=text]{flex:1;min-width:150px}
   .pub label{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
   .pub input[type=checkbox]{width:20px;height:20px}
+  .pub input[type=tel]{width:165px;font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--borda);border-radius:8px}
   .pub .campos{display:flex;gap:12px;align-items:center;flex-wrap:wrap;width:100%;padding-left:34px}
   .pub .campos select{padding:6px 8px;font-size:.9rem;margin-left:6px}
   .pub .campos input[type=text]{min-width:0;flex:1 1 140px;font-size:.9rem;padding:6px 8px}
@@ -221,6 +222,11 @@
   .bal .nums input{width:100%;text-align:center;font-weight:700;padding:6px 2px}
   .bal .nums .ent{border-color:#9fd3b4} .bal .nums .sai{border-color:#efb3ab}
   .catTit{font-size:.8rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;margin:14px 2px 6px}
+  #trava{position:fixed;inset:0;z-index:49;background:linear-gradient(160deg,#4a1d8a,#6d35c0);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+  #trava form{width:100%;max-width:300px;display:flex;flex-direction:column;gap:12px;text-align:center}
+  #trava .cad{font-size:2.6rem} #trava b{font-size:1.25rem} #trava p{min-height:1.3em;font-size:.9rem}
+  #trava input{font-size:1.5rem;text-align:center;letter-spacing:.25em;padding:12px;border-radius:12px;border:0;width:100%;color:#1d2430;background:#fff}
+  #trava .btn{background:#fff;color:#4a1d8a} #trava .link{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;font-size:.9rem;padding:10px;cursor:pointer}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -318,6 +324,7 @@
     <button class="btn full" data-importar>📥 Importar arquivo(s) dos dirigentes</button>
     <p class="mini" style="margin:8px 2px 12px">O dirigente toca em “Enviar ao secretário” no app dele e manda o arquivo (ex.: pelo WhatsApp). PDF e imagem não servem para importar. Ou toque em “Digitar” num grupo para lançar os números a partir do PDF.</p>
     <div id="listaCong"></div>
+    <button class="btn sec full" id="btnResumoAno" style="margin-top:6px">📊 Resumo do ano de serviço</button>
   </section>
 
   <section id="aba-grupos" hidden>
@@ -344,6 +351,7 @@
         <button class="chip ativo" data-firm="todos">Todos</button>
         <button class="chip" data-firm="sem">Sem grupo</button>
       </div>
+      <button class="btn full" id="btnCartoesTodos" style="margin-bottom:10px">🪪 Gerar cartões S-21 de todos</button>
       <div id="listaIrmaos"></div>
     </div>
   </section>
@@ -369,6 +377,7 @@
   <!-- ===== TELA INICIAL ===== -->
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
+    <div id="avisoBackup"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
     <button class="btn sec full" data-sobre>ℹ️ Sobre o aplicativo e suporte</button>
     <div class="rodape">Serviços Congregacionais · v<span data-versao></span> · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
@@ -517,10 +526,16 @@
     </div>
     <div class="painel">
       <h2>Arquivos e backup</h2>
-      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
+      <p>“Importar arquivo recebido” reconhece sozinho: lista de irmãos do secretário, irmão transferido, grupo completo, relatório de grupo (no modo secretário) ou backup. Importar nunca apaga o que já existe; no backup você pode escolher juntar ou restaurar.</p>
       <button class="btn full" data-importar>📥 Importar arquivo recebido</button>
       <p style="margin-top:14px">Os dados ficam guardados só neste aparelho. Faça um backup de vez em quando e sempre antes de instalar uma versão nova: limpar os dados ou desinstalar o app apaga tudo.</p>
       <button class="btn sec full" id="btnExportar">💾 Exportar backup</button>
+    </div>
+    <div class="painel" id="cfgSenhaBox">
+      <h2>Senha do aplicativo</h2>
+      <p id="cfgSenhaTxt"></p>
+      <button class="btn sec full" id="btnSenhaCriar"></button>
+      <button class="btn perigo full" id="btnSenhaTirar" style="margin-top:8px" hidden>Tirar a senha</button>
     </div>
     <div class="painel" id="cfgInstalar" hidden>
       <h2>Instalar o app</h2>
@@ -801,11 +816,11 @@ async function compartilhar(blob, nome){
       const data = await blobParaBase64(blob);
       const w = await PL.Filesystem.writeFile({path:nome, data, directory:'CACHE'});
       await PL.Share.share({title:nome, files:[w.uri], dialogTitle:'Enviar'});
-      return;
+      return true;
     }
     const arq = new File([blob], nome, {type: blob.type || 'application/octet-stream'});
-    if(navigator.canShare && navigator.canShare({files:[arq]})) await navigator.share({files:[arq], title:nome});
-    else { alert('Este aparelho não permite compartilhar arquivos daqui. O arquivo será baixado.'); await baixar(blob, nome); }
+    if(navigator.canShare && navigator.canShare({files:[arq]})) { await navigator.share({files:[arq], title:nome}); return true; }
+    else { alert('Este aparelho não permite compartilhar arquivos daqui. O arquivo será baixado.'); return await baixar(blob, nome); }
   }catch(e){
     const msg = String(e && (e.message||e));
     if(e && e.name==='AbortError' || /cancel/i.test(msg)) return;
@@ -818,15 +833,17 @@ async function baixar(blob, nome){
       const data = await blobParaBase64(blob);
       await PL.Filesystem.writeFile({path:'RelatorioGrupo/'+nome, data, directory:'DOCUMENTS', recursive:true});
       alert('Arquivo salvo em:\nDocumentos › RelatorioGrupo › '+nome);
+      return true;
     }catch(e){
-      if(confirm('Não foi possível salvar em Documentos.\nQuer abrir o menu de compartilhar para salvar em outro lugar?')) compartilhar(blob, nome);
+      if(confirm('Não foi possível salvar em Documentos.\nQuer abrir o menu de compartilhar para salvar em outro lugar?')) return await compartilhar(blob, nome);
     }
-    return;
+    return false;
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href=url; a.download=nome;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  return true;
 }
 function lerArquivo(f){ return new Promise((ok,erro)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=erro; r.readAsText(f); }); }
 
@@ -873,6 +890,7 @@ function render(){
 // ---------- Tela inicial ----------
 const COR_TILE = {grupo:'#dce8fb', sec:'#ece4fb', pub:'#dff3e4', terr:'#fde7d6'};
 function renderInicio(){
+  renderAvisoBackup();
   const nome = (db.usuario||'').trim().split(' ')[0];
   $('#ola').innerHTML = (nome ? 'Olá, '+esc(nome)+'!' : 'Olá!')+'<small>Como podemos servir à congregação hoje?</small>';
   const badge = {grupo: pastoreioAtrasados().length, pub: db.balcao.pedidos.filter(x=>x.status==='pendente').length, terr: terrAtrasados().length};
@@ -951,6 +969,7 @@ function cardHTML(id, i){
       </div>
     </div>
     <input type="text" class="obs" placeholder="Observação (opcional)" value="${esc(e.obs)}">
+    <a class="btn sec full peq" data-bloco="lembrar" ${e.part==='pendente'?'':'hidden'} href="${esc(linkLembrete(p,cur))}" target="_blank" rel="noopener" style="margin-top:8px">💬 Lembrar pelo WhatsApp${telWhats(p.tel)?'':' (escolher contato)'}</a>
   </div>`;
 }
 function renderMes(){
@@ -966,6 +985,7 @@ function atualizarCard(card, e){
   card.className = 'card '+e.part;
   card.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.v===e.part));
   card.querySelector('[data-bloco=horas]').hidden = e.tipo==='pub';
+  card.querySelector('[data-bloco=lembrar]').hidden = e.part!=='pendente';
   if(e.tipo==='pub') card.querySelector('.horas').value='';
   renderResumo();
 }
@@ -1018,7 +1038,9 @@ function renderPubs(){
           <select class="ppriv">${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${(p.privilegio||'pub')===v?'selected':''}>${t}</option>`).join('')}</select></label>
         <label><input type="checkbox" class="preg" ${p.regular?'checked':''}> Pioneiro regular (fixo)</label>
         <label><input type="checkbox" class="paux" ${entrada(cur,p.id).tipo==='aux'?'checked':''} ${p.regular?'disabled':''}> Pioneiro auxiliar em ${nomeMes(cur)}</label>
+        <label>WhatsApp <input type="tel" class="ptel" value="${esc(p.tel||'')}" placeholder="(73) 90000-0000" autocomplete="off"></label>
       </div>
+      <button class="btn sec peq ptransf">🔁 Transferir</button>
       <button class="btn perigo peq premover">Remover</button>
     </div>`).join('') : '<div class="vazio">Nenhum publicador. Adicione acima.</div>';
 }
@@ -1041,6 +1063,11 @@ $('#listaPubs').addEventListener('change', ev=>{
     const n = ev.target.value.trim();
     if(n){ p.nome = n; salvar(); } else ev.target.value = p.nome;
   }
+  if(ev.target.classList.contains('ptel')){
+    const v = ev.target.value.trim();
+    if(telWhats(v)===null){ alert('Confira o número: coloque o DDD e o telefone. Ex.: (73) 90000-0000'); ev.target.value = p.tel||''; return; }
+    p.tel = v; salvar();
+  }
   if(ev.target.classList.contains('ppriv')){
     p.privilegio = ev.target.value;
     mesesAfetados().forEach(k=>{ const e=db.meses[k].dados[p.id]; if(e) e.priv=p.privilegio; });
@@ -1060,6 +1087,7 @@ $('#listaPubs').addEventListener('change', ev=>{
   }
 });
 $('#listaPubs').addEventListener('click', ev=>{
+  if(ev.target.classList.contains('ptransf')){ abrirTransferencia({p:pubPorId(ev.target.closest('.pub').dataset.id)}); return; }
   if(!ev.target.classList.contains('premover')) return;
   const p = pubPorId(ev.target.closest('.pub').dataset.id);
   if(!confirm('Remover '+p.nome+' do grupo?\n\nOs meses anteriores continuam no histórico.')) return;
@@ -1133,7 +1161,7 @@ function renderPast(){
         : '<span class="vermelho">Nenhum pastoreio registrado</span>'}</div>
       ${vs.length ? `<details><summary>Histórico (${vs.length})</summary>
         ${vs.map(v=>`<div class="visita"><span><b>${fmtData(v.data)}</b> — ${esc(v.irmaos.filter(Boolean).join(' e '))}${v.obs?` · ${esc(v.obs)}`:''}</span>
-          <button data-apagar="${v.id}" aria-label="Apagar">✕</button></div>`).join('')}
+          <button data-apagar="${esc(v.id)}" aria-label="Apagar">✕</button></div>`).join('')}
       </details>` : ''}
     </div>`;
   }).join('');
@@ -1432,6 +1460,7 @@ function renderIrmaos(){
         <label>Privilégio <select class="ipriv">${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${(i.privilegio||'pub')===v?'selected':''}>${t}</option>`).join('')}</select></label>
         <span class="tag ${g?'':'falta'}">${g?esc(g.nome):'Sem grupo'}</span>
         <button class="btn sec peq icartao">🪪 Cartão S-21</button>
+        <button class="btn sec peq itransf">🔁 Transferir</button>
       </div></div>`; }).join('')
     : `<div class="vazio">${todos.length?'Nenhum irmão encontrado.':'Nenhum irmão cadastrado. Adicione acima.'}</div>`;
 }
@@ -1466,6 +1495,7 @@ $('#listaIrmaos').addEventListener('change', ev=>{
 });
 $('#listaIrmaos').addEventListener('click', ev=>{
   if(ev.target.classList.contains('icartao')){ abrirCartaoS21(ev.target.closest('[data-iid]').dataset.iid); return; }
+  if(ev.target.classList.contains('itransf')){ abrirTransferencia({i:irmaoSec(ev.target.closest('[data-iid]').dataset.iid)}); return; }
   if(!ev.target.classList.contains('iremover')) return;
   const i = irmaoSec(ev.target.closest('[data-iid]').dataset.iid);
   if(!confirm('Remover '+i.nome+' da congregação?\n\nEle também sai do grupo.')) return;
@@ -1781,9 +1811,255 @@ async function abrirCartaoS21(id, mes){
 }
 
 // =====================================================================
+//  CARTÕES S-21 DE TODOS — usa o mesmo montarS21 do cartão individual
+// =====================================================================
+// ZIP simples, sem compressão (os PDFs já são compactados). arqs = [{nome, bytes}]
+function crc32(u){
+  if(!crc32.t){ crc32.t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; crc32.t[n]=c>>>0; } }
+  let c = 0xFFFFFFFF; for(let i=0;i<u.length;i++) c = crc32.t[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0;
+}
+function montarZip(arqs){
+  const enc = new TextEncoder(), partes = [], indice = [], d = new Date(); let pos = 0;
+  const hora = d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1, dia = (d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  const cab = (assin, campos)=>{ const b = new DataView(new ArrayBuffer(4+campos.reduce((t,c)=>t+c[0],0))); b.setUint32(0,assin,true); let p = 4;
+    campos.forEach(([n,v])=>{ n===2 ? b.setUint16(p,v,true) : b.setUint32(p,v,true); p += n; }); return new Uint8Array(b.buffer); };
+  arqs.forEach(a=>{
+    const nome = enc.encode(a.nome), comum = [[2,20],[2,0x800],[2,0],[2,hora],[2,dia],[4,crc32(a.bytes)],[4,a.bytes.length],[4,a.bytes.length],[2,nome.length],[2,0]];   // 0x800 = nome com acentos
+    const c = cab(0x04034b50, comum);
+    indice.push(cab(0x02014b50, [[2,20]].concat(comum, [[2,0],[2,0],[2,0],[4,0],[4,pos]])), nome);
+    partes.push(c, nome, a.bytes); pos += c.length+nome.length+a.bytes.length;
+  });
+  const tam = indice.reduce((t,b)=>t+b.length,0);
+  return new Blob(partes.concat(indice, [cab(0x06054b50, [[2,0],[2,0],[2,arqs.length],[2,arqs.length],[4,tam],[4,pos],[2,0]])]), {type:'application/zip'});
+}
+function situacaoS21(i, mes){
+  const meses = mesesServicoAte(mes), falta = meses.filter(k=>!mesS21(i,k).tem), f = fichaS21(i);
+  return {i, falta, vazio: falta.length===meses.length, ficha: ['nasc','bat','sexo','esp'].filter(c=>!f[c])};
+}
+async function abrirCartoesTodos(){
+  if(!irmaosSec().length){ alert('Cadastre os irmãos primeiro, ou traga o seu grupo.'); return; }
+  let form = await lerFormularioS21(), mes = cur, quem = 'todos', pular = true;
+  carregarPdfLib().catch(()=>{});
+  const meses = []; for(let n=0, x=chaveHoje; n<24; n++, x=mover(x,-1)) meses.push(x); if(!meses.includes(mes)) meses.unshift(mes);
+  const NOMES = {nasc:'nascimento', bat:'batismo', sexo:'sexo', esp:'esperança'};
+  const alvo = ()=>irmaosSec().filter(i=>{ const g = grupoDoIrmao(i.id); return quem==='todos' || (quem==='sem' ? !g : g && g.id===quem); }).map(i=>situacaoS21(i,mes));
+  const desenhar = ()=>{
+    const l = alvo(), vazios = l.filter(x=>x.vazio), parc = l.filter(x=>x.falta.length && !x.vazio), semFicha = l.filter(x=>x.ficha.length), n = l.length-(pular?vazios.length:0);
+    const det = (t,a,fn)=>a.length ? `<details><summary>${t} (${a.length})</summary>${a.map(x=>`<div class="mini" style="padding:4px 0"><b>${esc(x.i.nome)}</b>${fn(x)}</div>`).join('')}</details>` : '';
+    const curto = k=>MES3[+k.split('-')[1]-1];
+    $('#ctInfo').innerHTML = det('⚠️ Sem nenhum relatório no ano de serviço', vazios, ()=>'') + det('⚠️ Com mês em branco', parc, x=>' — '+x.falta.map(curto).join(', '))
+      + det('⚠️ Com dado faltando na ficha', semFicha, x=>' — '+x.ficha.map(c=>NOMES[c]).join(', ')) || '<p class="mini">Tudo preenchido. 🎉</p>';
+    $('#ctQtd').textContent = n ? n+' cartão(ões) serão gerados.' : 'Nenhum cartão para gerar.';
+    document.querySelectorAll('[data-ct=salvar],[data-ct=enviar]').forEach(b=>{ b.disabled = !n || !form; });
+  };
+  abrirDlg(`<div class="cab"><b>🪪 Cartões S-21 de todos</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    ${form?'':'<div class="aviso">Primeiro escolha o PDF original do formulário S-21. Ele fica só neste aparelho.<button class="btn full" data-ct="form" style="margin-top:8px">📄 Escolher o formulário S-21</button></div>'}
+    <div class="form"><label>Cartões até o mês de<select id="ctMes">${meses.map(k=>`<option value="${k}" ${k===mes?'selected':''}>${nomeMes(k)}</option>`).join('')}</select></label>
+      <label>De quem<select id="ctQuem"><option value="todos">Toda a congregação</option>${gruposOrdenados().map(g=>`<option value="${g.id}">${esc(g.nome)}</option>`).join('')}<option value="sem">Sem grupo</option></select></label></div>
+    <label class="ck" style="margin:10px 0"><input type="checkbox" id="ctPular" checked> Pular quem não tem nenhum relatório</label>
+    <div id="ctInfo"></div><p id="ctQtd" style="margin-top:10px;font-weight:600"></p>
+    <div class="acoes">${PODE_SHARE?'<button class="btn verde" data-ct="enviar">📤 Compartilhar (zip)</button>':''}<button class="btn ${PODE_SHARE?'':'full2'}" data-ct="salvar">⬇️ ${NATIVO?'Salvar no celular':'Baixar (zip)'}</button></div>
+    <input type="file" id="ctArq" accept="application/pdf,.pdf" hidden>`);
+  desenhar();
+  $('#dlgCaixa').onchange = async ev=>{ const el = ev.target;
+    if(el.id==='ctMes') mes = el.value; if(el.id==='ctQuem') quem = el.value; if(el.id==='ctPular') pular = el.checked;
+    if(el.id==='ctArq'){ if(!el.files[0]) return; try{ await importarFormularioS21(el.files[0]); }catch(e){ el.value=''; alert('Não deu para usar este arquivo: '+((e&&e.message)||e)+'.'); return; } abrirCartoesTodos(); return; }
+    desenhar(); };
+  $('#dlgCaixa').onclick = async ev=>{
+    const bt = ev.target.closest('[data-ct]'); if(!bt || bt.disabled) return;
+    if(bt.dataset.ct==='form'){ $('#ctArq').click(); return; }
+    const l = alvo().filter(x=>!(pular && x.vazio)), arqs = [], usados = new Set(), cortados = [], erros = [];
+    document.querySelectorAll('#dlgCaixa button, #dlgCaixa select, #dlgCaixa input').forEach(b=>{ b.disabled = true; }); dlgBloqueado = true;
+    try{
+      for(const x of l){
+        $('#ctQtd').textContent = 'Gerando '+(arqs.length+erros.length+1)+' de '+l.length+'...'; await new Promise(r=>setTimeout(r));
+        try{
+          const r = await montarS21(x.i, mes, form); let nome = nomeArquivoS21(x.i, mes);
+          for(let n=2; usados.has(nome.toLowerCase()); n++) nome = nomeArquivoS21(Object.assign({}, x.i, {nome:x.i.nome+' '+n}), mes);   // dois irmãos com o mesmo nome
+          usados.add(nome.toLowerCase()); arqs.push({nome, bytes:r.bytes}); if(r.cortados.length) cortados.push(x.i.nome);
+        }catch(e){ erros.push(x.i.nome); }
+      }
+      const pasta = nomeSeguro('Cartoes S-21 '+nomeMes(mes).replace(' de ',' ')); let feito = false;
+      if(NATIVO && bt.dataset.ct==='salvar'){
+        for(const a of arqs) await PL.Filesystem.writeFile({path:'RelatorioGrupo/'+pasta+'/'+a.nome, data:await blobParaBase64(new Blob([a.bytes])), directory:'DOCUMENTS', recursive:true});
+        feito = true;
+      } else if(arqs.length) feito = await (bt.dataset.ct==='enviar' ? compartilhar : baixar)(montarZip(arqs), pasta+'.zip');
+      let t = feito ? '✓ '+arqs.length+' cartão(ões) gerados.'+(NATIVO && bt.dataset.ct==='salvar' ? '\nEstão em Documentos › RelatorioGrupo › '+pasta : '') : '';
+      if(cortados.length) t += '\n\nObservação comprida demais, saiu cortada: '+cortados.join(', ');
+      if(erros.length) t += '\n\nNão foi possível gerar: '+erros.join(', ');
+      if(t) alert(t.trim());
+    }catch(e){ alert('Não foi possível salvar os cartões. Tente “Compartilhar”.\n('+((e&&e.message)||e)+')'); }
+    dlgBloqueado = false;
+    document.querySelectorAll('#dlgCaixa button, #dlgCaixa select, #dlgCaixa input').forEach(b=>{ b.disabled = false; }); desenhar();
+  };
+}
+$('#btnCartoesTodos').onclick = abrirCartoesTodos;
+$('#btnResumoAno').onclick = ()=>abrirResumoAno();
+
+// =====================================================================
+//  TRANSFERÊNCIA DE IRMÃO (mudança de congregação)
+//  Arquivo tipo 'transferencia': ficha, relatórios e visitas de pastoreio do período escolhido, de um irmão ou da família.
+//  Quem envia só copia: nada é apagado aqui. Quem recebe escolhe onde guardar.
+// =====================================================================
+const PERIODOS_TR = {6:'Últimos 6 meses', 12:'Últimos 12 meses', ano:'Ano de serviço atual', 24:'Últimos 2 anos', tudo:'Todo o histórico'};
+function inicioPeriodo(per){ return per==='tudo' ? '0000-00' : per==='ano' ? (anoServico(chaveHoje)-1)+'-09' : mover(chaveHoje, -(Number(per)-1)); }
+// A mesma pessoa pode estar no Secretário (i) e no Grupo de Campo (p)
+function parDoIrmao({i, p}){
+  if(i && !p) p = db.publicadores.find(x=>x.ativo && x.irmaoLocal===i.id) || db.publicadores.find(x=>x.ativo && !x.irmaoLocal && norm(x.nome)===norm(i.nome));
+  if(p && !i) i = (p.irmaoLocal && irmaoSec(p.irmaoLocal)) || irmaosSec().find(x=>norm(x.nome)===norm(p.nome));
+  return {i:i||null, p:p||null};
+}
+function dadosTransferencia({i, p}, de, comObs){
+  const meses = {}, chaves = new Set(Object.keys(db.meses));
+  if(i){ db.sec.grupos.forEach(g=>Object.keys(g.meses||{}).forEach(k=>chaves.add(k))); Object.keys(fichaS21(i).meses).forEach(k=>chaves.add(k)); }
+  [...chaves].filter(k=>k>=de && k<=chaveHoje).sort().forEach(k=>{
+    let m = i ? mesS21(i,k) : null;
+    if((!m || !m.tem) && p && db.meses[k]){ const e = db.meses[k].dados[p.id];
+      if(e && e.part!=='pendente') m = {tem:true, part:e.part==='sim', aux:e.tipo==='aux', estudos:e.estudos, horas:e.tipo==='pub'?'':e.horas, obs:e.obs}; }
+    if(m && m.tem) meses[k] = {part:!!m.part, aux:!!m.aux, estudos:String(m.estudos||''), horas:String(m.horas||''), obs:String(m.obs||'')};
+  });
+  const f = i ? fichaS21(i) : novoS21();
+  return { nome:(i||p).nome, priv:(i && i.privilegio) || (p && p.privilegio) || 'pub', regular: i ? regularS21(i,chaveHoje) : !!p.regular, tel:(p && p.tel)||'',
+    ficha:{nasc:f.nasc, bat:f.bat, sexo:f.sexo, esp:f.esp, pesp:!!f.pesp, miss:!!f.miss}, meses,
+    visitas: p ? (db.pastoreio[p.id]||[]).filter(v=>v.data.slice(0,7)>=de).map(v=>({id:v.id, data:v.data, irmaos:v.irmaos.filter(Boolean), obs: comObs ? v.obs||'' : ''})) : [] };
+}
+function abrirTransferencia(quem){
+  const par = parDoIrmao(quem), nome = (par.i||par.p).nome, fam = par.p && familiaDe(par.p.id);
+  const parentes = fam ? fam.membros.map(pubPorId).filter(x=>x && x.ativo && x!==par.p) : [];
+  abrirDlg(`<div class="cab"><b>🔁 Transferir — ${esc(nome)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p class="mini">Gera um arquivo para a nova congregação importar neste mesmo app. Nada é apagado aqui.</p>
+    <div class="form"><label>Período do histórico<select id="trPer">${Object.entries(PERIODOS_TR).map(([v,t])=>`<option value="${v}" ${v==='12'?'selected':''}>${t}</option>`).join('')}</select></label></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      ${parentes.length?`<label class="ck"><input type="checkbox" id="trFam"> Incluir a família: ${parentes.map(x=>esc(x.nome)).join(', ')}</label>`:''}
+      <label class="ck"><input type="checkbox" id="trObs"> Incluir as observações do pastoreio</label></div>
+    <p class="mini" id="trRes" style="margin-top:10px"></p>
+    <div class="aviso">O arquivo tem dados pessoais. Envie só para o próprio irmão ou para o secretário da nova congregação.</div>
+    <button class="btn full" id="trGerar">📤 Gerar arquivo</button>`);
+  const montar = ()=>{ const de = inicioPeriodo($('#trPer').value), obs = $('#trObs').checked, comFam = $('#trFam') && $('#trFam').checked;
+    return {tipo:'transferencia', versao:1, geradoEm:hojeISO(), congregacao:db.congregacao||'', de, ate:chaveHoje, familia: comFam ? fam.nome : '',
+      irmaos:[dadosTransferencia(par,de,obs)].concat(comFam ? parentes.map(p=>dadosTransferencia(parDoIrmao({p}),de,obs)) : [])}; };
+  const resumo = ()=>{ $('#trRes').innerHTML = 'Vai no arquivo:<br>'+montar().irmaos.map(x=>`<b>${esc(x.nome)}</b>: ${Object.keys(x.meses).length} mês(es) de relatório e ${x.visitas.length} visita(s) de pastoreio`).join('<br>'); };
+  resumo(); $('#dlgCaixa').onchange = resumo;
+  $('#trGerar').onclick = async ()=>{ const d = montar(), blob = new Blob([JSON.stringify(d)],{type:'application/json'}), arq = nomeSeguro('Transferencia '+(d.familia ? 'Familia '+d.familia : nome))+'.json';
+    if(await (PODE_SHARE ? compartilhar : baixar)(blob, arq)) alert('Arquivo pronto. Depois que a nova congregação confirmar que recebeu, você pode usar “Remover” aqui.'); };
+}
+// Confere e limpa o que veio no arquivo (pode ter sido alterado fora do app)
+function limparTransferencia(d){
+  const txt = v=>typeof v==='string' || typeof v==='number' ? String(v).slice(0,300) : '', num = v=>/^\d{1,4}$/.test(txt(v)) ? txt(v) : '', dia = v=>/^\d{4}-\d{2}-\d{2}$/.test(txt(v)) ? v : '';
+  return (Array.isArray(d.irmaos)?d.irmaos:[]).filter(x=>x && txt(x.nome).trim()).map(x=>{ const f = x.ficha||{}, meses = {};
+    Object.entries(x.meses||{}).forEach(([k,m])=>{ if(/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && m) meses[k] = {part:!!m.part, aux:!!m.aux, estudos:num(m.estudos), horas:num(m.horas), obs:txt(m.obs)}; });
+    return {nome:txt(x.nome).trim(), priv:PRIV[x.priv]?x.priv:'pub', regular:!!x.regular, tel:telWhats(txt(x.tel)) ? txt(x.tel) : '',
+      ficha:{nasc:dia(f.nasc), bat:dia(f.bat), sexo:['M','F'].includes(f.sexo)?f.sexo:'', esp:['oo','un'].includes(f.esp)?f.esp:'', pesp:!!f.pesp, miss:!!f.miss}, meses,
+      visitas:(Array.isArray(x.visitas)?x.visitas:[]).filter(v=>v && dia(v.data)).map(v=>({id:/^[\w-]{1,40}$/.test(txt(v.id)) ? txt(v.id) : novoId('v'), data:v.data, irmaos:(Array.isArray(v.irmaos)?v.irmaos:[]).map(txt).filter(Boolean), obs:txt(v.obs)}))}; });
+}
+function escolherDestinoTr(lista, d){
+  return new Promise(ok=>{ dlgBloqueado = true; const sec = db.modo==='sec';
+    abrirDlg(`<div class="cab"><b>🔁 Receber irmão transferido</b></div>
+      <p class="mini">${d.congregacao?'Da congregação <b>'+esc(d.congregacao)+'</b>. ':''}Arquivo gerado em ${fmtData(String(d.geradoEm||''))}.</p>
+      ${lista.map(x=>`<p style="margin-top:6px"><b>${esc(x.nome)}</b> · ${PRIV[x.priv]}<br><span class="mini">${Object.keys(x.meses).length} mês(es) de relatório · ${x.visitas.length} visita(s) de pastoreio</span></p>`).join('')}
+      <p style="margin:14px 0 8px;font-weight:600">Onde guardar?</p>
+      <div style="display:flex;flex-direction:column;gap:8px"><label class="ck"><input type="checkbox" id="tdSec" ${sec?'checked':''}> Secretário: ficha e relatórios do cartão S-21</label>
+        <label class="ck"><input type="checkbox" id="tdGru" ${sec?'':'checked'}> Grupo de Campo: cadastro, pastoreio e família</label></div>
+      <p class="mini" style="margin-top:8px">Se ele for para o grupo de outro dirigente, mande este mesmo arquivo para esse dirigente.</p>
+      <div class="acoes"><button class="btn sec" id="tdNao">Cancelar</button><button class="btn" id="tdSim">Importar</button></div>`);
+    const fim = r=>{ dlgBloqueado = false; fecharDlg(); ok(r); };
+    $('#tdNao').onclick = ()=>fim(null);
+    $('#tdSim').onclick = ()=>{ const r = {sec:$('#tdSec').checked, gru:$('#tdGru').checked}; if(!r.sec && !r.gru){ alert('Marque pelo menos um lugar.'); return; } fim(r); }; });
+}
+async function importarTransferencia(d){
+  const lista = limparTransferencia(d); if(!lista.length) throw new Error('arquivo de transferência vazio');
+  const onde = await escolherDestinoTr(lista, d); if(!onde) return '– Transferência não importada';
+  const mesmo = (x,onde)=>confirm('Já existe “'+x.nome+'” no '+onde+'. É a mesma pessoa?\n\nOK = sim, só completar o que falta\nCancelar = não, cadastrar separado');
+  const novosPub = [], txt = [];
+  lista.forEach(x=>{
+    if(onde.sec){
+      let i = irmaosSec().find(y=>norm(y.nome)===norm(x.nome)); if(i && !mesmo(x,'Secretário')) i = null;
+      if(!i){ i = {id:novoId('i'), nome:x.nome, privilegio:x.priv, ativo:true}; db.sec.irmaos.push(i); }
+      const f = fichaS21(i); f.meses = Object.assign({}, f.meses);
+      Object.keys(x.ficha).forEach(c=>{ if(!f[c]) f[c] = x.ficha[c]; }); if(f.reg===null && x.regular) f.reg = true;
+      Object.entries(x.meses).forEach(([k,m])=>{ if(!mesS21(i,k).tem) f.meses[k] = m; });
+      i.s21 = f;
+    }
+    if(onde.gru){
+      let p = db.publicadores.find(y=>y.ativo && norm(y.nome)===norm(x.nome)); if(p && !mesmo(x,'Grupo de Campo')) p = null;
+      if(!p){ db.seq = (db.seq||db.publicadores.length)+1; p = {id:'p'+db.seq+'_'+novoId(''), nome:x.nome, regular:x.regular, privilegio:x.priv, tel:x.tel, ativo:true}; db.publicadores.push(p);
+        mesesAfetados().forEach(k=>{ if(!db.meses[k].ids.includes(p.id)) db.meses[k].ids.push(p.id); }); }
+      const vs = db.pastoreio[p.id] = db.pastoreio[p.id]||[];
+      x.visitas.forEach(v=>{ if(!vs.some(y=>y.id===v.id)) vs.push(v); });
+      novosPub.push(p);
+    }
+    txt.push(x.nome);
+  });
+  const nomeFam = typeof d.familia==='string' ? d.familia.slice(0,100) : '';
+  if(nomeFam && novosPub.length>1 && !novosPub.some(p=>familiaDe(p.id))) db.familias.push({id:novoId('f'), nome:nomeFam, membros:novosPub.map(p=>p.id)});
+  if(!db.modo) db.modo = onde.sec ? 'sec' : 'grupo'; primeiraVez = false; salvar();
+  return '✓ Recebido: '+txt.join(', ')+(onde.sec?'\n   Secretário: ficha e relatórios guardados. Coloque no grupo pela aba Grupos.':'')+(onde.gru?'\n   Grupo de Campo: cadastro e pastoreio guardados.':'');
+}
+
+// =====================================================================
+//  RESUMO DO ANO DE SERVIÇO (setembro a agosto)
+// =====================================================================
+function dadosDoAno(ano){
+  const meses = []; for(let n=0, k=(ano-1)+'-09'; n<12 && k<=chaveHoje; n++, k=mover(k,1)) meses.push(k);
+  const linhas = meses.map(k=>{ const rels = db.sec.grupos.map(g=>relDe(g,k)).filter(Boolean); return {k, tem:rels.length>0, r:somar(rels.map(resumoRel)), a:resumoAssist(k)}; });
+  // Só cobra mês já fechado, com relatório individual do grupo do irmão (grupo digitado com totais não diz quem relatou)
+  const falta = [], pion = [];
+  irmaosSec().forEach(i=>{
+    const g = grupoDoIrmao(i.id), sem = [];
+    let horas = 0, nRel = 0, reg = fichaS21(i).reg===true || fichaS21(i).pesp || fichaS21(i).miss;
+    meses.forEach(k=>{ const m = mesS21(i,k), p = relatorioDoIrmao(i,k); if(p && p.tipo==='reg') reg = true;
+      if(m.tem){ nRel++; horas += Number(m.horas)||0; if(!m.part) sem.push(MES3[+k.slice(5)-1]+' (não participou)'); }
+      else if(k<chaveHoje && g){ const rel = relDe(g,k); if(rel && rel.fonte!=='manual' && p) sem.push(MES3[+k.slice(5)-1]); } });
+    if(sem.length) falta.push({nome:i.nome, sem}); if(reg) pion.push({nome:i.nome, horas, nRel});
+  });
+  const cheios = linhas.filter(l=>l.tem), med = fn=>{ const v = linhas.map(fn).filter(x=>x!=null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null; };
+  return {ano, linhas, falta, pion, soma:somar(cheios.map(l=>l.r)), mediaRel: cheios.length ? Math.round(cheios.reduce((t,l)=>t+l.r.relataram,0)/cheios.length) : null, meio:med(l=>l.a.meio.media), fim:med(l=>l.a.fim.media)};
+}
+function abrirResumoAno(ano){
+  ano = ano || anoServico(cur); const atual = anoServico(chaveHoje), d = dadosDoAno(ano), t = v=>v==null?'–':v;
+  const anos = [...new Set([atual, atual-1, atual-2, ano])].sort((a,b)=>b-a);
+  abrirDlg(`<div class="cab"><b>📊 Ano de serviço</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form"><label>Período<select id="raAno">${anos.map(a=>`<option value="${a}" ${a===ano?'selected':''}>${a} (set/${a-1} a ago/${a})</option>`).join('')}</select></label></div>
+    <div class="resLinha"><span>Média de publicadores que relataram</span><b>${t(d.mediaRel)}</b></div>
+    <div class="resLinha"><span>Horas dos pioneiros regulares</span><b>${d.soma.regHoras}</b></div>
+    <div class="resLinha"><span>Horas dos pioneiros auxiliares</span><b>${d.soma.auxHoras}</b></div>
+    <div class="resLinha"><span>Assistência média, meio de semana</span><b>${t(d.meio)}</b></div>
+    <div class="resLinha"><span>Assistência média, fim de semana</span><b>${t(d.fim)}</b></div>
+    <details><summary>Mês a mês</summary><div style="overflow-x:auto"><table class="det"><tr><th>Mês</th><th>Relat.</th><th>Estudos</th><th>H. reg.</th><th>H. aux.</th></tr>
+      ${d.linhas.map(l=>`<tr><td>${MES3[+l.k.slice(5)-1]}/${l.k.slice(2,4)}</td>${l.tem?`<td>${l.r.relataram}/${l.r.total}</td><td>${l.r.estudos}</td><td>${l.r.regHoras}</td><td>${l.r.auxHoras}</td>`:'<td colspan="4" class="mini">sem relatório</td>'}</tr>`).join('')}</table></div></details>
+    <details><summary>Horas por pioneiro (${d.pion.length})</summary>${d.pion.map(p=>`<div class="resLinha"><span>${esc(p.nome)}<br><small class="mini">${p.nRel} mês(es) relatado(s)</small></span><b>${p.horas}</b></div>`).join('')||'<p class="mini">Nenhum pioneiro regular.</p>'}</details>
+    <details><summary>Meses sem relatar ou sem participar (${d.falta.length})</summary>${d.falta.map(p=>`<div class="mini" style="padding:5px 0"><b>${esc(p.nome)}</b> — ${p.sem.join(', ')}</div>`).join('')||'<p class="mini">Ninguém. 🎉</p>'}
+      <p class="mini">Esta lista aparece só aqui, não vai no PDF. O mês atual não conta como falta, nem grupos digitados só com os totais.</p></details>
+    <button class="btn full" id="raPdf" style="margin-top:14px">📄 Gerar PDF ou imagem</button>`);
+  $('#raAno').onchange = e=>abrirResumoAno(+e.target.value);
+  $('#raPdf').onclick = ()=>{ if(!d.linhas.some(l=>l.tem||l.a.lanc)){ alert('Não há nada lançado neste ano de serviço.'); return; }
+    fecharDlg(); cvAtual = desenharResumoAno(d); baseAtual = nomeSeguro((db.congregacao||'Congregacao')+' Ano de servico '+ano); $('#previa').src = cvAtual.toDataURL('image/png');
+    const vazios = d.linhas.filter(l=>!l.tem).length; $('#avisoPend').hidden = !vazios; $('#avisoPend').textContent = vazios ? vazios+' mês(es) sem relatório de nenhum grupo.' : '';
+    $('#btnEnviarSec').hidden = true; document.querySelectorAll('[data-share]').forEach(b=>b.hidden=!PODE_SHARE); $('#modal').classList.add('aberto'); };
+}
+function desenharResumoAno(d){
+  const W=1240, M=60, ROW=46, t = v=>v==null?'–':String(v), H = Math.max(1754, 230+ROW*13+330+(d.pion.length?70+ROW*(d.pion.length+1):0)+90), [cv,ctx] = novoCanvas(H);
+  ctx.fillStyle='#5b2a9e'; ctx.fillRect(0,0,W,12); ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  ctx.font='bold 44px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(cortar(ctx,db.congregacao||'Congregação',1100), M, 96);
+  ctx.font='30px '+F; ctx.fillStyle='#5b2a9e'; ctx.fillText('Ano de serviço '+d.ano+' — setembro de '+(d.ano-1)+' a agosto de '+d.ano, M, 146);
+  const tabela = (y, cols, linhas)=>{ const y0 = y; let x = M; const xs = cols.map(c=>{ const v = x; x += c[1]; return v; });
+    [cols.map(c=>c[0])].concat(linhas).forEach((l,n)=>{ ctx.fillStyle = n===0 ? '#5b2a9e' : n%2 ? '#fff' : '#f2f5fa'; ctx.fillRect(M,y,W-2*M,ROW); ctx.textBaseline='middle';
+      l.forEach((v,c)=>{ ctx.font=(n===0?'bold 19px ':'21px ')+F; ctx.fillStyle = n===0?'#fff':'#1d2430'; ctx.textAlign = c?'center':'left'; ctx.fillText(cortar(ctx,v,cols[c][1]-16), c?xs[c]+cols[c][1]/2:xs[c]+10, y+ROW/2); }); y += ROW; });
+    ctx.strokeStyle='#9aa6b8'; ctx.lineWidth=1.5; ctx.strokeRect(M,y0,W-2*M,y-y0); return y; };
+  const titulo = (s,y)=>{ ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.font='bold 26px '+F; ctx.fillStyle='#1d2430'; ctx.fillText(s,M,y); };
+  let y = tabela(200, [['Mês',220],['Relataram',150],['Estudos',150],['Horas regul.',150],['Horas auxil.',150],['Assist. meio',150],['Assist. fim',150]],
+    d.linhas.map(l=>[nomeMes(l.k)].concat(l.tem?[l.r.relataram+'/'+l.r.total, l.r.estudos, l.r.regHoras, l.r.auxHoras].map(String):['–','–','–','–'],[t(l.a.meio.media),t(l.a.fim.media)])));
+  titulo('Resumo', y+46);
+  y = caixasTotais(ctx, [['Média de publicadores que relataram',t(d.mediaRel)],['Média de assistência, meio de semana',t(d.meio),'#5b2a9e'],['Horas dos pioneiros regulares',d.soma.regHoras],['Média de assistência, fim de semana',t(d.fim),'#5b2a9e'],['Horas dos pioneiros auxiliares',d.soma.auxHoras]], y+62, M, W);
+  if(d.pion.length){ titulo('Pioneiros', y+46); tabela(y+62, [['Nome',620],['Meses relatados',250],['Horas',250]], d.pion.map(p=>[p.nome,String(p.nRel),String(p.horas)])); }
+  rodape(ctx,H,M); return cv;
+}
+
+// =====================================================================
 //  CONFIG
 // =====================================================================
 function renderConfig(){
+  renderSenha();
   const sec = db.modo==='sec';
   const mAt = MODULOS[db.modo]||MODULOS.grupo; $('#cfgModuloAtual').innerHTML = 'Módulo em uso: '+mAt.icone+' <b>'+mAt.nome+'</b>';
   $('#cfgUsuario').value = db.usuario||'';
@@ -1871,6 +2147,8 @@ async function importarArquivos(arqs){
           db.modo='grupo'; aba='pubs'; primeiraVez=false; salvar(); render();
         }
         msgs.push(await importarListaGrupo(d));
+      } else if(d && d.tipo==='transferencia'){
+        msgs.push(await importarTransferencia(d));
       } else if(d && d.tipo==='grupo-completo'){
         msgs.push(importarGrupoCompleto(d));
       } else if(d && Array.isArray(d.publicadores) && typeof d.meses==='object'){
@@ -2063,6 +2341,7 @@ function mesclarGrupo(d){
       if(!l.secId && p.secId) l.secId = p.secId;
       if((!l.privilegio || l.privilegio==='pub') && p.privilegio) l.privilegio = p.privilegio;
       if(!l.regular && p.regular) l.regular = true;
+      if(!l.tel && p.tel) l.tel = p.tel;
     }
     mapa[p.id] = l.id;
   });
@@ -2196,13 +2475,119 @@ async function montarBackup(){
   if(Object.keys(fotos).length) copia.terrFotos = fotos;   // fotos dos cartões vão junto no backup
   return {blob:new Blob([JSON.stringify(copia)],{type:'application/json'}), nome:'backup-servicos-congregacionais-'+hojeISO()+'.json'};
 }
-$('#btnExportar').onclick = async ()=>{ const b = await montarBackup(); baixar(b.blob, b.nome); };
+$('#btnExportar').onclick = ()=>fazerBackup(false);
+
+// =====================================================================
+//  INFORMAÇÕES SÓ DESTE APARELHO (não vão no backup): data do último backup e senha
+// =====================================================================
+const KEY_LOCAL = 'relatorioGrupo.local';
+function lerLocal(){ try{ return JSON.parse(localStorage.getItem(KEY_LOCAL)) || {}; }catch(e){ return {}; } }
+function gravarLocal(campos){ try{ localStorage.setItem(KEY_LOCAL, JSON.stringify(Object.assign(lerLocal(), campos))); return true; }catch(e){ return false; } }
+
+// ---------- Lembrete de backup ----------
+const DIAS_BACKUP = 30;
+async function fazerBackup(fora){   // fora = mandar para fora do aparelho (Drive, e-mail...)
+  const b = await montarBackup(), usarShare = fora && PODE_SHARE;
+  if(!await (usarShare ? compartilhar : baixar)(b.blob, b.nome)) return;
+  gravarLocal({backup:{data:hojeISO(), noCelular: NATIVO && !usarShare}});
+  if(aba==='inicio') renderInicio();
+}
+function renderAvisoBackup(){
+  const cx = $('#avisoBackup'), temAlgo = db.publicadores.length || db.sec.irmaos.length || db.terr.itens.length;
+  if(!temAlgo){ cx.innerHTML = ''; return; }
+  const b = lerLocal().backup, dias = b && b.data ? diasDesde(b.data) : null;
+  const quando = dias===null ? '' : dias<=0 ? 'hoje' : dias===1 ? 'ontem' : 'há '+dias+' dias';
+  if(dias!==null && dias<=DIAS_BACKUP){ cx.innerHTML = `<p class="mini" style="text-align:center;margin:0 0 12px">💾 Último backup: <b>${quando}</b>${b.noCelular?' (só neste celular)':''}</p>`; return; }
+  cx.innerHTML = `<div class="aviso">⚠️ ${dias===null ? '<b>Nenhum backup registrado neste aparelho.</b>' : 'Último backup: <b>'+quando+'</b>.'} Se o celular for perdido, os dados só voltam com um backup.
+    <button class="btn full" data-backup style="margin-top:8px">💾 Fazer backup agora</button></div>`;
+}
+$('#avisoBackup').onclick = e=>{ if(e.target.closest('[data-backup]')) fazerBackup(true); };
+
+// ---------- Senha do aplicativo ----------
+// É uma trava de tela: impede que alguém abra o app. Guarda só o "resumo" (hash) da senha, nunca a senha. Não criptografa os dados.
+const PODE_SENHA = !!(window.crypto && crypto.subtle), TRAVAR_DEPOIS = 2*60*1000;
+function codigoLimpoSenha(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g,''); }
+async function resumoSenha(txt, sal){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(txt), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode(sal), iterations:150000}, k, 256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function sorteio(n, letras){ return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>letras[x%letras.length]).join(''); }
+function travar(){
+  if(!lerLocal().pin || $('#trava')) return;
+  if(document.activeElement) document.activeElement.blur();
+  const t = document.createElement('div'); t.id = 'trava';
+  t.innerHTML = `<form><div class="cad">🔒</div><b>Serviços Congregacionais</b><label for="tvPin">Digite a senha</label>
+    <input id="tvPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"><p id="tvErro" role="alert"></p>
+    <button class="btn full">Entrar</button><button type="button" class="link" id="tvEsqueci">Esqueci a senha</button></form>`;
+  [...document.body.children].forEach(e=>{ if(e.id!=='abertura') e.inert = true; });   // nada atrás da trava recebe toque nem teclado
+  document.body.appendChild(t);
+  let recuperar = false;
+  const erro = s=>{ $('#tvErro').textContent = s; };
+  t.querySelector('form').onsubmit = async ev=>{
+    ev.preventDefault(); const pin = lerLocal().pin, v = $('#tvPin').value; if(!v) return;
+    if(pin.ate && Date.now()<pin.ate){ erro('Muitas tentativas. Espere '+Math.ceil((pin.ate-Date.now())/1000)+' segundos.'); return; }
+    const certo = await resumoSenha(recuperar ? codigoLimpoSenha(v) : v, pin.sal) === (recuperar ? pin.rec : pin.hash);
+    if(certo){
+      if(recuperar) gravarLocal({pin:null}); else gravarLocal({pin:Object.assign(pin,{erros:0, ate:0})});
+      destravar(); if(recuperar) alert('A senha foi retirada. Crie uma nova em Config › Senha do aplicativo.'); return;
+    }
+    pin.erros = (pin.erros||0)+1; if(pin.erros>=5) pin.ate = Date.now()+30000; gravarLocal({pin});
+    $('#tvPin').value = ''; erro(pin.erros>=5 ? 'Não confere. Espere 30 segundos.' : recuperar ? 'Código não confere.' : 'Senha errada.');
+  };
+  $('#tvEsqueci').onclick = ()=>{ recuperar = !recuperar; const c = $('#tvPin'); c.value = ''; c.type = recuperar?'text':'password'; c.inputMode = recuperar?'text':'numeric'; c.maxLength = recuperar?12:6;
+    t.querySelector('label').textContent = recuperar ? 'Digite o código de recuperação que você anotou' : 'Digite a senha';
+    $('#tvEsqueci').textContent = recuperar ? 'Voltar para a senha' : 'Esqueci a senha';
+    erro(recuperar ? 'Sem o código, só limpando os dados do app no aparelho e restaurando um backup.' : ''); };
+}
+function destravar(){ const t = $('#trava'); if(t) t.remove(); [...document.body.children].forEach(e=>{ e.inert = false; }); if(aba==='config') renderSenha(); }
+let saiuEm = 0;
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) saiuEm = Date.now(); else if(saiuEm && Date.now()-saiuEm>TRAVAR_DEPOIS) travar(); });
+function renderSenha(){
+  const tem = !!lerLocal().pin; $('#cfgSenhaBox').hidden = !PODE_SENHA;
+  $('#cfgSenhaTxt').textContent = tem ? 'Ativada. O app pede a senha ao abrir e quando fica mais de 2 minutos em segundo plano.' : 'Desativada. Com ela, quem pegar o seu celular desbloqueado não abre os dados dos irmãos.';
+  $('#btnSenhaCriar').textContent = tem ? '🔑 Trocar a senha' : '🔒 Criar senha'; $('#btnSenhaTirar').hidden = !tem;
+}
+function pedirSenhaAtual(titulo, depois){
+  abrirDlg(`<div class="cab"><b>${titulo}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form"><label>Senha atual<input type="password" inputmode="numeric" maxlength="6" id="snAtual" autocomplete="off"></label><button class="btn full" id="snOk">Continuar</button></div>`);
+  $('#snOk').onclick = async ()=>{ const pin = lerLocal().pin;
+    if(pin.ate && Date.now()<pin.ate){ alert('Muitas tentativas. Espere alguns segundos.'); return; }
+    if(await resumoSenha($('#snAtual').value, pin.sal)!==pin.hash){ pin.erros = (pin.erros||0)+1; if(pin.erros>=5) pin.ate = Date.now()+30000; gravarLocal({pin}); alert('Senha errada.'); return; }
+    gravarLocal({pin:Object.assign(pin,{erros:0, ate:0})}); depois(); };
+}
+function criarSenha(){
+  abrirDlg(`<div class="cab"><b>🔒 Nova senha</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="form"><label>Senha (4 a 6 números)<input type="password" inputmode="numeric" maxlength="6" id="sn1" autocomplete="off"></label>
+      <label>Repita a senha<input type="password" inputmode="numeric" maxlength="6" id="sn2" autocomplete="off"></label><button class="btn full" id="snSalvar">Continuar</button></div>`);
+  $('#snSalvar').onclick = async ()=>{
+    const a = $('#sn1').value; if(!/^\d{4,6}$/.test(a)){ alert('Use de 4 a 6 números.'); return; }
+    if(a!==$('#sn2').value){ alert('As duas senhas estão diferentes.'); return; }
+    const sal = sorteio(16,'abcdefghijklmnopqrstuvwxyz012345'), cod = sorteio(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+    const pin = {sal, hash:await resumoSenha(a,sal), rec:await resumoSenha(cod,sal), erros:0, ate:0};
+    abrirDlg(`<div class="cab"><b>Anote este código</b></div><p>Se esquecer a senha, <b>só este código</b> abre o app. Anote no papel ou guarde fora deste celular.</p>
+      <p style="font-size:1.7rem;font-weight:800;letter-spacing:.12em;text-align:center;margin:16px 0" id="snCod">${cod.slice(0,4)}-${cod.slice(4)}</p>
+      <button class="btn full" id="snFim">Já anotei, ativar a senha</button><button class="btn sec full" data-fechar style="margin-top:8px">Cancelar</button>`);
+    $('#snFim').onclick = ()=>{ if(!gravarLocal({pin})){ alert('Não foi possível guardar a senha neste aparelho.'); return; } fecharDlg(); renderSenha(); alert('✓ Senha ativada.'); };
+  };
+}
+$('#btnSenhaCriar').onclick = ()=>lerLocal().pin ? pedirSenhaAtual('Trocar a senha', criarSenha) : criarSenha();
+$('#btnSenhaTirar').onclick = ()=>pedirSenhaAtual('Tirar a senha', ()=>{ gravarLocal({pin:null}); fecharDlg(); renderSenha(); alert('Senha retirada.'); });
+
+// ---------- Lembrete de relatório pelo WhatsApp ----------
+// Devolve só os números com o código do país; '' (vazio) ou null (número incompleto)
+function telWhats(t){ const n = String(t||'').replace(/\D/g,'').replace(/^0+/,''); if(!n) return ''; if(n.length===10 || n.length===11) return '55'+n; return n.length>=12 && n.length<=15 ? n : null; }
+function linkLembrete(p, k){
+  const msg = 'Olá, '+p.nome.trim().split(' ')[0]+'! Tudo bem? Passando para lembrar do seu relatório de '+nomeMes(k).toLowerCase()+'. Quando puder, me envie, por favor. Obrigado!';
+  return 'https://wa.me/'+(telWhats(p.tel)||'')+'?text='+encodeURIComponent(msg);
+}
+
 
 // =====================================================================
 //  SOBRE O APLICATIVO
 //  VERSAO_APP é o único lugar da versão nas telas. A cada APK mude só o "build" (e também sw.js e build.gradle).
 // =====================================================================
-const VERSAO_APP = '1.7 (build 16)';
+const VERSAO_APP = '1.7 (build 17)';
 const SUPORTE = {numero:'5573998155848', texto:'(73) 99815-5848'};
 document.querySelectorAll('[data-versao]').forEach(e=>{ e.textContent = VERSAO_APP; });
 function abrirSobre(){
@@ -2218,7 +2603,7 @@ function abrirSobre(){
     <p>Ricardo Silva<br>WhatsApp: ${SUPORTE.texto}</p>
     <a class="btn verde full" id="sbZap" href="https://wa.me/${SUPORTE.numero}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="margin-top:8px">💬 Falar com o suporte</a>
     <div class="rodape">by Ricardo Silva</div>`);
-  $('#sbBackup').onclick = async ()=>{ const b = await montarBackup(); if(PODE_SHARE) compartilhar(b.blob, b.nome); else baixar(b.blob, b.nome); };
+  $('#sbBackup').onclick = ()=>fazerBackup(true);
 }
 document.querySelectorAll('[data-sobre]').forEach(b=>{ b.onclick = abrirSobre; });
 
@@ -3629,7 +4014,7 @@ function boasVindas(){
     if(b.dataset.escolha==='backup'){ $('#arqUniversal').click(); return; }
     db.modo = b.dataset.escolha; primeiraVez = false; salvar(); fecharDlg();
     if(db.modo==='terr'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e, se tiver, o link do mapa geral. Depois cadastre os territórios na aba Territórios.'), 50); return; }
-    if(db.modo==='pub'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e o seu. Depois cadastre as publicações na aba Estoque.'), 50); return; }
+    if(db.modo==='pub'){ aba = 'config'; render(); setTimeout(()=>alert('Coloque o nome da congregação e o seu. Depois anote os pedidos na aba Pedidos.'), 50); return; }
     aba = 'config'; render();
     setTimeout(()=>alert(db.modo==='sec'
       ? 'Coloque o nome da congregação e do secretário. Depois cadastre os grupos (aba Grupos) ou importe os arquivos dos dirigentes.'
@@ -3637,6 +4022,7 @@ function boasVindas(){
   };
 }
 
+travar();   // se tiver senha, a trava entra antes de qualquer dado aparecer
 render();
 if(primeiraVez) boasVindas();
 // Tela de abertura (no APK ela entra logo depois da abertura do Android, que tem a mesma cor e o mesmo logo)
