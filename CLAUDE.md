@@ -16,7 +16,7 @@ App de uso voluntário, código aberto (MIT), sem fins comerciais. Autor: Ricard
 - **Nunca coloque nomes reais de irmãos, congregações ou territórios no código.** Use exemplos genéricos.
 
 ## Versão
-- A versão do app fica **1.7**. A cada APK novo aumente só o `versionCode` em `android/app/build.gradle` e o texto "build N" no rodapé (`www/index.html`).
+- A versão do app fica **1.7**. A cada APK novo aumente só o `versionCode` em `android/app/build.gradle` e o "build N" da constante `VERSAO_APP` (`www/index.html`).
 - A cada mudança no `www`, mude a constante `VERSAO` em `www/sw.js`, para os aparelhos receberem a versão nova.
 
 ## Estrutura

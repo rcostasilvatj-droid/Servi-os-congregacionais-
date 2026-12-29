@@ -370,7 +370,8 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 15) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <button class="btn sec full" data-sobre>ℹ️ Sobre o aplicativo e suporte</button>
+    <div class="rodape">Serviços Congregacionais · v<span data-versao></span> · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -526,8 +527,13 @@
       <p id="instTxt"></p>
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
+    <div class="painel">
+      <h2>Sobre o aplicativo</h2>
+      <p>Versão <span data-versao></span>. Informações, backup e suporte técnico.</p>
+      <button class="btn sec full" data-sobre>ℹ️ Sobre o aplicativo e suporte</button>
+    </div>
     <input type="file" id="arqUniversal" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 15) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v<span data-versao></span> · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -2184,13 +2190,37 @@ function importarGrupoCompleto(d){
   return '✓ Grupo “'+(d.grupo||'')+'” importado\n   '+textoGrupo(st)+(db.modo==='sec'?'\n   (Os dados aparecem no modo dirigente.)':'');
 }
 
-$('#btnExportar').onclick = async ()=>{
-  const nome = 'backup-servicos-congregacionais-'+hojeISO()+'.json';
+async function montarBackup(){
   const copia = JSON.parse(JSON.stringify(db)), fotos = {};
   for(const t of db.terr.itens){ if(!t.temImg) continue; try{ const d = await IMG.get(t.id); if(d) fotos[t.id] = d; }catch(e){} }
   if(Object.keys(fotos).length) copia.terrFotos = fotos;   // fotos dos cartões vão junto no backup
-  baixar(new Blob([JSON.stringify(copia)],{type:'application/json'}), nome);
-};
+  return {blob:new Blob([JSON.stringify(copia)],{type:'application/json'}), nome:'backup-servicos-congregacionais-'+hojeISO()+'.json'};
+}
+$('#btnExportar').onclick = async ()=>{ const b = await montarBackup(); baixar(b.blob, b.nome); };
+
+// =====================================================================
+//  SOBRE O APLICATIVO
+//  VERSAO_APP é o único lugar da versão nas telas. A cada APK mude só o "build" (e também sw.js e build.gradle).
+// =====================================================================
+const VERSAO_APP = '1.7 (build 16)';
+const SUPORTE = {numero:'5573998155848', texto:'(73) 99815-5848'};
+document.querySelectorAll('[data-versao]').forEach(e=>{ e.textContent = VERSAO_APP; });
+function abrirSobre(){
+  // A mensagem leva só a versão: nenhum nome nem dado do app
+  const msg = 'Olá! Preciso de suporte no app Serviços Congregacionais, versão '+VERSAO_APP+'.';
+  abrirDlg(`<div class="cab"><b>ℹ️ Sobre o aplicativo</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <p><b>Serviços Congregacionais</b><br><span class="mini">Versão ${VERSAO_APP}</span></p>
+    <p style="margin-top:10px">Aplicativo gratuito, de uso voluntário e sem fins comerciais, feito para ajudar nas atividades da congregação: grupo de campo, secretário, pedidos de publicações e territórios.</p>
+    <p style="margin-top:10px"><b>Funciona sem internet.</b> Os dados ficam guardados só neste aparelho e não são enviados para nenhum servidor.</p>
+    <div class="aviso" style="margin-top:14px"><b>O backup é responsabilidade de cada um.</b><br>Se o celular for perdido, trocado ou o app for desinstalado, os dados só voltam com um backup. Faça sempre e guarde <b>fora do celular</b>: no seu Google Drive, no seu e-mail ou no computador. O arquivo tem dados dos irmãos, então não envie em grupos.
+      <button class="btn full" id="sbBackup" style="margin-top:10px">💾 Fazer backup e guardar fora</button></div>
+    <h2 style="margin-top:16px">Suporte técnico</h2>
+    <p>Ricardo Silva<br>WhatsApp: ${SUPORTE.texto}</p>
+    <a class="btn verde full" id="sbZap" href="https://wa.me/${SUPORTE.numero}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="margin-top:8px">💬 Falar com o suporte</a>
+    <div class="rodape">by Ricardo Silva</div>`);
+  $('#sbBackup').onclick = async ()=>{ const b = await montarBackup(); if(PODE_SHARE) compartilhar(b.blob, b.nome); else baixar(b.blob, b.nome); };
+}
+document.querySelectorAll('[data-sobre]').forEach(b=>{ b.onclick = abrirSobre; });
 
 // =====================================================================
 //  MÓDULO PUBLICAÇÕES (balcão)
