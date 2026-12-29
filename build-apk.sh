@@ -53,6 +53,17 @@ if [ ! -d node_modules/@capacitor/android ] || [ ! -f android/app/src/main/asset
 fi
 mkdir -p android/app/src/main/assets/public
 cp -r www/. android/app/src/main/assets/public/
+# Formulário S-21 (opcional): se houver um PDF na pasta "privado", ele vai dentro do APK. Essa pasta não vai para o GitHub.
+DEST_S21="android/app/src/main/assets/public/formulario"
+rm -rf "$DEST_S21"
+S21="$(find privado -maxdepth 1 -type f -iname '*s*21*.pdf' 2>/dev/null | sort | head -1 || true)"
+if [ -n "$S21" ]; then
+  mkdir -p "$DEST_S21"
+  cp "$S21" "$DEST_S21/s21.pdf"
+  echo "Formulário S-21 incluído no APK: $S21"
+else
+  echo "Sem formulário S-21 na pasta privado: o secretário escolhe o PDF dentro do app."
+fi
 echo "sdk.dir=$SDK" > android/local.properties
 
 echo ""
