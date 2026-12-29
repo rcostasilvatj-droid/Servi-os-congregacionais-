@@ -53,6 +53,7 @@ if [ ! -d node_modules/@capacitor/android ] || [ ! -f android/app/src/main/asset
 fi
 mkdir -p android/app/src/main/assets/public
 cp -r www/. android/app/src/main/assets/public/
+cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
 # Formulário S-21 (opcional): se houver um PDF na pasta "privado", ele vai dentro do APK. Essa pasta não vai para o GitHub.
 DEST_S21="android/app/src/main/assets/public/formulario"
 rm -rf "$DEST_S21"

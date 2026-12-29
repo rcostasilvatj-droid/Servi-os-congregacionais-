@@ -3576,8 +3576,8 @@ function boasVindas(){
 
 render();
 if(primeiraVez) boasVindas();
-// Tela de abertura (no APK o Android já mostra a dele)
-(function(){ const a = $('#abertura'); if(NATIVO){ a.remove(); return; }
+// Tela de abertura (no APK ela entra logo depois da abertura do Android, que tem a mesma cor e o mesmo logo)
+(function(){ const a = $('#abertura'); 
   setTimeout(()=>{ a.classList.add('sai'); setTimeout(()=>a.remove(), 400); }, 1300); })();
 // Instalar como app (PWA): Android/computador usam o aviso do navegador; iPhone é pelo Safari
 let pedidoInstalar = null;
