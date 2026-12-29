@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 12) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -529,7 +529,7 @@
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
     <input type="file" id="arqUniversal" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 11) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 12) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -675,6 +675,7 @@ function migrar(d){
   if(!d.modo) d.modo = 'grupo';
   if(!d.sec || !Array.isArray(d.sec.grupos)) d.sec = {grupos:[]};
   if(!Array.isArray(d.sec.irmaos)) d.sec.irmaos = [];
+  d.sec.irmaos.forEach(i=>{ if(i.s21 && typeof i.s21!=='object') delete i.s21; });   // ficha do cartão S-21 (opcional)
   if(!d.sec.apelidos || typeof d.sec.apelidos!=='object') d.sec.apelidos = {};
   d.sec.grupos.forEach(g=>{ if(!Array.isArray(g.membros)) g.membros=[]; if(g.local===undefined) g.local=''; });
   if(!d.sec.assist || typeof d.sec.assist!=='object') d.sec.assist = {};
@@ -1300,10 +1301,12 @@ function verIrmaos(g){
   const lista = rel.pubs||[];
   abrirDlg(`<div class="cab"><b>${esc(g.nome)} — ${nomeMes(cur)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
     <div class="mini" style="margin-bottom:8px">Importado em ${fmtData(rel.importadoEm)}${rel.anciao?` · Ancião: ${esc(rel.anciao)}`:''}${rel.ajudante?` · Ajudante: ${esc(rel.ajudante)}`:''}</div>
-    <div style="overflow-x:auto"><table class="det"><tr><th>Nome</th><th>Serviço</th><th>Part.</th><th>Horas</th><th>Est.</th></tr>
+    <div style="overflow-x:auto"><table class="det"><tr><th>Nome</th><th>Serviço</th><th>Part.</th><th>Horas</th><th>Est.</th><th>S-21</th></tr>
     ${lista.map(e=>`<tr><td>${esc(e.nome)}</td><td>${TIPOS_CURTO[e.tipo]||''}</td>
-      <td class="${e.part==='pendente'?'vermelho':''}">${PART[e.part]||''}</td><td>${e.tipo==='pub'?'—':esc(e.horas||'0')}</td><td>${esc(e.estudos||'0')}</td></tr>`).join('')}
+      <td class="${e.part==='pendente'?'vermelho':''}">${PART[e.part]||''}</td><td>${e.tipo==='pub'?'—':esc(e.horas||'0')}</td><td>${esc(e.estudos||'0')}</td>
+      <td>${e.irmaoId && irmaoSec(e.irmaoId) ? `<button class="btn sec peq" data-cartao="${esc(e.irmaoId)}" aria-label="Cartão S-21 de ${esc(e.nome)}">🪪</button>` : ''}</td></tr>`).join('')}
     </table></div>`);
+  $('#dlgCaixa').onclick = ev=>{ const b = ev.target.closest('[data-cartao]'); if(b) abrirCartaoS21(b.dataset.cartao, cur); };
 }
 function abrirManual(g){
   const rel = relDe(g,cur);
@@ -1419,6 +1422,7 @@ function renderIrmaos(){
       <div class="campos">
         <label>Privilégio <select class="ipriv">${Object.entries(PRIV).map(([v,t])=>`<option value="${v}" ${(i.privilegio||'pub')===v?'selected':''}>${t}</option>`).join('')}</select></label>
         <span class="tag ${g?'':'falta'}">${g?esc(g.nome):'Sem grupo'}</span>
+        <button class="btn sec peq icartao">🪪 Cartão S-21</button>
       </div></div>`; }).join('')
     : `<div class="vazio">${todos.length?'Nenhum irmão encontrado.':'Nenhum irmão cadastrado. Adicione acima.'}</div>`;
 }
@@ -1452,6 +1456,7 @@ $('#listaIrmaos').addEventListener('change', ev=>{
   if(ev.target.classList.contains('ipriv')){ i.privilegio = ev.target.value; salvar(); }
 });
 $('#listaIrmaos').addEventListener('click', ev=>{
+  if(ev.target.classList.contains('icartao')){ abrirCartaoS21(ev.target.closest('[data-iid]').dataset.iid); return; }
   if(!ev.target.classList.contains('iremover')) return;
   const i = irmaoSec(ev.target.closest('[data-iid]').dataset.iid);
   if(!confirm('Remover '+i.nome+' da congregação?\n\nEle também sai do grupo.')) return;
@@ -1459,6 +1464,197 @@ $('#listaIrmaos').addEventListener('click', ev=>{
   db.sec.grupos.forEach(g=>{ g.membros = (g.membros||[]).filter(id=>id!==i.id); });
   salvar(); renderIrmaos();
 });
+
+// =====================================================================
+//  MODO SECRETÁRIO — Cartão S-21 (Registro de Publicador)
+//  O app NÃO redesenha o formulário: abre o PDF original que o secretário importou
+//  (guardado só no aparelho, no IndexedDB) e escreve os dados nos lugares dos campos dele.
+//  irmao.s21 = {nasc, bat, sexo:'M'|'F'|'', esp:'oo'|'un'|'', reg:true|false|null (null = pelo último relatório),
+//               pesp, miss, obsTotal, meses:{'AAAA-MM':{só o que o secretário corrigiu à mão}}}
+// =====================================================================
+const S21_CHAVE = 's21-formulario';
+const S21_CAMPOS = ['900_1_Text_SanSerif','900_12_CheckBox','900_13_Text_C_SanSerif','901_20_CheckBox','905_31_Text_SanSerif','904_32_S21_Value'];
+function novoS21(){ return {nasc:'', bat:'', sexo:'', esp:'', reg:null, pesp:false, miss:false, obsTotal:'', meses:{}}; }
+function fichaS21(i){ const f = Object.assign(novoS21(), i.s21||{}); if(!f.meses || typeof f.meses!=='object') f.meses = {}; return f; }
+// O ano de serviço vai de setembro a agosto: set/2026 a ago/2027 = ano de serviço 2027
+function anoServico(k){ const [y,m] = k.split('-').map(Number); return m>=9 ? y+1 : y; }
+function mesesServicoAte(k){ const out = []; for(let x=(anoServico(k)-1)+'-09'; x<=k; x=mover(x,1)) out.push(x); return out; }
+// Linha do irmão no relatório que o grupo mandou naquele mês
+function relatorioDoIrmao(i,k){
+  const achados = [];
+  db.sec.grupos.forEach(g=>{ const rel = relDe(g,k); if(!rel || !Array.isArray(rel.pubs)) return;
+    const p = rel.pubs.find(x=>x.irmaoId===i.id) || rel.pubs.find(x=>!x.irmaoId && (x.secId===i.id || norm(x.nome)===norm(i.nome)));
+    if(p) achados.push(p); });
+  return achados.find(p=>p.part!=='pendente') || achados[0] || null;
+}
+function baseMesS21(i,k){
+  const p = relatorioDoIrmao(i,k);
+  if(!p) return {tem:false, part:false, aux:false, estudos:'', horas:'', obs:''};
+  return {tem:p.part!=='pendente', part:p.part==='sim', aux:p.tipo==='aux', estudos:String(p.estudos||''), horas:p.tipo==='pub'?'':String(p.horas||''), obs:p.obs||''};
+}
+function mesS21(i,k){ const c = fichaS21(i).meses[k]||{}, b = baseMesS21(i,k); return Object.assign({}, b, c, {tem:b.tem || Object.keys(c).length>0}); }
+function regularS21(i,ate){
+  const f = fichaS21(i); if(f.reg!==null) return !!f.reg;
+  for(const k of mesesServicoAte(ate).reverse()){ const p = relatorioDoIrmao(i,k); if(p) return p.tipo==='reg'; }
+  return false;
+}
+function carregarPdfLib(){
+  return window.PDFLib ? Promise.resolve() : new Promise((ok,erro)=>{ const sc = document.createElement('script');
+    sc.src = 'vendor/pdf-lib.min.js'; sc.onload = ()=>ok(); sc.onerror = ()=>erro(new Error('a parte do app que monta o PDF não carregou')); document.head.appendChild(sc); });
+}
+// Lê o formulário: devolve {nome do campo: {ref, dic, x, y, w, h}}
+async function abrirS21(bytes){
+  await carregarPdfLib();
+  const L = window.PDFLib, campos = {}; let doc, pg;
+  try{ doc = await L.PDFDocument.load(bytes); pg = doc.getPage(0); }catch(e){ throw new Error('o arquivo não é um PDF válido'); }
+  const anots = pg.node.Annots();
+  for(let n=0; anots && n<anots.size(); n++){
+    const dic = anots.lookup(n, L.PDFDict), t = dic.lookup(L.PDFName.of('T')); if(!t || !t.decodeText) continue;
+    const r = dic.lookup(L.PDFName.of('Rect'), L.PDFArray).asRectangle();
+    campos[t.decodeText()] = {dic, x:r.x, y:r.y, w:r.width, h:r.height};
+  }
+  if(S21_CAMPOS.some(c=>!campos[c])) throw new Error('este PDF não é o formulário S-21-T preenchível');
+  return {L, doc, pg, campos};
+}
+async function lerFormularioS21(){ const d = await IMG.get(S21_CHAVE); return d ? new Uint8Array(d) : null; }
+async function importarFormularioS21(arq){
+  const buf = await arq.arrayBuffer();
+  await abrirS21(new Uint8Array(buf));   // confere antes de guardar
+  await IMG.set(S21_CHAVE, buf);
+}
+// Monta o cartão. Devolve {bytes, cortados:[textos que não couberam inteiros]}
+async function montarS21(i, ate, formulario){
+  const {L, doc, pg, campos} = await abrirS21(formulario);
+  const fonte = await doc.embedFont(L.StandardFonts.Helvetica), letras = new Set(fonte.getCharacterSet()), cortados = [];
+  const limpar = s=>[...String(s==null?'':s).normalize('NFC').replace(/\s+/g,' ').trim()].filter(c=>letras.has(c.codePointAt(0))).join('').trim();
+  const larg = (s,t)=>fonte.widthOfTextAtSize(s,t);
+  const quebrar = (s,t,w)=>{ const ls=['']; s.split(' ').forEach(p=>{ const a = ls[ls.length-1], j = a?a+' '+p:p; if(larg(j,t)<=w || !a) ls[ls.length-1]=j; else ls.push(p); }); return ls; };
+  const escrever = (campo, valor, centro, desce=0)=>{
+    let s = limpar(valor); const c = campos[campo]; if(!s || !c) return;
+    const w = c.w-5; let t = 10, linhas = null;
+    for(; t>=7.5 && !linhas; t-=.5) if(larg(s,t)<=w){ linhas=[s]; break; }
+    if(!linhas) for(t=7; t>=5.5; t-=.5){ const q = quebrar(s,t,w); if(q.length<=2 && q.every(l=>larg(l,t)<=w)){ linhas=q; break; } }
+    if(!linhas){ t = 5.5; cortados.push(s);
+      while(s && (()=>{ const q = quebrar(s+'...',t,w); return q.length>2 || q.some(l=>larg(l,t)>w); })()) s = s.slice(0,-1).trimEnd();
+      linhas = quebrar(s+'...',t,w); }
+    const alt = t*1.12, base = c.y + c.h/2 + (linhas.length-1)*alt/2 - t*.35 - desce;
+    linhas.forEach((l,n)=>pg.drawText(l, {x: centro ? c.x+(c.w-larg(l,t))/2 : c.x+2.5, y: base-n*alt, size:t, font:fonte}));
+  };
+  // Usa a marca que vem dentro do próprio formulário
+  const marcar = (campo, sim)=>{
+    const c = campos[campo]; if(!sim || !c) return;
+    const N = L.PDFName, ap = c.dic.lookup(N.of('AP'),L.PDFDict).lookup(N.of('N'),L.PDFDict), marca = ap.get(N.of('Yes'));
+    const bb = doc.context.lookup(marca).dict.lookup(N.of('BBox'),L.PDFArray).asRectangle(), nome = pg.node.newXObject('MarcaS21', marca);
+    pg.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(c.w/bb.width,0,0,c.h/bb.height,c.x,c.y), L.drawObject(nome), L.popGraphicsState());
+  };
+  const f = fichaS21(i);
+  // 1,4 ponto mais baixo para alinhar com os rótulos “Nome:”, “Data de…”
+  escrever('900_1_Text_SanSerif', i.nome, false, 1.4); escrever('900_2_Text_SanSerif', fmtData(f.nasc), false, 1.4); escrever('900_5_Text_SanSerif', fmtData(f.bat), false, 1.4);
+  marcar('900_3_CheckBox', f.sexo==='M'); marcar('900_4_CheckBox', f.sexo==='F');
+  marcar('900_6_CheckBox', f.esp==='oo'); marcar('900_7_CheckBox', f.esp==='un');
+  marcar('900_8_CheckBox', i.privilegio==='anc'); marcar('900_9_CheckBox', i.privilegio==='sm');
+  marcar('900_10_CheckBox', regularS21(i,ate)); marcar('900_11_CheckBox', f.pesp); marcar('900_12_CheckBox', f.miss);
+  escrever('900_13_Text_C_SanSerif', anoServico(ate), true);
+  let total = 0, temHoras = false;
+  mesesServicoAte(ate).forEach((k,n)=>{ const m = mesS21(i,k), l = 20+n;
+    marcar('901_'+l+'_CheckBox', m.part); escrever('902_'+l+'_Text_C_SanSerif', m.estudos, true); marcar('903_'+l+'_CheckBox', m.aux);
+    escrever('904_'+l+'_S21_Value', m.horas, true); escrever('905_'+l+'_Text_SanSerif', m.obs);
+    if(m.horas!==''){ temHoras = true; total += Number(m.horas)||0; } });
+  if(temHoras) escrever('904_32_S21_Value', total, true);
+  escrever('905_32_Text_SanSerif', f.obsTotal);
+  // O cartão sai pronto: os dados ficam impressos na folha e aparecem iguais em qualquer leitor de PDF
+  pg.node.delete(L.PDFName.of('Annots')); doc.catalog.delete(L.PDFName.of('AcroForm'));
+  return {bytes: await doc.save(), cortados};
+}
+function nomeArquivoS21(i,k){
+  const [y,m] = k.split('-'), n = 'Cartão S-21 - '+i.nome+' - '+MESES[+m-1]+' '+y;
+  return (NATIVO ? nomeSeguro(n) : n.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim())+'.pdf';
+}
+async function abrirCartaoS21(id, mes){
+  const i = irmaoSec(id); if(!i) return;
+  if(!mes){ mes = cur; for(let n=0, x=cur; n<12; n++, x=mover(x,-1)) if(mesS21(i,x).tem){ mes = x; break; } }
+  let form = null; try{ form = await lerFormularioS21(); }catch(e){}
+  carregarPdfLib().catch(()=>{});
+  const f = fichaS21(i), ini = chaveHoje>cur ? chaveHoje : cur, opMes = [];
+  for(let n=0, x=ini; n<24; n++, x=mover(x,-1)) opMes.push(x);
+  if(!opMes.includes(mes)) opMes.push(mes);
+  const op = (v,t,at)=>`<option value="${v}" ${v===at?'selected':''}>${t}</option>`;
+  const ck = (c,t,on)=>`<label class="ck"><input type="checkbox" data-f="${c}" ${on?'checked':''}> ${t}</label>`;
+  abrirDlg(`<div class="cab"><b>🪪 Cartão S-21 — ${esc(i.nome)}</b><button class="btn sec peq" data-fechar>Fechar</button></div>
+    ${form?'':`<div class="aviso"><b>Primeira vez:</b> escolha o PDF original do formulário S-21. Ele fica guardado só neste aparelho e o cartão sai igual a ele.
+      <button class="btn full" data-s21="form" style="margin-top:8px">📄 Escolher o formulário S-21</button></div>`}
+    <div class="form">
+      <label>Cartão até o mês de<select id="s21Mes">${opMes.map(k=>op(k,nomeMes(k),mes)).join('')}</select></label>
+    </div>
+    <details id="s21Dados" ${f.sexo&&f.nasc?'':'open'}><summary>Dados do publicador</summary>
+      <div class="form" style="margin-top:8px">
+        <label>Data de nascimento<input type="date" data-f="nasc" value="${esc(f.nasc)}"></label>
+        <label>Data de batismo<input type="date" data-f="bat" value="${esc(f.bat)}"></label>
+        <label>Sexo<select data-f="sexo">${op('','—',f.sexo)}${op('M','Masculino',f.sexo)}${op('F','Feminino',f.sexo)}</select></label>
+        <label>Esperança<select data-f="esp">${op('','—',f.esp)}${op('oo','Outras ovelhas',f.esp)}${op('un','Ungido',f.esp)}</select></label>
+        <label>Privilégio<select data-f="priv">${Object.entries(PRIV).map(([v,t])=>op(v,t,i.privilegio||'pub')).join('')}</select></label>
+      </div>
+      <div class="checks">${ck('reg','Pioneiro regular',regularS21(i,mes))}${ck('pesp','Pioneiro especial',f.pesp)}${ck('miss','Missionário em campo',f.miss)}</div>
+    </details>
+    <details id="s21Lanc"><summary>Conferir meses e observações</summary>
+      <p class="mini">Vem do relatório dos grupos. O que você mudar aqui vale só para o cartão.</p><div id="s21Meses"></div>
+      <div class="form"><label>Observação na linha do total<input type="text" data-f="obsTotal" value="${esc(f.obsTotal)}"></label></div>
+    </details>
+    <div id="s21Falta" style="margin-top:12px"></div>
+    <div class="acoes">
+      ${PODE_SHARE?'<button class="btn verde" data-s21="enviar">📤 Compartilhar</button><button class="btn" data-s21="baixar">⬇️ Gerar cartão (PDF)</button>'
+        :'<button class="btn full2" data-s21="baixar">⬇️ Gerar cartão (PDF)</button>'}
+      ${form?'<button class="btn sec full2 peq" data-s21="form">Trocar o formulário S-21</button>':''}
+    </div>
+    <input type="file" id="s21Arq" accept="application/pdf,.pdf" hidden>`);
+  const mudar = fn=>{ const x = fichaS21(i); fn(x); i.s21 = x; salvar(); };
+  const desenharFalta = ()=>{
+    const falta = mesesServicoAte(mes).filter(k=>!mesS21(i,k).tem).map(k=>MESES[+k.split('-')[1]-1]);
+    $('#s21Falta').innerHTML = falta.length ? `<div class="aviso">Sem relatório: <b>${falta.join(', ')}</b>. ${falta.length>1?'Esses meses saem':'Esse mês sai'} em branco. Para preencher, abra “Conferir meses e observações”.</div>` : '';
+  };
+  const desenharMeses = ()=>{
+    $('#s21Meses').innerHTML = mesesServicoAte(mes).map(k=>{ const m = mesS21(i,k), corr = fichaS21(i).meses[k];
+      return `<div data-s21k="${k}" style="border-top:1px solid var(--borda);padding:10px 0">
+        <div class="topo"><span class="nome">${nomeMes(k)}</span>${corr?'<span class="tag man">Corrigido</span>':m.tem?'<span class="tag ok">Do relatório</span>':'<span class="tag falta">Sem relatório</span>'}</div>
+        <div class="checks"><label class="ck"><input type="checkbox" data-c="part" ${m.part?'checked':''}> Participou</label><label class="ck"><input type="checkbox" data-c="aux" ${m.aux?'checked':''}> Pion. auxiliar</label></div>
+        <div class="grade" style="grid-template-columns:1fr 1fr"><label>Estudos<input type="number" min="0" inputmode="numeric" data-c="estudos" value="${esc(m.estudos)}"></label>
+          <label>Horas<input type="number" min="0" inputmode="numeric" data-c="horas" value="${esc(m.horas)}"></label></div>
+        <input type="text" class="obs" data-c="obs" placeholder="Observação" value="${esc(m.obs)}"></div>`; }).join('');
+    desenharFalta();
+  };
+  desenharMeses();
+  $('#dlgCaixa').onchange = async ev=>{
+    const el = ev.target;
+    if(el.id==='s21Mes'){ mes = el.value; $('[data-f="reg"]').checked = regularS21(i,mes); desenharMeses(); return; }
+    if(el.id==='s21Arq'){ const a = el.files[0]; if(!a) return;
+      try{ await importarFormularioS21(a); }catch(e){ el.value=''; alert('Não deu para usar este arquivo: '+((e&&e.message)||e)+'.'); return; }
+      abrirCartaoS21(id, mes); return; }
+    const c = el.dataset.f, v = el.type==='checkbox' ? el.checked : el.value.trim();
+    if(c==='priv'){ i.privilegio = v; salvar(); if(aba==='irmaos') renderIrmaos(); return; }
+    if(c){ mudar(x=>{ x[c] = v; }); return; }
+    const lin = el.closest('[data-s21k]'); if(!lin) return;
+    const k = lin.dataset.s21k, b = baseMesS21(i,k);
+    mudar(x=>{ const m = Object.assign({}, x.meses[k]); m[el.dataset.c] = v;
+      if(b.tem) Object.keys(m).forEach(q=>{ if(m[q]===b[q]) delete m[q]; });   // voltou a ficar igual ao relatório: não é mais correção
+      else if(!m.part && !m.aux && !m.estudos && !m.horas && !m.obs) Object.keys(m).forEach(q=>delete m[q]);
+      if(Object.keys(m).length) x.meses[k] = m; else delete x.meses[k]; });
+    const corr = !!fichaS21(i).meses[k], tag = lin.querySelector('.tag');
+    tag.className = 'tag '+(corr?'man':b.tem?'ok':'falta'); tag.textContent = corr?'Corrigido':b.tem?'Do relatório':'Sem relatório';
+    desenharFalta();
+  };
+  $('#dlgCaixa').onclick = async ev=>{
+    const bt = ev.target.closest('[data-s21]'); if(!bt) return;
+    if(bt.dataset.s21==='form'){ $('#s21Arq').click(); return; }
+    if(!form){ alert('Antes, escolha o PDF do formulário S-21 no botão acima.'); return; }
+    bt.disabled = true;
+    try{
+      const r = await montarS21(i, mes, form), blob = new Blob([r.bytes], {type:'application/pdf'}), nome = nomeArquivoS21(i,mes);
+      if(r.cortados.length) alert('Texto comprido demais para o espaço do cartão. Saiu cortado:\n\n'+r.cortados.join('\n\n'));
+      await (bt.dataset.s21==='enviar' ? compartilhar : baixar)(blob, nome);
+    }catch(e){ alert('Não foi possível gerar o cartão.\n('+((e&&e.message)||e)+')'); }
+    bt.disabled = false;
+  };
+}
 
 // =====================================================================
 //  CONFIG
@@ -1778,6 +1974,11 @@ function mesclarSec(sec){
   (sec.irmaos||[]).forEach(i=>{
     let l = db.sec.irmaos.find(x=>x.id===i.id) || db.sec.irmaos.find(x=>norm(x.nome)===norm(i.nome));
     if(!l){ l = Object.assign({}, i); db.sec.irmaos.push(l); st.irmaos++; }
+    else if(i.s21){   // cartão S-21: só preenche o que está vazio neste aparelho
+      const a = fichaS21(l), b = fichaS21(i);
+      Object.keys(b).forEach(k=>{ if(k!=='meses' && (a[k]==='' || a[k]===null || a[k]===false && k!=='reg')) a[k] = b[k]; });
+      a.meses = Object.assign({}, b.meses, a.meses); l.s21 = a;
+    }
     mapa[i.id] = l.id;
   });
   (sec.grupos||[]).forEach(g=>{

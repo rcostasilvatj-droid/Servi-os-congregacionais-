@@ -9,7 +9,7 @@ Aplicativo para organizar e apoiar as atividades da congregação. Funciona sem 
 | Módulo | O que faz |
 |---|---|
 | 👥 **Grupo de Campo** | Relatório mensal do grupo (publicadores e pioneiros), pastoreio por família, histórico, envio do relatório ao secretário por arquivo |
-| 🗂️ **Secretário** | Junta os relatórios de todos os grupos, relatório da congregação, cadastro de grupos e irmãos, **assistência às reuniões** (por semana, com médias) |
+| 🗂️ **Secretário** | Junta os relatórios de todos os grupos, relatório da congregação, cadastro de grupos e irmãos, **assistência às reuniões** (por semana, com médias), **cartão S-21** de cada publicador em PDF (o secretário importa o formulário original; ele não vem no app) |
 | 📚 **Publicações** | Estoque do balcão, entradas e saídas, pedidos dos irmãos, lista para o pedido, conferência (inventário), relatório do estoque |
 | 📍 **Territórios** | Cadastro com a foto do cartão e o link do mapa, saídas de campo (dia, período, dirigente), mensagem pronta para o WhatsApp, mapa da congregação, alerta de território parado e registro em PDF |
 
