@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 12) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 13) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -529,7 +529,7 @@
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
     <input type="file" id="arqUniversal" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 12) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 13) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -1516,7 +1516,15 @@ async function abrirS21(bytes){
   if(S21_CAMPOS.some(c=>!campos[c])) throw new Error('este PDF não é o formulário S-21-T preenchível');
   return {L, doc, pg, campos};
 }
-async function lerFormularioS21(){ const d = await IMG.get(S21_CHAVE); return d ? new Uint8Array(d) : null; }
+async function lerFormularioS21(){
+  let d = null; try{ d = await IMG.get(S21_CHAVE); }catch(e){}
+  if(d) return new Uint8Array(d);   // o que o secretário escolheu vale primeiro
+  if(!NATIVO) return null;
+  // No APK o formulário pode vir embutido (build-apk.sh copia da pasta privado/). No site ele nunca existe.
+  try{ const r = await fetch('formulario/s21.pdf'); if(!r.ok) return null;
+    const u = new Uint8Array(await r.arrayBuffer());
+    return String.fromCharCode(...u.slice(0,5))==='%PDF-' ? u : null; }catch(e){ return null; }
+}
 async function importarFormularioS21(arq){
   const buf = await arq.arrayBuffer();
   await abrirS21(new Uint8Array(buf));   // confere antes de guardar

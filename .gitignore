@@ -8,3 +8,6 @@ android/local.properties
 *.jks
 *.keystore
 .DS_Store
+# Formulários e arquivos particulares: nunca vão para o GitHub
+privado/
+*.pdf

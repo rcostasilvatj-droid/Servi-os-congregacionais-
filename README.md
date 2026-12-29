@@ -38,6 +38,8 @@ capacitor.config.json
 bash build-apk.sh
 ```
 
+Para o APK já sair com o formulário S-21, coloque o PDF original na pasta `privado/` antes de gerar (ela não vai para o GitHub).
+
 Na primeira vez o script instala o Java 21, o Android SDK e as dependências (`npm install`). O APK sai como `ServicosCongregacionais.apk`.
 
 Versão: **1.7**. A cada APK novo só o número do *build* (`versionCode` em `android/app/build.gradle`) aumenta.
