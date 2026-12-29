@@ -370,7 +370,7 @@
   <section id="aba-inicio" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="painel"><h2 id="resTit"></h2><div id="resInicio"></div></div>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 14) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 15) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 
   <!-- ===== BALCÃO DE PUBLICAÇÕES ===== -->
@@ -527,7 +527,7 @@
       <button class="btn full" id="btnInstalar" hidden>📲 Instalar no aparelho</button>
     </div>
     <input type="file" id="arqUniversal" multiple hidden>
-    <div class="rodape">Serviços Congregacionais · v1.7 (build 14) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
+    <div class="rodape">Serviços Congregacionais · v1.7 (build 15) · by Ricardo Silva<br>Uso voluntário · sem fins comerciais</div>
   </section>
 </main>
 
@@ -1655,6 +1655,23 @@ function nomeArquivoS21(i,k){
   const [y,m] = k.split('-'), n = 'Cartão S-21 - '+i.nome+' - '+MESES[+m-1]+' '+y;
   return (NATIVO ? nomeSeguro(n) : n.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim())+'.pdf';
 }
+// ---------- Data digitada (dd/mm/aaaa) ----------
+// Enquanto digita: só números, e as barras entram sozinhas. 14051990 → 14/05/1990
+function mascaraData(v){ const n = String(v).replace(/\D/g,'').slice(0,8); return [n.slice(0,2), n.slice(2,4), n.slice(4)].filter(Boolean).join('/'); }
+// Devolve 'AAAA-MM-DD', '' (vazio) ou null (data que não existe, incompleta ou no futuro). Ano com 2 números: 90 → 1990, 08 → 2008
+function lerData(v){
+  if(!String(v).trim()) return '';
+  const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/); if(!m) return null;
+  let a = +m[3]; if(m[3].length===2) a += (a > new Date().getFullYear()%100 ? 1900 : 2000);
+  const d = new Date(a, +m[2]-1, +m[1]); if(a<1900 || d.getMonth()!==+m[2]-1 || d.getDate()!==+m[1]) return null;
+  const iso = a+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); return iso>hojeISO() ? null : iso;
+}
+function campoData(c, rot, iso){
+  return `<label>${rot}<span style="display:flex;gap:8px;position:relative"><input type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="dd/mm/aaaa" data-data="${c}" value="${fmtData(iso)}" style="flex:1;min-width:0">
+    <button type="button" class="btn sec peq" data-cal="${c}" aria-label="Escolher no calendário">📅</button>
+    <input type="date" data-pick="${c}" value="${esc(iso)}" tabindex="-1" aria-hidden="true" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none"></span>
+    <small class="vermelho" data-erro="${c}" hidden></small></label>`;
+}
 async function abrirCartaoS21(id, mes){
   const i = irmaoSec(id); if(!i) return;
   if(!mes){ mes = cur; for(let n=0, x=cur; n<12; n++, x=mover(x,-1)) if(mesS21(i,x).tem){ mes = x; break; } }
@@ -1673,8 +1690,8 @@ async function abrirCartaoS21(id, mes){
     </div>
     <details id="s21Dados" ${f.sexo&&f.nasc?'':'open'}><summary>Dados do publicador</summary>
       <div class="form" style="margin-top:8px">
-        <label>Data de nascimento<input type="date" data-f="nasc" value="${esc(f.nasc)}"></label>
-        <label>Data de batismo<input type="date" data-f="bat" value="${esc(f.bat)}"></label>
+        ${campoData('nasc','Data de nascimento',f.nasc)}
+        ${campoData('bat','Data de batismo',f.bat)}
         <label>Sexo<select data-f="sexo">${op('','—',f.sexo)}${op('M','Masculino',f.sexo)}${op('F','Feminino',f.sexo)}</select></label>
         <label>Esperança<select data-f="esp">${op('','—',f.esp)}${op('oo','Outras ovelhas',f.esp)}${op('un','Ungido',f.esp)}</select></label>
         <label>Privilégio<select data-f="priv">${Object.entries(PRIV).map(([v,t])=>op(v,t,i.privilegio||'pub')).join('')}</select></label>
@@ -1708,8 +1725,21 @@ async function abrirCartaoS21(id, mes){
     desenharFalta();
   };
   desenharMeses();
+  const erroData = (c,t)=>{ const e = $(`[data-erro="${c}"]`); e.textContent = t; e.hidden = !t; };
+  const guardarData = (c,v)=>{   // guarda só data certa; a errada fica na tela com o aviso
+    const iso = lerData(v), campo = $(`[data-data="${c}"]`);
+    if(iso===null){ erroData(c,'Confira a data: dia, mês e ano. Ex.: 14/05/1990'); return; }
+    campo.value = fmtData(iso); $(`[data-pick="${c}"]`).value = iso; mudar(x=>{ x[c] = iso; });
+    const x = fichaS21(i); erroData(c,''); if($('[data-erro="bat"]').textContent.startsWith('O batismo')) erroData('bat','');
+    if(x.nasc && x.bat && x.bat<=x.nasc) erroData('bat','O batismo está antes do nascimento. Confira as datas.');
+  };
+  $('#dlgCaixa').oninput = ev=>{ const el = ev.target; if(!el.dataset.data) return;
+    const noFim = el.selectionStart===el.value.length; if(noFim) el.value = mascaraData(el.value);   // corrigindo no meio: não mexe no cursor
+    if(el.value.length===10) guardarData(el.dataset.data, el.value); else erroData(el.dataset.data,''); };
   $('#dlgCaixa').onchange = async ev=>{
     const el = ev.target;
+    if(el.dataset.data){ guardarData(el.dataset.data, el.value); return; }
+    if(el.dataset.pick){ guardarData(el.dataset.pick, fmtData(el.value)); return; }
     if(el.id==='s21Mes'){ mes = el.value; $('[data-f="reg"]').checked = regularS21(i,mes); desenharMeses(); return; }
     if(el.id==='s21Arq'){ const a = el.files[0]; if(!a) return;
       try{ await importarFormularioS21(a); }catch(e){ el.value=''; alert('Não deu para usar este arquivo: '+((e&&e.message)||e)+'.'); return; }
@@ -1728,9 +1758,12 @@ async function abrirCartaoS21(id, mes){
     desenharFalta();
   };
   $('#dlgCaixa').onclick = async ev=>{
+    const cal = ev.target.closest('[data-cal]');
+    if(cal){ const d = $(`[data-pick="${cal.dataset.cal}"]`); try{ d.showPicker(); }catch(e){ d.focus(); d.click(); } return; }
     const bt = ev.target.closest('[data-s21]'); if(!bt) return;
     if(bt.dataset.s21==='form'){ $('#s21Arq').click(); return; }
     if(!form){ alert('Antes, escolha o PDF do formulário S-21 no botão acima.'); return; }
+    if([...document.querySelectorAll('#dlgCaixa [data-data]')].some(e=>lerData(e.value)===null)){ $('#s21Dados').open = true; alert('Tem uma data incompleta ou errada nos dados do publicador. Corrija ou apague antes de gerar.'); return; }
     bt.disabled = true;
     try{
       const r = await montarS21(i, mes, form), blob = new Blob([r.bytes], {type:'application/pdf'}), nome = nomeArquivoS21(i,mes);
